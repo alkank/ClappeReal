@@ -25,6 +25,8 @@ Karakterin yüzünü ve kıyafetlerini videodan oluşturma, mimikleri aktarma, m
 - Video seçimi Unreal Editor içinden mi, ayrı bir uygulamadan mı yapılacak?
 - Animasyon projeye hangi biçimde kaydedilecek ve nasıl oynatılacak?
 
+İlk iki soru yanıtlandı: Unreal Engine 5.9 ve Epic'in Markerless Motion Capture eklentisi kullanılacak, video Unreal Editor içinden seçilecek. Ayrıntılar [V1 tasarımında](superpowers/specs/2026-12-14-v1-videodan-metahumana-design.md).
+
 ## Geliştirme durumu
 
 Unreal Engine kurulumu beklenirken geliştirmeye ara verildi. İlk deneme henüz yapılmadı. Devam edildiğinde ilk iş, hedef projede bir MetaHuman ve kısa bir test klibiyle aktarımı uçtan uca doğrulamak.
