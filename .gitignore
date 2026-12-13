@@ -1,0 +1,16 @@
+# Unreal Engine
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Yerel test videoları ve çalışma ortamı
+/local/
+.venv/
+__pycache__/
+.env
+.env.*
+!.env.example
+.vs/
+.DS_Store
+Thumbs.db
