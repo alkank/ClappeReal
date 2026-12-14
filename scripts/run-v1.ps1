@@ -34,5 +34,9 @@ $r = Get-Content $result -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $r.ok) { Write-Error "ClappeReal: $($r.error)"; exit 1 }
 foreach ($w in $r.warnings) { Write-Warning $w }
 Write-Host "Done. Animation: $($r.animation)"
+if ($r.timings_s) {
+    $steps = ($r.timings_s.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value) s" }) -join ", "
+    Write-Host "Took $($r.total_s) s ($steps). History: Saved\ClappeReal\runs.jsonl"
+}
 Write-Host "To compare: open the $($r.level) level and play the $($r.sequence) sequence."
 exit 0

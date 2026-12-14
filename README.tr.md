@@ -10,7 +10,7 @@
 
 ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine sahnesine taşımayı hedefliyor. İlk adım, videodaki kişinin vücut hareketlerini hazır bir karaktere otomatik aktarmak.
 
-**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart MetaHuman iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
+**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
 
 ## İlk prototip
 
@@ -33,13 +33,15 @@ Unreal Editor kapalıyken PowerShell'de:
 .\scripts\run-v1.ps1 -Video C:\klipler\sahne.mp4
 ```
 
-Editör açılır, videoyu işler (6 saniyelik klip için ~6 dakika) ve kapanır. Sonra `unreal/ClappeRealV1/ClappeRealV1.uproject` projesini açıp `Content/ClappeReal/<klip>_<tarih>/` klasöründeki `MAP_<klip>` level'ını aç, `LS_<klip>` sequence'ını oynat. Karakter dokusuz bir gövdedir; animasyon (`A_<klip>`) standart MetaHuman gövde iskeletindedir, kendi karakterine retarget edebilirsin.
+Editör açılır, videoyu işler (6 GB'lık bir dizüstü ekran kartında 6 saniyelik klip için ~6 dakika; bkz. [performans](docs/performance.md)) ve kapanır. Sonra `unreal/ClappeRealV1/ClappeRealV1.uproject` projesini açıp `Content/ClappeReal/<klip>_<tarih>/` klasöründeki `MAP_<klip>` level'ını aç, `LS_<klip>` sequence'ını oynat. Karakter sade bir UE mankenidir (`SKM_UEFN_Body`). Animasyon (`A_<klip>`) onun standart iskeletindedir, kendi karakterine retarget edebilirsin. Başka bir Skeletal Mesh'e aktarmak için `-Target` ver; örneğin MetaHuman gövde iskeleti için `-Target /MetaHumanBodyTracker/SKM_Body` (kafasız gövde).
 
 Editör zaten açıksa Output Log'daki Python satırına yaz:
 
 ```
 py clappereal_v1.py --video "C:/klipler/sahne.mp4"
 ```
+
+**En iyi girdi:** kişinin tüm vücudu kadrajda olmalı. Kadraj dışına çıkan uzuvlar takip edilmez: kişi yürürken bacaklar kesikse karakterin bacakları sabit kalır, sadece ileri kayar.
 
 Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
 

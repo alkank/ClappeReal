@@ -61,3 +61,15 @@ Note: the performer skeleton is `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. The 
 - On first launch the editor runs a long "slow task"; meanwhile tools are rejected with a "slow task" message.
 - In UE 5.9 the `-ExecutePythonScript` command-line flag closes the editor as soon as the script returns (`Cmd: QUIT_EDITOR`). It can't be used for long, tick-driven work; instead `scripts/run-v1.ps1` leaves `Saved/ClappeReal/request.json` and opens the editor normally, and the project's `init_unreal.py` reads the request and starts the pipeline.
 - If the editor is killed, the next launch shows a "Restore Packages" dialog and an unattended run waits there. `run-v1.ps1` deletes `Saved/Autosaves/PackageRestoreData.json` before launching.
+
+## Default character: UE mannequin (2026-12-14)
+
+- **The problem:** `SKM_Body` is a headless MetaHuman body with a female shape, so it looked wrong next to the source video.
+- **The new default:** the pipeline now exports onto `/MetaHumanBodyTracker/SMPLFN/SKM_UEFN_Body`.
+  - It's a full-body UE mannequin with a head, 168 cm tall, on skeleton `SKEL_UEFN_Mannequin`, and it ships with the body tracker plugin.
+  - The default retargeter handles it directly: 143/144 frames, same timing.
+- **Using another character:** `--target` / `-Target` still picks any other Skeletal Mesh.
+- **The solve is now saved:** the Capture Data and `PERF_` assets are saved, so a finished solve can be re-exported to another character later.
+  - Before this they stayed in memory only and were lost when the editor closed. The exporter then failed with `INVALID_PERFORMANCE: Performance was null`.
+
+**Limitation:** the solve only tracks what is in frame. In the Seraph clip the camera frames Seraph from the waist up after he stands (frame ~72 on). His three steps toward the camera come out as still legs (thigh angles barely change) plus about 30 cm of root slide. Filling in a walk for out-of-frame legs would be a separate feature.
