@@ -37,6 +37,20 @@ Plandaki "Python adlarını keşfet" adımına gerek kalmadı: Epic akışın ta
 - `editor_toolset.toolsets.python_scripting.PythonScriptingTools.execute_python`: editörde Python çalıştırır. Kullanmadan önce `read_me` okunmalı.
 - Sequencer için: `LevelSequenceEditor.*`, `SequencerScripting.*`, `AnimationAssistantToolset.SequencerDirectorToolset`.
 
+## İlk deneme: Seraph sahnesi (14 Aralık 2026)
+
+The Matrix Reloaded'dan 6 saniyelik bir sahne: 1280×720, 23.976 fps, 144 kare. Kamera yavaşça yaklaşıyor, bacaklar ~2. saniyeden sonra kadrajdan çıkıyor. Klip `local/` içinde, repoda yok.
+
+| Adım | Süre | Sonuç |
+|---|---|---|
+| İçe aktarma | 8 sn | fps doğru okundu (24000/1001), 0 fps sorunu çıkmadı |
+| Gövde çözümü (RTX 3060 6 GB) | 348 sn | 143/144 karede gövde verisi, bellek hatası yok. Durum `PartiallyProduced` |
+| Dışa aktarma | birkaç sn | `A_seraph_test`: 143 kare, 5,96 sn, `SKEL_SMPLFN` iskeleti, 64 kemik |
+
+Hareket sahneyle tutarlı: pelvis yüksekliği ~46 cm'den ~90 cm'ye çıkıyor (oturma → kalkma) ve pelvis ~1 m ileri gidiyor (kameraya yürüme). Gözle kontrol ve MetaHuman'a aktarma henüz yapılmadı.
+
+Not: performer iskeleti `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. Eklenti SMPL tabanlı bir gövde modeli kullanıyor.
+
 ## Bilinen tuhaflıklar
 
 - MCP otomatik başlatma ayarının bölüm adı değişmiş: `[/Script/ModelContextProtocol.ModelContextProtocolSettings]` kullanılmalı (`...ModelContextProtocolEngine...` eskidi).
