@@ -6,7 +6,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal_scene.objects import Detection, complete_box, merge_detections, object_parts  # noqa: E402
+from clappereal_scene.objects import Detection, complete_box, merge_detections, object_parts, seen_box  # noqa: E402
 from clappereal_scene.walls import Part  # noqa: E402
 
 BACK_WALL = Part("wall_back", "wall", "wall", np.array([0.9, 4.25, 1.35]), np.array([5.0, 0.1, 2.7]))
@@ -32,6 +32,14 @@ class MergeTests(unittest.TestCase):
 
     def test_tiny_detection_is_dropped(self):
         self.assertEqual(merge_detections([Detection("stool", 0.7, 4, _blob([0, 2, 0.2], n=10))]), [])
+
+    def test_low_depth_bleed_does_not_widen_the_box(self):
+        rng = np.random.default_rng(3)
+        bench = np.c_[rng.uniform(1.0, 1.7, 400), rng.uniform(2.8, 3.15, 400), rng.uniform(0.2, 0.45, 400)]
+        bleed = np.c_[rng.uniform(1.0, 1.7, 60), rng.uniform(2.3, 2.8, 60), rng.uniform(0.0, 0.05, 60)]  # floor in front of the legs
+        lo, hi = seen_box(np.vstack([bench, bleed]))
+        self.assertGreater(lo[1], 2.78)
+        self.assertLess(lo[2], 0.06)  # the low points still count for the height
 
 
 class CompleteBoxTests(unittest.TestCase):

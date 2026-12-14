@@ -33,7 +33,13 @@ def merge_detections(dets: list[Detection], radius: float = 1.0, min_points: int
 
 
 def seen_box(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    return np.percentile(points, 6, 0), np.percentile(points, 94, 0)
+    """6/94 percentile box. x/y come from points above a quarter of the height: at the bottom of the mask,
+    depth bleeds into the floor in front of the object and would stretch the box toward the camera."""
+    lo, hi = np.percentile(points, 6, 0), np.percentile(points, 94, 0)
+    upper = points[points[:, 2] > lo[2] + 0.25 * (hi[2] - lo[2])]
+    if len(upper) >= 10:
+        lo[:2], hi[:2] = np.percentile(upper[:, :2], 6, 0), np.percentile(upper[:, :2], 94, 0)
+    return lo, hi
 
 
 def complete_box(lo, hi, label: str, camera_y: float, walls: list[Part]):

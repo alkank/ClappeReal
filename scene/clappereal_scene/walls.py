@@ -8,6 +8,7 @@ from .geometry import CameraPose, ransac_plane
 WALL_THICKNESS = 0.1
 FLOOR_THICKNESS = 0.02
 OPENING_THICKNESS = 0.05
+MERGE_DISTANCE = 0.5  # parallel planes closer than this are one wall
 
 
 @dataclass
@@ -36,9 +37,9 @@ def near_face(wall: Part) -> float:
 def fit_walls(points: np.ndarray, normals: np.ndarray, cameras: list[CameraPose],
               max_walls: int = 3, min_share: float = 0.05) -> list[Part]:
     V = points[np.abs(normals[:, 2]) < 0.2]
-    remaining, walls = V, []
-    for _ in range(max_walls * 2):  # rejected planes use up tries too
-        if len(walls) == max_walls or len(remaining) < 100:
+    remaining, found = V, []  # found: [thin axis, support points]
+    for _ in range(max_walls * 3):  # rejected and merged planes use up tries too
+        if len(found) == max_walls or len(remaining) < 100:
             break
         n, _, inl = ransac_plane(remaining, 0.05)
         if inl.sum() < min_share * len(V):
@@ -51,6 +52,14 @@ def fit_walls(points: np.ndarray, normals: np.ndarray, cameras: list[CameraPose]
         point = np.median(support, 0)
         if not all(np.dot(point - c.position, c.forward) > 0.3 for c in cameras):
             continue  # behind or beside a camera: never place geometry there
+        same = [f for f in found if f[0] == k and abs(np.median(f[1][:, k]) - at) < MERGE_DISTANCE]
+        if same:  # another depth layer of a wall we already have (monocular depth is noisy)
+            same[0][1] = np.vstack([same[0][1], support])
+        else:
+            found.append([k, support])
+    walls = []
+    for k, support in found:
+        at = float(np.median(support[:, k]))
         other = 1 - k
         lo, hi = np.percentile(support[:, other], [1, 99])
         height = float(np.percentile(support[:, 2], 99))

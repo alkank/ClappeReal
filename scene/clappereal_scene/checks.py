@@ -37,7 +37,22 @@ def box_silhouette(part: Part, cam: CameraPose) -> np.ndarray:
     return out.astype(bool)
 
 
-def iou(a: np.ndarray, b: np.ndarray) -> float:
+def outside_picture(image: np.ndarray, dark: float = 12.0) -> np.ndarray:
+    """Letterbox bars: runs of near-black rows touching the top or bottom edge. Nothing can be masked there."""
+    rows = np.median(image.reshape(image.shape[0], -1), 1) < dark  # median: a watermark does not count
+    out = np.zeros(image.shape[:2], bool)
+    top = int(np.argmin(rows)) if not rows.all() else len(rows)
+    bottom = int(np.argmin(rows[::-1])) if not rows.all() else 0
+    out[:top] = True
+    if bottom:
+        out[-bottom:] = True
+    return out
+
+
+def iou(a: np.ndarray, b: np.ndarray, ignore: np.ndarray | None = None) -> float:
+    """ignore: pixels hidden by something in front (a person); they count for neither mask."""
+    if ignore is not None:
+        a, b = a & ~ignore, b & ~ignore
     union = np.logical_or(a, b).sum()
     return float(np.logical_and(a, b).sum() / union) if union else 0.0
 
@@ -49,7 +64,10 @@ def plane_residual(points: np.ndarray, part: Part) -> float:
     return float(np.median(np.abs(points[:, k] - near_face(part))))
 
 
-def score_parts(parts: list[Part], masks: dict, cameras: list[CameraPose], support: dict) -> dict:
+def score_parts(parts: list[Part], masks: dict, cameras: list[CameraPose], support: dict,
+                occluders: dict | None = None) -> dict:
+    """occluders: frame -> mask of things in front (people), left out of the IoU."""
+    occluders = occluders or {}
     by_frame = {c.frame: c for c in cameras}
     out = {}
     for p in parts:
@@ -58,7 +76,7 @@ def score_parts(parts: list[Part], masks: dict, cameras: list[CameraPose], suppo
             score = plane_residual(pts, p) if pts is not None and len(pts) else None
             out[p.name] = {"score": score, "metric": "residual_m", "pass": score is not None and score <= MAX_RESIDUAL_M}
         else:
-            ious = [iou(box_silhouette(p, by_frame[f]), m) for f, m in masks.get(p.name, {}).items() if f in by_frame]
+            ious = [iou(box_silhouette(p, by_frame[f]), m, occluders.get(f)) for f, m in masks.get(p.name, {}).items() if f in by_frame]
             score = float(np.median(ious)) if ious else None
             out[p.name] = {"score": score, "metric": "iou", "pass": score is not None and score >= MIN_IOU}
     return out

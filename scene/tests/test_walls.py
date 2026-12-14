@@ -37,6 +37,12 @@ class FitWallsTests(unittest.TestCase):
         walls = fit_walls(np.vstack([p1, p2]), np.vstack([n1, n2]), [CAM])
         self.assertEqual([w.name for w in walls], ["wall_back"])
 
+    def test_parallel_layers_of_one_noisy_wall_merge(self):
+        layers = [_plane_y(y, -1.6, 3.4, 0, 2.7, step=0.04) for y in (4.1, 4.2, 4.3)]
+        walls = fit_walls(np.vstack([p for p, _ in layers]), np.vstack([n for _, n in layers]), [CAM])
+        self.assertEqual([w.name for w in walls], ["wall_back"])
+        self.assertAlmostEqual(near_face(walls[0]), 4.2, delta=0.02)
+
 
 class OpeningTests(unittest.TestCase):
     def setUp(self):

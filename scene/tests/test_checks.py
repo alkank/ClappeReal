@@ -6,7 +6,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal_scene.checks import box_silhouette, iou, plane_residual, project, score_parts  # noqa: E402
+from clappereal_scene.checks import outside_picture, box_silhouette, iou, plane_residual, project, score_parts  # noqa: E402
 from clappereal_scene.geometry import CameraPose  # noqa: E402
 from clappereal_scene.walls import Part  # noqa: E402
 
@@ -41,6 +41,33 @@ class SilhouetteTests(unittest.TestCase):
     def test_two_empty_masks_score_zero(self):
         e = np.zeros((3, 3), bool)
         self.assertEqual(iou(e, e), 0.0)
+
+    def test_occluded_pixels_are_ignored(self):
+        s = box_silhouette(CUBE, CAM)
+        person = np.zeros_like(s)
+        person[:, :250] = True  # someone in front of the left half
+        self.assertEqual(iou(s & ~person, s, ignore=person), 1.0)
+        self.assertLess(iou(s & ~person, s), 0.6)
+
+
+class LetterboxTests(unittest.TestCase):
+    def test_black_bars_are_outside_the_picture(self):
+        img = np.full((100, 60, 3), 120, np.uint8)
+        img[:12] = 0
+        img[85:] = 3
+        img[50] = 0  # a dark line inside the picture stays in
+        out = outside_picture(img)
+        self.assertTrue(out[:12].all() and out[85:].all())
+        self.assertFalse(out[12:85].any())
+
+    def test_a_watermark_in_the_bar_does_not_hide_it(self):
+        img = np.full((100, 60, 3), 120, np.uint8)
+        img[80:] = 0
+        img[86:92, 2:22] = 200  # white text across a third of the row
+        self.assertTrue(outside_picture(img)[80:].all())
+
+    def test_full_frame_has_no_bars(self):
+        self.assertFalse(outside_picture(np.full((40, 30, 3), 90, np.uint8)).any())
 
 
 class ResidualTests(unittest.TestCase):
