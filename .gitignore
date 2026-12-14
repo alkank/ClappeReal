@@ -14,3 +14,7 @@ __pycache__/
 .vs/
 .DS_Store
 Thumbs.db
+
+# Unreal: her çalıştırmada üretilen varlıklar ve içe aktarılan videolar (telifli olabilir)
+unreal/*/Content/ClappeReal/
+unreal/*/Content/CaptureManager/

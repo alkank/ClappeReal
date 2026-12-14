@@ -53,6 +53,6 @@ Kaynaklar: Epic MetaHuman belgeleri (mono video, Python betikleri, donanım ve �
 
 ## Uygulama sırasında netleşecekler
 
-- Python API'sindeki çağrıların tam adları (Unreal 5.9 belgelerinden ve eklentiden okunacak).
+- Python API'sindeki çağrıların tam adları: netleşti, bkz. [API notları](../../api-notlari.md).
 - Animasyonun hangi biçimde kaydedileceği (Animation Sequence ya da Sequencer kaydı).
 - 6 GB VRAM yetmezse işlemeyi bölmek ya da çözünürlüğü düşürmek.
