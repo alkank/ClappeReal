@@ -1,0 +1,155 @@
+"""Videodan gövde animasyonuna akış. Uzun adımlar editörü bloke etmez: her tick'te bekleyen sonucu yoklar."""
+import json
+import os
+from datetime import datetime
+
+import unreal
+
+from clappereal import checks, naming, sequence
+
+DEFAULT_TARGET = "/MetaHumanBodyTracker/SKM_Body.SKM_Body"  # standart MetaHuman gövde iskeleti (metahuman_base_skel)
+RESULT_FILE = os.path.join(unreal.Paths.project_saved_dir(), "ClappeReal", "last_run.json")
+
+
+def _value(result) -> dict:
+    raw = result.get_value_as_json_string()
+    return json.loads(raw) if raw else {}
+
+
+def _ref(value) -> str:
+    return value.get("refPath", "") if isinstance(value, dict) else (value or "")
+
+
+class Runner:
+    def __init__(self, video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False):
+        self.video = naming.validate_video(video_path)
+        self.names = naming.run_names(self.video, datetime.now())
+        self.target_path = target_mesh_path
+        self.quit_when_done = quit_when_done
+        self.pending = None
+        self.step = None
+        self.handle = None
+        self.warnings = []
+        self.result = {"video": self.video, "take": self.names.take}
+
+    # --- akış ---
+    def start(self):
+        self.target = unreal.load_asset(self.target_path)
+        if not isinstance(self.target, unreal.SkeletalMesh):
+            raise checks.ClappeRealError(f"Hedef Skeletal Mesh bulunamadı: {self.target_path}")
+        unreal.log(f"ClappeReal: {self.video} işleniyor ({self.names.take})")
+        self.pending = unreal.CaptureManagerIngestBlueprintLibrary.start_mono_video_ingest(
+            self.video, "", self.names.take, 1
+        )
+        self.step = self._after_ingest
+        self.handle = unreal.register_slate_post_tick_callback(self._tick)
+
+    def _tick(self, _delta):
+        if self.pending is None or not self.pending.get_editor_property("is_complete"):
+            return
+        done, self.pending = self.pending, None
+        try:
+            self.step(done)
+        except Exception as exc:  # her hata akışı durdurur ve sonuca yazılır
+            self._finish(False, str(exc))
+
+    def _after_ingest(self, done):
+        path = checks.check_ingest(done.get_editor_property("error"), _ref(_value(done).get("captureDataAssetPath")))
+        self.footage = unreal.load_asset(path)
+        self.result["captureData"] = path
+
+        mha = unreal.get_editor_subsystem(unreal.MetaHumanAnimatorScriptingSubsystem)
+        facts = mha.inspect_footage_for_performance(self.footage)
+        views = list(facts.get_editor_property("views"))
+        camera = checks.pick_view(
+            [v.get_editor_property("index") for v in views],
+            facts.get_editor_property("body_solve_available"),
+            facts.get_editor_property("frame_count"),
+        )
+        self.frame_rate = views[0].get_editor_property("frame_rate")
+        self.total_frames = facts.get_editor_property("frame_count")
+
+        params = unreal.MetaHumanPerformanceParams()
+        params.set_editor_property("input_type", unreal.MetaHumanPerformanceInputType.MONO_FOOTAGE)
+        params.set_editor_property("camera_index", camera)
+        params.set_editor_property("enable_options", [unreal.MetaHumanPerformanceSolveOption.BODY_TRACKING])
+        params.set_editor_property("disable_options", [unreal.MetaHumanPerformanceSolveOption.FACE_TRACKING])
+        params.set_editor_property("processing_frame_range", facts.get_editor_property("frame_range"))
+        folder, perf_name = os.path.split(self.names.performance)
+        location = unreal.MetaHumanAnimatorOutputLocation(package_path=folder, asset_name=perf_name)
+        unreal.log("ClappeReal: gövde çözümü başladı (birkaç dakika sürebilir)")
+        self.pending = mha.generate_animation_from_footage(self.footage, params, location)
+        self.step = self._after_generation
+
+    def _after_generation(self, done):
+        value = _value(done)
+        diagnostics = value.get("diagnostics", {})
+        self.warnings += checks.check_generation(
+            done.get_editor_property("error"),
+            value.get("animationDataStatus", ""),
+            diagnostics.get("framesWithBodyAnimationData", 0),
+            self.total_frames,
+        )
+        perf_path = _ref(value.get("performanceAssetPath"))
+        self.result["performance"] = perf_path
+
+        mha = unreal.get_editor_subsystem(unreal.MetaHumanAnimatorScriptingSubsystem)
+        folder, anim_name = os.path.split(self.names.animation)
+        options = unreal.MetaHumanPerformanceAnimationExportOptions()
+        options.set_editor_property("asset_path", folder)
+        options.set_editor_property("asset_name", anim_name)
+        options.set_editor_property("export_face", False)
+        options.set_editor_property("export_body", True)
+        options.set_editor_property("target_skeleton_or_skeletal_mesh", self.target)
+        exported = mha.export_performance_animation_sequence(unreal.load_asset(perf_path), options)
+        checks.check_export(
+            exported.get_editor_property("error_code").name,
+            exported.get_editor_property("error_message"),
+            exported.get_editor_property("exported_frame_count"),
+        )
+        animation = exported.get_editor_property("animation_sequence")
+        self.result["animation"] = animation.get_path_name()
+
+        self.result["sequence"] = sequence.build_comparison_scene(
+            animation, self.video, self.target, self.names, self.frame_rate
+        )
+        self.result["level"] = self.names.level
+        self._finish(True, "")
+
+    def _finish(self, ok: bool, error: str):
+        if self.handle is not None:
+            unreal.unregister_slate_post_tick_callback(self.handle)
+            self.handle = None
+        self.result.update({"ok": ok, "error": error, "warnings": self.warnings})
+        _report(self.result, self.quit_when_done)
+
+
+def _report(result: dict, quit_when_done: bool):
+    os.makedirs(os.path.dirname(RESULT_FILE), exist_ok=True)
+    with open(RESULT_FILE, "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=2)
+    if result["ok"]:
+        unreal.log(f"ClappeReal: bitti. Sequence: {result['sequence']}")
+        for w in result.get("warnings", []):
+            unreal.log_warning(f"ClappeReal: {w}")
+    else:
+        unreal.log_error(f"ClappeReal: {result['error']}")
+    if quit_when_done:
+        unreal.SystemLibrary.quit_editor()
+
+
+_active = []  # tick geri çağrısı çalışırken Runner'ın çöpe gitmemesi için
+
+
+def run(video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False):
+    try:
+        runner = Runner(video_path, target_mesh_path, quit_when_done)
+    except ValueError as exc:  # video yok ya da türü desteklenmiyor
+        _report({"video": video_path, "ok": False, "error": str(exc), "warnings": []}, quit_when_done)
+        return None
+    _active.append(runner)
+    try:
+        runner.start()
+    except Exception as exc:
+        runner._finish(False, str(exc))
+    return runner

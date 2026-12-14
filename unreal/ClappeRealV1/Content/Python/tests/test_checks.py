@@ -75,6 +75,7 @@ class GenerationTests(unittest.TestCase):
 class ExportTests(unittest.TestCase):
     def test_success_passes(self):
         check_export("None", "", 143)
+        check_export("NONE", "", 143)
 
     def test_error_code_raises(self):
         with self.assertRaisesRegex(ClappeRealError, "AssetExists"):

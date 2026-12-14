@@ -16,6 +16,8 @@ class RunNames:
     performance: str
     animation: str
     sequence: str
+    level: str
+    folder: str
 
 
 def validate_video(path: str) -> str:
@@ -44,4 +46,6 @@ def run_names(video_path: str, now: datetime) -> RunNames:
         performance=f"{base}/PERF_{stem}",
         animation=f"{base}/A_{stem}",
         sequence=f"{base}/LS_{stem}",
+        level=f"{base}/MAP_{stem}",
+        folder=base,
     )

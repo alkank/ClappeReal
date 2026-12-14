@@ -46,7 +46,7 @@ def check_generation(error: str, status: str, body_frames: int, total_frames: in
 
 
 def check_export(error_code: str, error_message: str, frame_count: int) -> None:
-    if error_code and error_code != "None":
+    if error_code and error_code.lower() != "none":
         raise ClappeRealError(f"Animasyon dışa aktarılamadı ({error_code}): {error_message}")
     if frame_count <= 0:
         raise ClappeRealError("Dışa aktarılan animasyon boş (0 kare).")

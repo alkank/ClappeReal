@@ -42,6 +42,8 @@ class RunNamesTests(unittest.TestCase):
         self.assertEqual(names.capture_data, base + "/CD_kol_adim")
         self.assertEqual(names.performance, base + "/PERF_kol_adim")
         self.assertEqual(names.sequence, base + "/LS_kol_adim")
+        self.assertEqual(names.level, base + "/MAP_kol_adim")
+        self.assertEqual(names.folder, base)
         self.assertEqual(names.take, "kol_adim_20261214_090507")
 
     def test_two_runs_differ(self):
