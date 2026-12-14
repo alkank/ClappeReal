@@ -1,4 +1,4 @@
-"""Run by the editor on every startup: if scripts/run-v1.ps1 left a request file, start the V1 pipeline.
+"""Run by the editor on every startup: if scripts/run-v1.ps1 or run-v3.ps1 left a request file, start that pipeline.
 
 -ExecutePythonScript can't be used: UE 5.9 closes the editor as soon as the script returns, while the pipeline runs for minutes on ticks.
 """
@@ -18,6 +18,11 @@ if os.path.isfile(REQUEST):
 
     def _start(_delta):
         unreal.unregister_slate_post_tick_callback(_handle)
+        if "scene" in _request:  # V3: scripts/run-v3.ps1 already ran stage 1
+            from clappereal import scene_import
+
+            scene_import.run_request(_request, True)
+            return
         from clappereal import pipeline
 
         pipeline.run(_request["video"], _request.get("target") or pipeline.DEFAULT_TARGET, True)

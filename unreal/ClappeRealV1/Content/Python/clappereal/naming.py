@@ -49,3 +49,19 @@ def run_names(video_path: str, now: datetime) -> RunNames:
         level=f"{base}/MAP_{stem}",
         folder=base,
     )
+
+
+@dataclass(frozen=True)
+class SceneRunNames:
+    take: str
+    folder: str
+    level: str
+    sequence: str
+
+
+def scene_run_names(video_path: str, now: datetime) -> SceneRunNames:
+    """V3 runs get their own folder: <stem>_<date>_scene, with MAP_<stem>_scene and LS_<stem>_scene."""
+    stem = _safe(os.path.splitext(os.path.basename(video_path.replace("\\", "/")))[0])
+    take = f"{stem}_{now:%Y%m%d_%H%M%S}_scene"
+    base = f"{ROOT}/{take}"
+    return SceneRunNames(take=take, folder=base, level=f"{base}/MAP_{stem}_scene", sequence=f"{base}/LS_{stem}_scene")

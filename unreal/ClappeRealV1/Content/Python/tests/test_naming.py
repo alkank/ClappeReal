@@ -6,7 +6,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal.naming import run_names, validate_video  # noqa: E402
+from clappereal.naming import run_names, scene_run_names, validate_video  # noqa: E402
 
 
 class ValidateVideoTests(unittest.TestCase):
@@ -54,6 +54,17 @@ class RunNamesTests(unittest.TestCase):
     def test_unsafe_characters_are_replaced(self):
         names = run_names("C:/v/Çekim #1 (son).mov", datetime(2026, 1, 2, 3, 4, 5))
         self.assertRegex(names.take, r"^[A-Za-z0-9_]+$")
+
+
+class SceneRunNamesTests(unittest.TestCase):
+    def test_scene_names(self):
+        names = scene_run_names("C:/x/My Clip.mp4", datetime(2026, 12, 14, 18, 0, 0))
+        base = "/Game/ClappeReal/My_Clip_20261214_180000_scene"
+        self.assertEqual(names.take, "My_Clip_20261214_180000_scene")
+        self.assertEqual(names.folder, base)
+        self.assertTrue(names.level.endswith("/MAP_My_Clip_scene"))
+        self.assertEqual(names.level, base + "/MAP_My_Clip_scene")
+        self.assertEqual(names.sequence, base + "/LS_My_Clip_scene")
 
 
 if __name__ == "__main__":
