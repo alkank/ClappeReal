@@ -1,4 +1,4 @@
-# ClappeReal V1: videodan gövde animasyonu. Editörü açar, akışı çalıştırır, bitince kapatır.
+﻿# ClappeReal V1: videodan gövde animasyonu. Editörü açar, akışı çalıştırır, bitince kapatır.
 # Kullanım: .\scripts\run-v1.ps1 -Video C:\klipler\sahne.mp4
 param(
     [Parameter(Mandatory = $true)][string]$Video,
