@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Unreal Engine 5.9.0, Windows, DirectX 12 (RHI varsayılanı).
-- Kurulum yeri: `C:/Users/Alkan/Epic Games/UE_5.9`. Motorun Python'u: `Engine/Binaries/ThirdParty/Python3/Win64/python.exe`.
+- Kurulum yeri: `C:/Users/Alkan/Epic Games/UE_5.9`. Motorun Python'u: `Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe`.
 - Proje: `unreal/ClappeRealV1/ClappeRealV1.uproject`. Python paketi: `unreal/ClappeRealV1/Content/Python/clappereal/`.
 - İşleme ayarları: Body Tracking açık, Facial Tracking kapalı, Head Movement Mode `Disable`. Dışa aktarma: *Existing Skeleton*, hedef MetaHuman.
 - Test videoları `local/` altında durur ve git'e girmez. Unreal'ın ürettiği klasörler (`Binaries`, `DerivedDataCache`, `Intermediate`, `Saved`) de git'e girmez.
@@ -62,7 +62,7 @@
   - `test_bad_extension_raises` → `.txt` uzantısı `ValueError` verir.
   - `test_names_are_timestamped` → `run_names("C:/v/kol adim.mp4", datetime(2026,12,14,9,5,7)).animation == "/Game/ClappeReal/kol_adim_20261214_090507/A_kol_adim"`.
   - `test_two_runs_differ` → farklı `now` değerleri farklı `sequence` yolları üretir.
-- [ ] **Adım 2:** Testleri çalıştır: `"<UE>/Engine/Binaries/ThirdParty/Python3/Win64/python.exe" -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`. Beklenen: modül bulunamadığı için FAIL.
+- [ ] **Adım 2:** Testleri çalıştır: `"<UE>/Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe" -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`. Beklenen: modül bulunamadığı için FAIL.
 - [ ] **Adım 3:** `naming.py` dosyasını uygula. Dosya adındaki boşluklar ve Unreal'ın kabul etmediği karakterler `_` ile değiştirilir.
 - [ ] **Adım 4:** Testleri tekrar çalıştır. Beklenen: 4 test PASS.
 - [ ] **Adım 5:** Commit: `git add -- unreal/ClappeRealV1/Content/Python && git commit -m "Çalıştırma isimlendirmesini ve video denetimini ekle"`
