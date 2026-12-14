@@ -47,7 +47,11 @@ The Matrix Reloaded'dan 6 saniyelik bir sahne: 1280×720, 23.976 fps, 144 kare. 
 | Gövde çözümü (RTX 3060 6 GB) | 348 sn | 143/144 karede gövde verisi, bellek hatası yok. Durum `PartiallyProduced` |
 | Dışa aktarma | birkaç sn | `A_seraph_test`: 143 kare, 5,96 sn, `SKEL_SMPLFN` iskeleti, 64 kemik |
 
-Hareket sahneyle tutarlı: pelvis yüksekliği ~46 cm'den ~90 cm'ye çıkıyor (oturma → kalkma) ve pelvis ~1 m ileri gidiyor (kameraya yürüme). Gözle kontrol ve MetaHuman'a aktarma henüz yapılmadı.
+Hareket sahneyle tutarlı: pelvis yüksekliği ~46 cm'den ~90 cm'ye çıkıyor (oturma → kalkma) ve pelvis ~1 m ileri gidiyor (kameraya yürüme). Editörde gözle kontrol edildi.
+
+**Standart iskelete aktarma.** `ExportPerformanceAnimationSequence` seçeneklerinde `targetSkeletonOrSkeletalMesh` olarak eklentinin `/MetaHumanBodyTracker/SKM_Body.SKM_Body` mesh'i verilince (iskeleti `metahuman_base_skel`, 342 kemik, Manny ile aynı kemik adları) varsayılan retargeter animasyonu standart iskelete aktarıyor: `A_seraph_test_MH`, 143 kare. İleri yürüme `root` kemiğine geçiyor (root Y 2 → 103 cm, Z 0), yani oyunlarda root motion olarak kullanılabilir. Hedef bir Skeleton değil Skeletal Mesh olmalı.
+
+**Tek komutluk akış.** `clappereal.pipeline` aynı klibi baştan sona 5 dk 35 sn'de işledi (içe aktarma 7 sn, gövde çözümü 328 sn, dışa aktarma + sahne birkaç sn). Uyarı: 143/144 kare. Komut satırından (`scripts/run-v1.ps1`) editör açılışı dahil 5 dk 52 sn, çıkış kodu 0.
 
 Not: performer iskeleti `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. Eklenti SMPL tabanlı bir gövde modeli kullanıyor.
 
@@ -55,3 +59,5 @@ Not: performer iskeleti `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. Eklenti SMPL
 
 - MCP otomatik başlatma ayarının bölüm adı değişmiş: `[/Script/ModelContextProtocol.ModelContextProtocolSettings]` kullanılmalı (`...ModelContextProtocolEngine...` eskidi).
 - İlk açılışta editör uzun bir "slow task" yürütür; o sırada araçlar "slow task" mesajıyla reddedilir.
+- `-ExecutePythonScript` komut satırı bayrağı UE 5.9'da betik döner dönmez editörü kapatıyor (`Cmd: QUIT_EDITOR`). Tick'lerle süren uzun işler için kullanılamaz; `scripts/run-v1.ps1` bunun yerine `Saved/ClappeReal/request.json` bırakıp editörü normal açıyor, projenin `init_unreal.py`'si isteği okuyup akışı başlatıyor.
+- Editör zorla kapatılırsa bir sonraki açılışta "Paketleri Geri Yükle" penceresi çıkar ve gözetimsiz akış orada bekler. `run-v1.ps1` açmadan önce `Saved/Autosaves/PackageRestoreData.json` dosyasını siliyor.

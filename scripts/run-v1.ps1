@@ -15,12 +15,19 @@ if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) {
     Write-Error "Unreal Editor zaten açık. Kapatıp tekrar dene ya da editörde: py clappereal_v1.py --video `"$Video`""; exit 1
 }
 $videoPath = (Resolve-Path $Video).Path.Replace("\", "/")
-$scriptArgs = "clappereal_v1.py --video `"$videoPath`" --quit"
-if ($Target) { $scriptArgs += " --target `"$Target`"" }
 Remove-Item $result -ErrorAction SilentlyContinue
+# Editör önceki oturumda zorla kapandıysa "Paketleri Geri Yükle" penceresi açılır ve akış bekler; bunu atla.
+Remove-Item (Join-Path (Split-Path $project) "Saved\Autosaves\PackageRestoreData.json") -ErrorAction SilentlyContinue
+
+# İsteği bırak; projenin init_unreal.py'si editör açılınca okur, akışı başlatır, bitince editörü kapatır.
+# (-ExecutePythonScript olmaz: UE 5.9 betik döner dönmez editörü kapatıyor.)
+$request = Join-Path (Split-Path $project) "Saved\ClappeReal\request.json"
+New-Item -ItemType Directory -Force (Split-Path $request) | Out-Null
+@{ video = $videoPath; target = $Target } | ConvertTo-Json | Set-Content $request -Encoding UTF8
 
 Write-Host "ClappeReal: $videoPath işleniyor (gövde çözümü birkaç dakika sürebilir)..."
-Start-Process $editor -ArgumentList "`"$project`"", "-ExecutePythonScript=`"$scriptArgs`"" -Wait
+Start-Process $editor -ArgumentList "`"$project`"" -Wait
+Remove-Item $request -ErrorAction SilentlyContinue
 
 if (-not (Test-Path $result)) { Write-Error "Sonuç dosyası oluşmadı; editör günlüğüne bak: Saved\Logs\ClappeRealV1.log"; exit 1 }
 $r = Get-Content $result -Raw -Encoding UTF8 | ConvertFrom-Json

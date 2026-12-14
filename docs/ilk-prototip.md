@@ -29,6 +29,8 @@ Karakterin yüzünü ve kıyafetlerini videodan oluşturma, mimikleri aktarma, m
 
 ## Geliştirme durumu
 
-Unreal Engine kurulumu beklenirken geliştirmeye ara verildi. İlk deneme henüz yapılmadı. Devam edildiğinde ilk iş, hedef projede bir MetaHuman ve kısa bir test klibiyle aktarımı uçtan uca doğrulamak.
+V1 çalışıyor (14 Aralık 2026). Tek komut bir videoyu içe aktarıyor, gövde hareketini çıkarıyor, standart MetaHuman gövde iskeletine (`metahuman_base_skel`, Manny ile uyumlu kemik adları) aktarıyor ve karşılaştırma sahnesi kuruyor: dokusuz bir gövde animasyonu oynatırken yanında kaynak video dönüyor. İlk deneme The Matrix Reloaded'dan 6 saniyelik bir sahneyle yapıldı; sonuçlar [API notlarında](api-notlari.md).
+
+Şimdilik yalnızca gövde aktarılıyor; yüz, parmaklar ve mekân sonraki aşamalarda.
 
 [ClappeReal ana sayfasına dön](../README.md)

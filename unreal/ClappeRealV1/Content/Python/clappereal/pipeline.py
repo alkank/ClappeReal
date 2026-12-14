@@ -8,7 +8,7 @@ import unreal
 from clappereal import checks, naming, sequence
 
 DEFAULT_TARGET = "/MetaHumanBodyTracker/SKM_Body.SKM_Body"  # standart MetaHuman gövde iskeleti (metahuman_base_skel)
-RESULT_FILE = os.path.join(unreal.Paths.project_saved_dir(), "ClappeReal", "last_run.json")
+RESULT_FILE = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "ClappeReal", "last_run.json")
 
 
 def _value(result) -> dict:
