@@ -1,0 +1,62 @@
+"""Furniture: merge per-frame detections into objects, fit a box to what was seen, complete it within limits."""
+from dataclasses import dataclass
+
+import numpy as np
+
+from .walls import Part, near_face
+
+MIN_DEPTH = {"table": 0.6, "bench": 0.35, "chair": 0.4, "stool": 0.3}
+DEFAULT_MIN_DEPTH = 0.3
+
+
+@dataclass
+class Detection:
+    label: str
+    score: float
+    frame: int
+    points: np.ndarray  # world frame
+
+
+def merge_detections(dets: list[Detection], radius: float = 1.0, min_points: int = 30) -> list[dict]:
+    objects = []
+    for d in sorted(dets, key=lambda d: -d.score):
+        c = np.median(d.points, 0)
+        for o in objects:
+            if o["label"] == d.label and np.linalg.norm(o["center"][:2] - c[:2]) < radius:
+                o["points"] = np.vstack([o["points"], d.points])
+                o["frames"].add(d.frame)
+                o["center"] = np.median(o["points"], 0)
+                break
+        else:
+            objects.append({"label": d.label, "points": d.points, "frames": {d.frame}, "center": c})
+    return [{k: o[k] for k in ("label", "points", "frames")} for o in objects if len(o["points"]) >= min_points]
+
+
+def seen_box(points: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    return np.percentile(points, 6, 0), np.percentile(points, 94, 0)
+
+
+def complete_box(lo, hi, label: str, camera_y: float, walls: list[Part]):
+    """Returns (lo, hi, estimated). Seen faces never move inward; completions never pass the back wall."""
+    lo, hi, est = np.array(lo, float), np.array(hi, float), []
+    if lo[2] > 0.02:
+        lo[2] = 0.0
+        est.append("down to floor")
+    need = MIN_DEPTH.get(label, DEFAULT_MIN_DEPTH)
+    if hi[1] - lo[1] < need:
+        if (lo[1] + hi[1]) / 2 >= camera_y:  # extend away from the camera
+            limit = min([near_face(w) for w in walls if w.name.startswith("wall_back")], default=np.inf)
+            hi[1] = max(hi[1], min(lo[1] + need, limit))
+        else:
+            lo[1] = hi[1] - need
+        est.append(f"depth to {need} m")
+    return lo, hi, est
+
+
+def object_parts(objects: list[dict], camera_y: float, walls: list[Part]) -> list[Part]:
+    parts = []
+    for i, o in enumerate(objects):
+        lo, hi, est = complete_box(*seen_box(o["points"]), o["label"], camera_y, walls)
+        parts.append(Part(f"{o['label']}_{i}", "object", o["label"], (lo + hi) / 2, hi - lo,
+                          seen_in_frames=len(o["frames"]), estimated=est))
+    return parts

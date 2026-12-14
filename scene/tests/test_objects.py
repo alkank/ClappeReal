@@ -1,0 +1,66 @@
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from clappereal_scene.objects import Detection, complete_box, merge_detections, object_parts  # noqa: E402
+from clappereal_scene.walls import Part  # noqa: E402
+
+BACK_WALL = Part("wall_back", "wall", "wall", np.array([0.9, 4.25, 1.35]), np.array([5.0, 0.1, 2.7]))
+
+
+def _blob(center, n=40, seed=0):
+    return np.asarray(center) + np.random.default_rng(seed).uniform(-0.1, 0.1, (n, 3))
+
+
+class MergeTests(unittest.TestCase):
+    def test_same_object_in_two_frames_merges(self):
+        dets = [Detection("bench", 0.6, 4, _blob([1.4, 2.85, 0.3])),
+                Detection("bench", 0.5, 17, _blob([1.7, 2.85, 0.3], seed=1)),
+                Detection("table", 0.9, 4, _blob([1.55, 3.1, 0.7], seed=2))]
+        objs = merge_detections(dets)
+        self.assertEqual(sorted(o["label"] for o in objs), ["bench", "table"])
+        bench = [o for o in objs if o["label"] == "bench"][0]
+        self.assertEqual(bench["frames"], {4, 17})
+        self.assertEqual(len(bench["points"]), 80)
+
+    def test_merge_empty(self):
+        self.assertEqual(merge_detections([]), [])
+
+    def test_tiny_detection_is_dropped(self):
+        self.assertEqual(merge_detections([Detection("stool", 0.7, 4, _blob([0, 2, 0.2], n=10))]), [])
+
+
+class CompleteBoxTests(unittest.TestCase):
+    def test_bench_seen_from_the_front(self):
+        lo, hi, est = complete_box(np.array([1.0, 2.80, 0.20]), np.array([1.7, 2.90, 0.45]), "bench", 0.0, [BACK_WALL])
+        self.assertEqual(lo[2], 0.0)
+        self.assertAlmostEqual(hi[1], 3.15, delta=0.001)
+        self.assertEqual(lo[1], 2.80)  # the seen front face stays
+        self.assertEqual(est, ["down to floor", "depth to 0.35 m"])
+
+    def test_deep_enough_table_keeps_its_depth(self):
+        _, hi, est = complete_box(np.array([2.1, 2.9, 0.0]), np.array([2.8, 3.9, 0.86]), "table", 0.0, [BACK_WALL])
+        self.assertEqual(hi[1], 3.9)
+        self.assertEqual(est, [])
+
+    def test_completion_stops_at_the_back_wall(self):
+        _, hi, est = complete_box(np.array([2.1, 3.9, 0.0]), np.array([2.8, 4.0, 0.86]), "table", 0.0, [BACK_WALL])
+        self.assertLessEqual(hi[1], 4.2 + 1e-9)
+        self.assertGreaterEqual(hi[1], 4.0)
+
+
+class ObjectPartsTests(unittest.TestCase):
+    def test_parts_are_named_and_counted(self):
+        objs = merge_detections([Detection("bench", 0.6, 4, _blob([1.4, 2.85, 0.3])),
+                                 Detection("bench", 0.5, 17, _blob([1.5, 2.85, 0.3], seed=1))])
+        parts = object_parts(objs, 0.0, [BACK_WALL])
+        self.assertEqual([(p.name, p.kind, p.label, p.seen_in_frames) for p in parts], [("bench_0", "object", "bench", 2)])
+        self.assertEqual(parts[0].center[2] - parts[0].size[2] / 2, 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
