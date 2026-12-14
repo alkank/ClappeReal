@@ -73,3 +73,16 @@ Note: the performer skeleton is `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. The 
   - Before this they stayed in memory only and were lost when the editor closed. The exporter then failed with `INVALID_PERFORMANCE: Performance was null`.
 
 **Limitation:** the solve only tracks what is in frame. In the Seraph clip the camera frames Seraph from the waist up after he stands (frame ~72 on). His three steps toward the camera come out as still legs (thigh angles barely change) plus about 30 cm of root slide. Filling in a walk for out-of-frame legs would be a separate feature.
+
+## V3 models (2026-12-14)
+
+All Apache 2.0, run from `scene/` (`clappereal_scene/models.py`):
+
+- **MapAnything** (`facebook/map-anything-apache`, repo commit `b9e220c`): metric cameras and point maps from 12 frames in one pass; `memory_efficient_inference=True, minibatch_size=1` and fp16 fit 6 GB. Points come in the first camera's OpenCV frame (y down).
+- **Grounding DINO** (`IDEA-Research/grounding-dino-base`) finds furniture, windows, doors and people by name; **SAM 2.1** (`facebook/sam2.1-hiera-large`) turns each box into a mask. People are cut out of every other mask and left out of the alignment score.
+- transformers 5 loads SAM 2.1 from the video checkpoint with a warning about unused `sam2_video` weights; it is harmless.
+- On a 6 GB GPU MapAnything must be deleted and the CUDA cache emptied before the segmenter is loaded; `reconstruct()` does this.
+- Stage 1 never runs while the Unreal editor is open: the editor holds enough GPU memory to make MapAnything run out.
+
+Unreal side (`clappereal/scene_import.py`): CineCamera focal length is set with `set_editor_property("current_focal_length", ...)`; camera rotations come from `MathLibrary.make_rot_from_xz(forward, up)` after swapping x and y; the sequence tick resolution equals the video frame rate so keys land on whole frames.
+

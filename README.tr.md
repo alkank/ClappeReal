@@ -10,7 +10,7 @@
 
 ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine sahnesine taşımayı hedefliyor. İlk adım, videodaki kişinin vücut hareketlerini hazır bir karaktere otomatik aktarmak.
 
-**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
+**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. **V3 çalışıyor:** ikinci bir komut, bir iç mekân klibinden odanın düzenlenebilir blokajını (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketini çıkarıyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
 
 ## İlk prototip
 
@@ -44,6 +44,23 @@ py clappereal_v1.py --video "C:/klipler/sahne.mp4"
 **En iyi girdi:** kişinin tüm vücudu kadrajda olmalı. Kadraj dışına çıkan uzuvlar takip edilmez: kişi yürürken bacaklar kesikse karakterin bacakları sabit kalır, sadece ileri kayar.
 
 Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
+
+### V3: videodan sahne blokajı
+
+Sonuç, metre ölçeğinde zemin, duvarlar, pencere ve kapılar ile mobilya için dokusuz, adlandırılmış kutuların olduğu bir Unreal level'ı ve klipteki kamerayı takip eden bir `Film_Camera`. `Film_Camera`'dan bakınca kutular videodaki mobilyanın üstüne oturur; böylece film referansından bir oyun bölümünün ya da çekimin blokajını çıkarabilirsin.
+
+Önce sahne araçlarını bir kez [scene/README.md](scene/README.md)'deki gibi kur (İngilizce). Sonra Unreal Editor kapalıyken:
+
+```powershell
+.\scripts\run-v3.ps1 -Video C:\klipler\oda.mp4
+```
+
+6 saniyelik bir klip için ~2 dakika sürer ([performans](docs/performance.md)): önce oda videodan okunur, sonra editör açılır, level'ı kurar ve kapanır. `Content/ClappeReal/<klip>_<tarih>_scene/` içindeki `MAP_<klip>_scene` level'ını aç, `LS_<klip>_scene` sequence'ını oynat.
+
+- **En iyi girdi:** zeminin göründüğü, kameranın çoğunlukla sabit olduğu bir iç mekân. Zemin görünmüyorsa çalışma "No floor found" mesajıyla durur, editör açılmaz.
+- Kameranın arkasına ya da yanına hiçbir şey konmaz, hiçbir nesne uydurulmaz: yalnızca videoda görünen.
+- Kameranın yalnızca bir kısmını gördüğü kutu tamamlanır (zemine kadar, en az bir derinlik) ve adı `_estimated` ile biter.
+- Kutusu videoyla örtüşmeyen parçalar sonda uyarı olarak listelenir.
 
 Editör ve komut satırı mesajları İngilizcedir.
 

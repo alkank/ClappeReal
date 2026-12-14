@@ -40,3 +40,17 @@ Takeaways:
 - Ingest, export and scene building together take about 10 s.
 
 **Machine:** Intel Core i7-12700H (14 cores, 20 threads), 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB (driver 621.47), SK hynix NVMe SSD, Windows 11 Pro, Unreal Engine 5.9.0.
+
+## V3: video → scene blockout
+
+Test clip: `seraph_test.mp4`, 6.0 s, 144 frames at 23.976 fps, 1280×720; the longest shot (frames 3–143) is used, 12 frames from it. Output: `scene.json` with floor, back wall, 1 window, 2 benches and 1 table, and the Unreal level and sequence. Times are from `runs.jsonl` (`"kind": "scene"`); stage 1 includes loading the models from the local cache, not the first download, and none of it counts editor start and shutdown (about 1 minute more with `run-v3.ps1`).
+
+| Run | Read video | Cameras + points (MapAnything) | Align + walls | Objects (DINO + SAM 2) | Build in Unreal | Total | Machine |
+|---|---|---|---|---|---|---|---|
+| seraph_test_20261214_201211_scene | 0:06 | 1:21 | 0:01 | 0:17 | 0:01 | 1:46 | 12th Gen Intel(R) Core(TM) i7-12700H, 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB |
+
+Takeaways:
+
+- Reconstruction is about 80% of the time. Earlier runs of the same clip took 93–106 s for it, depending on what else used the GPU.
+- Alignment checks on this run: floor 0.018 m and window 0.74 IoU pass; benches 0.69 and 0.54 IoU pass; the table (0.38 IoU, its box is too deep) and the back wall (0.068 m: the reconstructed wall is about 14 cm thick from view to view) are flagged.
+

@@ -10,7 +10,7 @@ English · [Türkçe](README.tr.md)
 
 ClappeReal aims to carry the performance in a short video into an editable Unreal Engine scene. The first step transfers the body motion of the person in the video onto a ready-made character automatically.
 
-**Status · V1 works.** One command turns a 3–5 second clip into a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. The cover above is a concept image of the target transformation.
+**Status · V1 works.** One command turns a 3–5 second clip into a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. **V3 works:** a second command turns an interior clip into an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move. The cover above is a concept image of the target transformation.
 
 ## First prototype
 
@@ -44,6 +44,23 @@ py clappereal_v1.py --video "C:/clips/scene.mp4"
 **Best input:** the whole body in frame. Body parts that leave the frame aren't tracked: if the legs are cut off while the person walks, the character's legs stay still and it only slides forward.
 
 Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
+
+### V3: video → scene blockout
+
+You get an Unreal level with untextured, named boxes for the floor, the walls, the windows and doors, and the furniture, in metres, and a `Film_Camera` that follows the camera of the clip. Seen through `Film_Camera`, the boxes sit on the furniture in the video, so you can block out a game level or a shot from a film reference.
+
+First set up the scene tools once as in [scene/README.md](scene/README.md). Then, with Unreal Editor closed:
+
+```powershell
+.\scripts\run-v3.ps1 -Video C:\clips\room.mp4
+```
+
+It takes about 2 minutes for a 6-second clip ([performance](docs/performance.md)): the room is read from the video first, then the editor opens, builds the level and closes. Open `MAP_<clip>_scene` in `Content/ClappeReal/<clip>_<date>_scene/` and play `LS_<clip>_scene`.
+
+- **Best input:** an interior with the floor in view and a mostly steady camera. Without a visible floor the run stops with "No floor found" and the editor isn't opened.
+- Nothing is placed behind or beside the camera, and no object is invented: only what the video shows.
+- A box the camera saw only in part is completed (down to the floor, a minimum depth), and its name ends in `_estimated`.
+- Parts whose box doesn't line up with the video are listed as warnings at the end.
 
 ## Long-term goal
 
