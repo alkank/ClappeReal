@@ -8,6 +8,7 @@ from .geometry import CameraPose, ransac_plane
 WALL_THICKNESS = 0.1
 FLOOR_THICKNESS = 0.02
 OPENING_THICKNESS = 0.05
+MIN_PART_SIZE = 0.05  # a box thinner than this on any axis is a misdetection, not a part
 MERGE_DISTANCE = 0.5  # parallel planes closer than this are one wall
 
 
@@ -95,4 +96,6 @@ def opening_part(points: np.ndarray, label: str, index: int, walls: list[Part]) 
     lo, hi = np.percentile(points, 6, 0), np.percentile(points, 94, 0)
     center, size = (lo + hi) / 2, hi - lo
     center[k], size[k] = near_face(best), OPENING_THICKNESS
+    if size.min() < MIN_PART_SIZE:
+        return None  # seen edge-on: no width to cut
     return Part(f"{label}_{index}", "opening", label, center, size)

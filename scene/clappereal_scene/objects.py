@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .walls import Part, near_face
+from .walls import MIN_PART_SIZE, Part, near_face
 
 MIN_DEPTH = {"table": 0.6, "bench": 0.35, "chair": 0.4, "stool": 0.3}
 DEFAULT_MIN_DEPTH = 0.3
@@ -63,6 +63,8 @@ def object_parts(objects: list[dict], camera_y: float, walls: list[Part]) -> lis
     parts = []
     for i, o in enumerate(objects):
         lo, hi, est = complete_box(*seen_box(o["points"]), o["label"], camera_y, walls)
+        if (hi - lo).min() < MIN_PART_SIZE:
+            continue  # flat or edge-on: a misdetection, not furniture
         parts.append(Part(f"{o['label']}_{i}", "object", o["label"], (lo + hi) / 2, hi - lo,
                           seen_in_frames=len(o["frames"]), estimated=est))
     return parts

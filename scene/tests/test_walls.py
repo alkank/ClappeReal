@@ -49,6 +49,11 @@ class OpeningTests(unittest.TestCase):
         p, n = _plane_y(4.2, -1.6, 3.4, 0, 2.7)
         self.walls = fit_walls(p, n, [CAM])
 
+    def test_opening_seen_edge_on_is_dropped(self):
+        z = np.arange(0.0, 2.0, 0.02)
+        pts = np.c_[np.full(z.size, 1.0), np.full(z.size, 4.2), z]  # no width at all
+        self.assertIsNone(opening_part(pts, "door", 0, self.walls))
+
     def test_window_on_the_back_wall(self):
         x, z = np.meshgrid(np.arange(2.6, 3.3, 0.02), np.arange(1.3, 2.2, 0.02))
         pts = np.c_[x.ravel(), np.full(x.size, 4.2), z.ravel()]

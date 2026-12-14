@@ -41,6 +41,12 @@ class MergeTests(unittest.TestCase):
         self.assertGreater(lo[1], 2.78)
         self.assertLess(lo[2], 0.06)  # the low points still count for the height
 
+    def test_flat_false_positive_on_the_floor_is_dropped(self):
+        rng = np.random.default_rng(5)
+        rug = np.c_[rng.uniform(0, 1.5, 200), rng.uniform(2.0, 3.0, 200), np.zeros(200)]
+        objs = merge_detections([Detection("bed", 0.5, 4, rug)])
+        self.assertEqual(object_parts(objs, 0.0, [BACK_WALL]), [])
+
 
 class CompleteBoxTests(unittest.TestCase):
     def test_bench_seen_from_the_front(self):
