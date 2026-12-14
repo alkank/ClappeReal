@@ -53,4 +53,5 @@ Takeaways:
 
 - Reconstruction is about 80% of the time. Earlier runs of the same clip took 93–106 s for it, depending on what else used the GPU.
 - Alignment checks on this run: floor 0.018 m and window 0.74 IoU pass; benches 0.69 and 0.54 IoU pass; the table (0.38 IoU, its box is too deep) and the back wall (0.068 m: the reconstructed wall is about 14 cm thick from view to view) are flagged.
+- After the table fix (stage 1 alone, 100.4 s): table 0.73 IoU with a 0.60 m deep box (was 1.03 m), benches 0.70 and 0.76, window 0.74, floor 0.018 m. Only the back wall is flagged. Object scores now compare the box with the filled outline of the object's mask, because a table's mask has gaps between its legs.
 

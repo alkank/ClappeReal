@@ -10,7 +10,7 @@ English · [Türkçe](README.tr.md)
 
 ClappeReal aims to carry the performance in a short video into an editable Unreal Engine scene. The first step transfers the body motion of the person in the video onto a ready-made character automatically.
 
-**Status · V1 works.** One command turns a 3–5 second clip into a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. **V3, first version:** a second command turns an interior clip into an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move. On the test clip the benches and the window line up with the film; the table's box comes out too deep and the back wall is flagged, so check the warnings. The cover above is a concept image of the target transformation.
+**Status · V1 works.** One command turns a 3–5 second clip into a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. **V3, first version:** a second command turns an interior clip into an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move. On the test clip the benches, the table and the window line up with the film; the back wall is flagged because the reconstructed wall is noisy, so check the warnings. The cover above is a concept image of the target transformation.
 
 ## First prototype
 

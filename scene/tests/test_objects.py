@@ -47,6 +47,14 @@ class MergeTests(unittest.TestCase):
         objs = merge_detections([Detection("bed", 0.5, 4, rug)])
         self.assertEqual(object_parts(objs, 0.0, [BACK_WALL]), [])
 
+    def test_legs_do_not_pull_the_front_past_the_top(self):
+        rng = np.random.default_rng(7)
+        top = np.c_[rng.uniform(2.15, 2.8, 600), rng.uniform(3.2, 3.8, 600), rng.uniform(0.72, 0.77, 600)]
+        legs = np.c_[rng.uniform(2.15, 2.8, 300), rng.uniform(2.7, 3.8, 300), rng.uniform(0.3, 0.7, 300)]  # edge depth bleeds forward
+        lo, hi = seen_box(np.vstack([top, legs]))
+        self.assertGreater(lo[1], 3.1)
+        self.assertLess(lo[2], 0.45)  # the legs still count for the height
+
 
 class CompleteBoxTests(unittest.TestCase):
     def test_bench_seen_from_the_front(self):

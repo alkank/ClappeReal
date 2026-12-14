@@ -10,7 +10,7 @@
 
 ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine sahnesine taşımayı hedefliyor. İlk adım, videodaki kişinin vücut hareketlerini hazır bir karaktere otomatik aktarmak.
 
-**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. **V3, ilk sürüm:** ikinci bir komut, bir iç mekân klibinden odanın düzenlenebilir blokajını (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketini çıkarıyor. Test klibinde banklar ve pencere filmle örtüşüyor; masanın kutusu fazla derin çıkıyor ve arka duvar uyarı veriyor, o yüzden uyarılara bak. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
+**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. **V3, ilk sürüm:** ikinci bir komut, bir iç mekân klibinden odanın düzenlenebilir blokajını (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketini çıkarıyor. Test klibinde banklar, masa ve pencere filmle örtüşüyor; yeniden kurulan duvar gürültülü olduğu için arka duvar uyarı veriyor, o yüzden uyarılara bak. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
 
 ## İlk prototip
 

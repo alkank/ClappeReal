@@ -6,7 +6,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal_scene.checks import outside_picture, box_silhouette, iou, plane_residual, project, score_parts  # noqa: E402
+from clappereal_scene.checks import outline, outside_picture, box_silhouette, iou, plane_residual, project, score_parts  # noqa: E402
 from clappereal_scene.geometry import CameraPose  # noqa: E402
 from clappereal_scene.walls import Part  # noqa: E402
 
@@ -48,6 +48,30 @@ class SilhouetteTests(unittest.TestCase):
         person[:, :250] = True  # someone in front of the left half
         self.assertEqual(iou(s & ~person, s, ignore=person), 1.0)
         self.assertLess(iou(s & ~person, s), 0.6)
+
+
+class OutlineTests(unittest.TestCase):
+    def test_open_frame_table_fills_to_its_outline(self):
+        m = np.zeros((60, 80), bool)
+        m[10:16, 10:70] = True  # top
+        m[16:50, 10:14] = True  # left leg
+        m[16:50, 66:70] = True  # right leg
+        out = outline(m)
+        self.assertTrue(out[20:45, 20:60].all())  # the gap between the legs counts as the table
+        self.assertFalse(out[:10].any() or out[51:].any())
+
+    def test_empty_mask_stays_empty(self):
+        self.assertFalse(outline(np.zeros((5, 5), bool)).any())
+
+    def test_score_uses_the_outline_for_objects(self):
+        cam_box = box_silhouette(CUBE, CAM)
+        rows, cols = np.where(cam_box)
+        frame = np.zeros_like(cam_box)
+        frame[rows.min():rows.min() + 5, cols.min():cols.max() + 1] = True  # top bar
+        frame[rows.min():rows.max() + 1, cols.min():cols.min() + 5] = True  # legs
+        frame[rows.min():rows.max() + 1, cols.max() - 4:cols.max() + 1] = True
+        s = score_parts([CUBE], {"box_0": {4: frame}}, [CAM], {})
+        self.assertGreater(s["box_0"]["score"], 0.9)
 
 
 class LetterboxTests(unittest.TestCase):

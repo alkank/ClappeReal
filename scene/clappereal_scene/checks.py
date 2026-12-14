@@ -49,6 +49,16 @@ def outside_picture(image: np.ndarray, dark: float = 12.0) -> np.ndarray:
     return out
 
 
+def outline(mask: np.ndarray) -> np.ndarray:
+    """The filled convex outline of a mask. Furniture is open (gaps between legs) while its box is solid:
+    the question is whether the box sits on the piece, so the gaps count as the piece."""
+    out = np.zeros(mask.shape, np.uint8)
+    pts = np.argwhere(mask)
+    if len(pts) >= 3:
+        cv2.fillConvexPoly(out, cv2.convexHull(pts[:, ::-1].astype(np.int32)), 1)
+    return out.astype(bool) | mask
+
+
 def iou(a: np.ndarray, b: np.ndarray, ignore: np.ndarray | None = None) -> float:
     """ignore: pixels hidden by something in front (a person); they count for neither mask."""
     if ignore is not None:
@@ -76,7 +86,7 @@ def score_parts(parts: list[Part], masks: dict, cameras: list[CameraPose], suppo
             score = plane_residual(pts, p) if pts is not None and len(pts) else None
             out[p.name] = {"score": score, "metric": "residual_m", "pass": score is not None and score <= MAX_RESIDUAL_M}
         else:
-            ious = [iou(box_silhouette(p, by_frame[f]), m, occluders.get(f)) for f, m in masks.get(p.name, {}).items() if f in by_frame]
+            ious = [iou(box_silhouette(p, by_frame[f]), outline(m) if p.kind == "object" else m, occluders.get(f)) for f, m in masks.get(p.name, {}).items() if f in by_frame]
             score = float(np.median(ious)) if ious else None
             out[p.name] = {"score": score, "metric": "iou", "pass": score is not None and score >= MIN_IOU}
     return out
