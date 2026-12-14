@@ -18,11 +18,11 @@ class IngestTests(unittest.TestCase):
         self.assertEqual(check_ingest("", "/Game/CD_x.CD_x"), "/Game/CD_x.CD_x")
 
     def test_failure_raises_with_reason(self):
-        with self.assertRaisesRegex(ClappeRealError, "codec yok"):
-            check_ingest("[IngestFailed] codec yok", "")
+        with self.assertRaisesRegex(ClappeRealError, "no codec"):
+            check_ingest("[IngestFailed] no codec", "")
 
     def test_cancel_is_reported_as_cancel(self):
-        with self.assertRaisesRegex(ClappeRealError, "iptal"):
+        with self.assertRaisesRegex(ClappeRealError, "canceled"):
             check_ingest("[Canceled] user", "")
 
     def test_missing_path_without_error_raises(self):
@@ -35,15 +35,15 @@ class ViewTests(unittest.TestCase):
         self.assertEqual(pick_view([3, 5], body_available=True, frame_count=144), 3)
 
     def test_no_view_raises(self):
-        with self.assertRaisesRegex(ClappeRealError, "kamera"):
+        with self.assertRaisesRegex(ClappeRealError, "camera"):
             pick_view([], body_available=True, frame_count=144)
 
     def test_body_solve_unavailable_raises(self):
-        with self.assertRaisesRegex(ClappeRealError, "gövde"):
+        with self.assertRaisesRegex(ClappeRealError, "[Bb]ody"):
             pick_view([0], body_available=False, frame_count=144)
 
     def test_zero_frames_raises(self):
-        with self.assertRaisesRegex(ClappeRealError, "kare"):
+        with self.assertRaisesRegex(ClappeRealError, "frames"):
             pick_view([0], body_available=True, frame_count=0)
 
 
@@ -56,20 +56,20 @@ class GenerationTests(unittest.TestCase):
         self.assertTrue(any("143/144" in w for w in warnings))
 
     def test_no_valid_data_raises(self):
-        with self.assertRaisesRegex(ClappeRealError, "animasyon"):
+        with self.assertRaisesRegex(ClappeRealError, "animation"):
             check_generation("", "NoValidAnimationData", 0, 144)
 
     def test_zero_body_frames_raises_even_if_produced(self):
-        with self.assertRaisesRegex(ClappeRealError, "animasyon"):
+        with self.assertRaisesRegex(ClappeRealError, "animation"):
             check_generation("", "Produced", 0, 144)
 
     def test_gpu_memory_error_gets_hint(self):
-        with self.assertRaisesRegex(ClappeRealError, "ekran kartı"):
+        with self.assertRaisesRegex(ClappeRealError, "GPU"):
             check_generation("D3D12: out of memory", "", 0, 144)
 
     def test_other_error_is_passed_through(self):
-        with self.assertRaisesRegex(ClappeRealError, "model yüklenemedi"):
-            check_generation("model yüklenemedi", "", 0, 144)
+        with self.assertRaisesRegex(ClappeRealError, "model failed to load"):
+            check_generation("model failed to load", "", 0, 144)
 
 
 class ExportTests(unittest.TestCase):
@@ -79,7 +79,7 @@ class ExportTests(unittest.TestCase):
 
     def test_error_code_raises(self):
         with self.assertRaisesRegex(ClappeRealError, "AssetExists"):
-            check_export("AssetExists", "zaten var", 0)
+            check_export("AssetExists", "already exists", 0)
 
     def test_zero_frames_raises(self):
         with self.assertRaises(ClappeRealError):

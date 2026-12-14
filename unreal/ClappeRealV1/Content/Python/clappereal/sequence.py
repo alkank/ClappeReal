@@ -1,4 +1,4 @@
-"""Karşılaştırma sahnesi: yeni bir level, animasyonlu karakter, yanında videoyu oynatan Media Plate ve bir Level Sequence."""
+"""Comparison scene: a new level, the animated character, a Media Plate playing the video beside it, and a Level Sequence."""
 import os
 
 import unreal
@@ -13,27 +13,27 @@ def _spawn(cls, location, rotation=(0.0, 0.0, 0.0), label=None):  # rotation: (r
 
 
 def build_comparison_scene(animation, video_path: str, target_mesh, names, frame_rate) -> str:
-    """names: naming.RunNames, frame_rate: unreal.FrameRate. Level Sequence yolunu döner."""
+    """names: naming.RunNames, frame_rate: unreal.FrameRate. Returns the Level Sequence path."""
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if not levels.new_level(names.level):
-        raise RuntimeError(f"Level oluşturulamadı: {names.level}")
+        raise RuntimeError(f"Could not create level: {names.level}")
 
-    _spawn(unreal.DirectionalLight, (0, 0, 500), (0, -45, 30), "Isik")
-    _spawn(unreal.SkyLight, (0, 0, 400), label="Gok_Isigi")
-    _spawn(unreal.SkyAtmosphere, (0, 0, 0), label="Atmosfer")
+    _spawn(unreal.DirectionalLight, (0, 0, 500), (0, -45, 30), "Sun")
+    _spawn(unreal.SkyLight, (0, 0, 400), label="Sky_Light")
+    _spawn(unreal.SkyAtmosphere, (0, 0, 0), label="Atmosphere")
 
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     floor = actors.spawn_actor_from_object(unreal.load_asset("/Engine/BasicShapes/Plane"), unreal.Vector(0, 0, 0))
-    floor.set_actor_label("Zemin")
+    floor.set_actor_label("Floor")
     floor.set_actor_scale3d(unreal.Vector(20, 20, 1))
 
-    # Gövde çözümü kişiyi +Y yönünde yürütür; kamera önden (-Y'ye) bakar, video karakterin sağında durur.
-    # unreal.Rotator sırası: (roll, pitch, yaw).
-    character = _spawn(unreal.SkeletalMeshActor, (0, 0, 0), label="ClappeReal_Karakter")
+    # The body solve walks the person along +Y; the camera looks from the front (toward -Y) and the video stands to the character's right.
+    # unreal.Rotator order: (roll, pitch, yaw).
+    character = _spawn(unreal.SkeletalMeshActor, (0, 0, 0), label="ClappeReal_Character")
     character.skeletal_mesh_component.set_skeletal_mesh_asset(target_mesh)
-    _spawn(unreal.CameraActor, (130, 650, 140), (0, -5, -90), "Karsilastirma_Kamerasi")
+    _spawn(unreal.CameraActor, (130, 650, 140), (0, -5, -90), "Comparison_Camera")
 
-    plate = _spawn(unreal.MediaPlate, (300, 0, 110), (0, 0, -90), "Kaynak_Video")
+    plate = _spawn(unreal.MediaPlate, (300, 0, 110), (0, 0, -90), "Source_Video")
     plate.set_actor_scale3d(unreal.Vector(3, 3, 3))
     media = plate.media_plate_component
     media.set_editor_property("loop", True)

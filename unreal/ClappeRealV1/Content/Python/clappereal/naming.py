@@ -1,4 +1,4 @@
-"""Unreal'a bağımlı olmayan yardımcılar: video denetimi ve varlık isimlendirme."""
+"""Helpers with no Unreal dependency: video validation and asset naming."""
 
 import os
 import re
@@ -22,11 +22,11 @@ class RunNames:
 
 def validate_video(path: str) -> str:
     if not os.path.isfile(path):
-        raise ValueError(f"Video bulunamadı: {path}")
+        raise ValueError(f"Video not found: {path}")
     ext = os.path.splitext(path)[1].lower()
     if ext not in VIDEO_EXTENSIONS:
         raise ValueError(
-            f"Desteklenmeyen video türü '{ext}'. Desteklenenler: {', '.join(sorted(VIDEO_EXTENSIONS))}"
+            f"Unsupported video type '{ext}'. Supported: {', '.join(sorted(VIDEO_EXTENSIONS))}"
         )
     return os.path.abspath(path).replace("\\", "/")
 

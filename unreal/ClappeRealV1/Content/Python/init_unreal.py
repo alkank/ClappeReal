@@ -1,6 +1,6 @@
-"""Editör her açılışta çalıştırır: scripts/run-v1.ps1'in bıraktığı istek dosyası varsa V1 akışını başlatır.
+"""Run by the editor on every startup: if scripts/run-v1.ps1 left a request file, start the V1 pipeline.
 
--ExecutePythonScript kullanılamıyor: UE 5.9 betik döner dönmez editörü kapatıyor, oysa akış tick'lerle dakikalarca sürer.
+-ExecutePythonScript can't be used: UE 5.9 closes the editor as soon as the script returns, while the pipeline runs for minutes on ticks.
 """
 import json
 import os
@@ -14,7 +14,7 @@ REQUEST = os.path.join(
 if os.path.isfile(REQUEST):
     with open(REQUEST, encoding="utf-8-sig") as fh:
         _request = json.load(fh)
-    os.remove(REQUEST)  # bir sonraki açılışta tekrar çalışmasın
+    os.remove(REQUEST)  # so it doesn't run again on the next startup
 
     def _start(_delta):
         unreal.unregister_slate_post_tick_callback(_handle)

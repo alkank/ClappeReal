@@ -12,7 +12,7 @@ from clappereal.naming import run_names, validate_video  # noqa: E402
 class ValidateVideoTests(unittest.TestCase):
     def test_missing_file_raises(self):
         with self.assertRaises(ValueError):
-            validate_video("C:/yok/boyle-bir-video.mp4")
+            validate_video("C:/missing/no-such-video.mp4")
 
     def test_bad_extension_raises(self):
         with tempfile.NamedTemporaryFile(suffix=".txt", delete=False) as f:
@@ -36,19 +36,19 @@ class ValidateVideoTests(unittest.TestCase):
 
 class RunNamesTests(unittest.TestCase):
     def test_names_are_timestamped(self):
-        names = run_names("C:/v/kol adim.mp4", datetime(2026, 12, 14, 9, 5, 7))
-        base = "/Game/ClappeReal/kol_adim_20261214_090507"
-        self.assertEqual(names.animation, base + "/A_kol_adim")
-        self.assertEqual(names.capture_data, base + "/CD_kol_adim")
-        self.assertEqual(names.performance, base + "/PERF_kol_adim")
-        self.assertEqual(names.sequence, base + "/LS_kol_adim")
-        self.assertEqual(names.level, base + "/MAP_kol_adim")
+        names = run_names("C:/v/arm step.mp4", datetime(2026, 12, 14, 9, 5, 7))
+        base = "/Game/ClappeReal/arm_step_20261214_090507"
+        self.assertEqual(names.animation, base + "/A_arm_step")
+        self.assertEqual(names.capture_data, base + "/CD_arm_step")
+        self.assertEqual(names.performance, base + "/PERF_arm_step")
+        self.assertEqual(names.sequence, base + "/LS_arm_step")
+        self.assertEqual(names.level, base + "/MAP_arm_step")
         self.assertEqual(names.folder, base)
-        self.assertEqual(names.take, "kol_adim_20261214_090507")
+        self.assertEqual(names.take, "arm_step_20261214_090507")
 
     def test_two_runs_differ(self):
-        a = run_names("C:/v/klip.mp4", datetime(2026, 12, 14, 9, 0, 0))
-        b = run_names("C:/v/klip.mp4", datetime(2026, 12, 14, 9, 0, 1))
+        a = run_names("C:/v/clip.mp4", datetime(2026, 12, 14, 9, 0, 0))
+        b = run_names("C:/v/clip.mp4", datetime(2026, 12, 14, 9, 0, 1))
         self.assertNotEqual(a.sequence, b.sequence)
 
     def test_unsafe_characters_are_replaced(self):

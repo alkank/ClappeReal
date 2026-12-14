@@ -1,1 +1,1 @@
-"""ClappeReal V1: videodan MetaHuman'a hareket aktarımı."""
+"""ClappeReal V1: motion transfer from video to MetaHuman."""

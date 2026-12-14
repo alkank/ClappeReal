@@ -1,4 +1,4 @@
-"""Videodan gövde animasyonuna akış. Uzun adımlar editörü bloke etmez: her tick'te bekleyen sonucu yoklar."""
+"""Pipeline from video to body animation. Long steps don't block the editor: each tick polls the pending result."""
 import json
 import os
 from datetime import datetime
@@ -7,7 +7,7 @@ import unreal
 
 from clappereal import checks, naming, sequence
 
-DEFAULT_TARGET = "/MetaHumanBodyTracker/SKM_Body.SKM_Body"  # standart MetaHuman gövde iskeleti (metahuman_base_skel)
+DEFAULT_TARGET = "/MetaHumanBodyTracker/SKM_Body.SKM_Body"  # standard MetaHuman body skeleton (metahuman_base_skel)
 RESULT_FILE = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "ClappeReal", "last_run.json")
 
 
@@ -32,12 +32,12 @@ class Runner:
         self.warnings = []
         self.result = {"video": self.video, "take": self.names.take}
 
-    # --- akış ---
+    # --- pipeline ---
     def start(self):
         self.target = unreal.load_asset(self.target_path)
         if not isinstance(self.target, unreal.SkeletalMesh):
-            raise checks.ClappeRealError(f"Hedef Skeletal Mesh bulunamadı: {self.target_path}")
-        unreal.log(f"ClappeReal: {self.video} işleniyor ({self.names.take})")
+            raise checks.ClappeRealError(f"Target Skeletal Mesh not found: {self.target_path}")
+        unreal.log(f"ClappeReal: processing {self.video} ({self.names.take})")
         self.pending = unreal.CaptureManagerIngestBlueprintLibrary.start_mono_video_ingest(
             self.video, "", self.names.take, 1
         )
@@ -50,7 +50,7 @@ class Runner:
         done, self.pending = self.pending, None
         try:
             self.step(done)
-        except Exception as exc:  # her hata akışı durdurur ve sonuca yazılır
+        except Exception as exc:  # any error stops the pipeline and is written to the result
             self._finish(False, str(exc))
 
     def _after_ingest(self, done):
@@ -77,7 +77,7 @@ class Runner:
         params.set_editor_property("processing_frame_range", facts.get_editor_property("frame_range"))
         folder, perf_name = os.path.split(self.names.performance)
         location = unreal.MetaHumanAnimatorOutputLocation(package_path=folder, asset_name=perf_name)
-        unreal.log("ClappeReal: gövde çözümü başladı (birkaç dakika sürebilir)")
+        unreal.log("ClappeReal: body solve started (may take a few minutes)")
         self.pending = mha.generate_animation_from_footage(self.footage, params, location)
         self.step = self._after_generation
 
@@ -129,7 +129,7 @@ def _report(result: dict, quit_when_done: bool):
     with open(RESULT_FILE, "w", encoding="utf-8") as fh:
         json.dump(result, fh, ensure_ascii=False, indent=2)
     if result["ok"]:
-        unreal.log(f"ClappeReal: bitti. Sequence: {result['sequence']}")
+        unreal.log(f"ClappeReal: done. Sequence: {result['sequence']}")
         for w in result.get("warnings", []):
             unreal.log_warning(f"ClappeReal: {w}")
     else:
@@ -138,13 +138,13 @@ def _report(result: dict, quit_when_done: bool):
         unreal.SystemLibrary.quit_editor()
 
 
-_active = []  # tick geri çağrısı çalışırken Runner'ın çöpe gitmemesi için
+_active = []  # keeps each Runner alive while its tick callback runs
 
 
 def run(video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False):
     try:
         runner = Runner(video_path, target_mesh_path, quit_when_done)
-    except ValueError as exc:  # video yok ya da türü desteklenmiyor
+    except ValueError as exc:  # video missing or of an unsupported type
         _report({"video": video_path, "ok": False, "error": str(exc), "warnings": []}, quit_when_done)
         return None
     _active.append(runner)

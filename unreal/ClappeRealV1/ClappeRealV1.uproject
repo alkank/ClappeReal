@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "",
-	"Description": "ClappeReal V1: videodan MetaHuman gövde animasyonu.",
+	"Description": "ClappeReal V1: MetaHuman body animation from video.",
 	"Plugins": [
 		{ "Name": "PythonScriptPlugin", "Enabled": true },
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },

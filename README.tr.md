@@ -1,0 +1,55 @@
+# ClappeReal
+
+*motioned to unreal*
+
+**Her videoyu bir Unreal Engine sahnesine dönüştür.**
+
+[English](README.md) · Türkçe
+
+![ClappeReal konsepti. Solda film karesi, sağda aynı sahnenin gri 3B model görünümü.](assets/ClappeReal-cover.png)
+
+ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine sahnesine taşımayı hedefliyor. İlk adım, videodaki kişinin vücut hareketlerini hazır bir karaktere otomatik aktarmak.
+
+**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart MetaHuman iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
+
+## İlk prototip
+
+1. Kullanıcı 3–5 saniyelik bir video verir.
+2. ClappeReal videodaki kişinin vücut hareketlerini çıkarır.
+3. Hareketler Unreal Engine içindeki bir karaktere otomatik aktarılır.
+4. Kullanıcı animasyonu Unreal Engine'de oynatır ve kaynak videoyla karşılaştırır.
+
+Örneğin videodaki kişi iki adım atıp arkasına bakıyorsa karakterin de aynı sırayla ve aynı zamanlamayla adım atıp dönmesi beklenir.
+
+[Prototipin kapsamı, ilk deneme ve açık teknik kararlar](docs/first-prototype.md) (İngilizce)
+
+## Çalıştırma
+
+Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** eklentisi (motora kurulu), 6 GB+ belleği olan bir ekran kartı.
+
+Unreal Editor kapalıyken PowerShell'de:
+
+```powershell
+.\scripts\run-v1.ps1 -Video C:\klipler\sahne.mp4
+```
+
+Editör açılır, videoyu işler (6 saniyelik klip için ~6 dakika) ve kapanır. Sonra `unreal/ClappeRealV1/ClappeRealV1.uproject` projesini açıp `Content/ClappeReal/<klip>_<tarih>/` klasöründeki `MAP_<klip>` level'ını aç, `LS_<klip>` sequence'ını oynat. Karakter dokusuz bir gövdedir; animasyon (`A_<klip>`) standart MetaHuman gövde iskeletindedir, kendi karakterine retarget edebilirsin.
+
+Editör zaten açıksa Output Log'daki Python satırına yaz:
+
+```
+py clappereal_v1.py --video "C:/klipler/sahne.mp4"
+```
+
+Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
+
+Editör ve komut satırı mesajları İngilizcedir.
+
+## Uzun vadeli hedef
+
+Videodaki kişinin görünümünü, hareketlerini ve çevresini aynı 3B sahnede yeniden oluşturmak istiyoruz. Kullanıcı, kaydedilen performansı koruyarak karakteri değiştirebilmeli, kamerayı başka bir açıya taşıyabilmeli ve sahnenin ışığını ayarlayabilmeli.
+
+## Görseller
+
+- [ClappeReal logosu](assets/ClappeReal-logo.png) · Dairesel klaket simgesi ve marka adı
+- [Güncel kapak](assets/ClappeReal-cover.png) · Film karesinden 3B sahneye geçiş, 780 × 438 piksel
