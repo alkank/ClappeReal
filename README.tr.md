@@ -27,7 +27,7 @@ ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine s
 
 Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** eklentisi (motora kurulu), 6 GB+ belleği olan bir ekran kartı.
 
-Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
+Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests`
 
 ### Sekans 1: videodan sahne blokajı
 
@@ -73,7 +73,7 @@ Unreal Editor kapalıyken PowerShell'de:
 .\scripts\run-sequence3.ps1 -Video C:\klipler\sahne.mp4
 ```
 
-Editör açılır, videoyu işler (6 GB'lık bir dizüstü ekran kartında 6 saniyelik klip için ~6 dakika; bkz. [performans](docs/performance.md)) ve kapanır. Sonra `unreal/ClappeRealV1/ClappeRealV1.uproject` projesini açıp `Content/ClappeReal/<klip>_<tarih>/` klasöründeki `MAP_<klip>` level'ını aç, `LS_<klip>` sequence'ını oynat. Karakter sade bir UE mankenidir (`SKM_UEFN_Body`). Animasyon (`A_<klip>`) onun standart iskeletindedir, kendi karakterine retarget edebilirsin. Başka bir Skeletal Mesh'e aktarmak için `-Target` ver; örneğin MetaHuman gövde iskeleti için `-Target /MetaHumanBodyTracker/SKM_Body` (kafasız gövde).
+Editör açılır, videoyu işler (6 GB'lık bir dizüstü ekran kartında 6 saniyelik klip için ~6 dakika; bkz. [performans](docs/performance.md)) ve kapanır. Sonra `unreal/ClappeReal/ClappeReal.uproject` projesini açıp `Content/ClappeReal/<klip>_<tarih>/` klasöründeki `MAP_<klip>` level'ını aç, `LS_<klip>` sequence'ını oynat. Karakter sade bir UE mankenidir (`SKM_UEFN_Body`). Animasyon (`A_<klip>`) onun standart iskeletindedir, kendi karakterine retarget edebilirsin. Başka bir Skeletal Mesh'e aktarmak için `-Target` ver; örneğin MetaHuman gövde iskeleti için `-Target /MetaHumanBodyTracker/SKM_Body` (kafasız gövde).
 
 Editör zaten açıksa Output Log'daki Python satırına yaz:
 

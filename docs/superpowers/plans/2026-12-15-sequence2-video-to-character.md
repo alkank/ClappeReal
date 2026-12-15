@@ -53,11 +53,11 @@
 - **Accuracy:** on the user's full-body clip, if its real height is given, `height_m` within 5% of it.
 - **Repo rules:**
   - The repo is English; only `README.tr.md` is Turkish.
-  - Commit by path. Never commit `unreal/ClappeRealV1/Config/DefaultEngine.ini`.
+  - Commit by path. Never commit `unreal/ClappeReal/Config/DefaultEngine.ini`.
   - Showcase images go to `local/showcase/`.
 - **Tests:**
   - Stage 1: `scene/.venv/Scripts/python.exe -m unittest discover -s scene/tests`.
-  - Unreal-side pure code: `"C:/Users/Alkan/Epic Games/UE_5.9/Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe" -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`.
+  - Unreal-side pure code: `"C:/Users/Alkan/Epic Games/UE_5.9/Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe" -m unittest discover -s unreal/ClappeReal/Content/Python/tests`.
 
 **Rulings made in this plan** (the spec is ambiguous or silent):
 
@@ -84,7 +84,7 @@ No product code; this decides the route Task 5 implements.
 **Files:**
 - Modify: `docs/api-notes.md` (new section "Sequence 2 bone sizing")
 
-- [ ] **Step 1:** Start the editor on `unreal/ClappeRealV1/ClappeRealV1.uproject` and wait for MCP on 127.0.0.1:8000. Duplicate `/MetaHumanBodyTracker/SMPLFN/SKM_UEFN_Body` to `/Game/ClappeReal/V2Spike/SKM_Sized_Test`.
+- [ ] **Step 1:** Start the editor on `unreal/ClappeReal/ClappeReal.uproject` and wait for MCP on 127.0.0.1:8000. Duplicate `/MetaHumanBodyTracker/SMPLFN/SKM_UEFN_Body` to `/Game/ClappeReal/V2Spike/SKM_Sized_Test`.
 - [ ] **Step 2:** Try, in this order, to lengthen `calf_l`'s reference-pose local translation by 10% with the skin following:
   1. `unreal.SkeletonModifier` (`set_skeletal_mesh`, `set_bone_transform`, `commit_skeleton_to_skeletal_mesh`);
   2. Geometry Script skeletal-mesh functions;
@@ -189,9 +189,9 @@ No product code; this decides the route Task 5 implements.
 ### Task 4: Unreal-side sizing and check math (pure)
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/character_math.py`
-- Modify: `unreal/ClappeRealV1/Content/Python/clappereal/naming.py`
-- Test: `unreal/ClappeRealV1/Content/Python/tests/test_character_math.py`, extend `tests/test_naming.py`
+- Create: `unreal/ClappeReal/Content/Python/clappereal/character_math.py`
+- Modify: `unreal/ClappeReal/Content/Python/clappereal/naming.py`
+- Test: `unreal/ClappeReal/Content/Python/tests/test_character_math.py`, extend `tests/test_naming.py`
 
 **Interfaces:**
 - Produces:
@@ -234,13 +234,13 @@ No product code; this decides the route Task 5 implements.
 ### Task 5: Build the character in Unreal
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/character_import.py`
-- Modify: `unreal/ClappeRealV1/Content/Python/clappereal/pipeline.py`:
+- Create: `unreal/ClappeReal/Content/Python/clappereal/character_import.py`
+- Modify: `unreal/ClappeReal/Content/Python/clappereal/pipeline.py`:
   - add an optional `on_done: Callable[[dict], None] | None = None` to `Runner.__init__` and `run()`;
   - call it from `_finish` with the result, instead of quitting, when it is set;
   - Sequence 3 behaviour is unchanged when it is None.
-- Modify: `unreal/ClappeRealV1/Content/Python/init_unreal.py` (a request with a `"character"` key routes to `character_import.run_request`)
-- Modify: `unreal/ClappeRealV1/Content/Python/clappereal/sequence.py` only if a second skeletal-mesh track needs a helper; `build_comparison_scene` must keep working for Sequence 3.
+- Modify: `unreal/ClappeReal/Content/Python/init_unreal.py` (a request with a `"character"` key routes to `character_import.run_request`)
+- Modify: `unreal/ClappeReal/Content/Python/clappereal/sequence.py` only if a second skeletal-mesh track needs a helper; `build_comparison_scene` must keep working for Sequence 3.
 
 **Interfaces:**
 - Consumes:

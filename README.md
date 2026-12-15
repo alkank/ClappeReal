@@ -27,7 +27,7 @@ For example, if the person in the video takes two steps and looks back, the char
 
 You need: Windows, Unreal Engine 5.9 with the **MetaHuman Body Tracker** plugin from Fab (installed to the engine), and a GPU with 6 GB+ of memory.
 
-Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
+Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests`
 
 ### Sequence 1: video → scene blockout
 
@@ -71,7 +71,7 @@ With Unreal Editor closed, in PowerShell:
 .\scripts\run-sequence3.ps1 -Video C:\clips\scene.mp4
 ```
 
-The editor opens, processes the video (about 6 minutes for a 6-second clip on a 6 GB laptop GPU; see [performance](docs/performance.md)) and closes. Then open the `unreal/ClappeRealV1/ClappeRealV1.uproject` project, open the `MAP_<clip>` level in `Content/ClappeReal/<clip>_<date>/` and play the `LS_<clip>` sequence. The character is a plain UE mannequin (`SKM_UEFN_Body`). The animation (`A_<clip>`) is on its standard skeleton, so you can retarget it to your own character. To export onto another Skeletal Mesh, pass `-Target`, e.g. `-Target /MetaHumanBodyTracker/SKM_Body` for the MetaHuman body skeleton (headless body).
+The editor opens, processes the video (about 6 minutes for a 6-second clip on a 6 GB laptop GPU; see [performance](docs/performance.md)) and closes. Then open the `unreal/ClappeReal/ClappeReal.uproject` project, open the `MAP_<clip>` level in `Content/ClappeReal/<clip>_<date>/` and play the `LS_<clip>` sequence. The character is a plain UE mannequin (`SKM_UEFN_Body`). The animation (`A_<clip>`) is on its standard skeleton, so you can retarget it to your own character. To export onto another Skeletal Mesh, pass `-Target`, e.g. `-Target /MetaHumanBodyTracker/SKM_Body` for the MetaHuman body skeleton (headless body).
 
 If the editor is already open, type this in the Python line of the Output Log:
 

@@ -14,7 +14,7 @@
 
 - Windows 11, RTX 3060 Laptop 6 GB, 16 GB RAM, UE 5.9. Stage 1 never runs while `UnrealEditor` is running.
 - Only Apache 2.0 / MIT models. No SpatialLM.
-- Clips stay under `/local/`; never commit a clip, generated Unreal content, or `unreal/ClappeRealV1/Config/DefaultEngine.ini` (it carries an editor-added token). Commit by path.
+- Clips stay under `/local/`; never commit a clip, generated Unreal content, or `unreal/ClappeReal/Config/DefaultEngine.ini` (it carries an editor-added token). Commit by path.
 - Repo language English; only `README.tr.md` is Turkish (keep it in step with `README.md`).
 - Scene file units metres, axes x right, y forward, z up, floor z = 0, origin = floor point below the first used camera.
 - Unreal conversion: X = y·100, Y = x·100, Z = z·100 (cm).
@@ -213,9 +213,9 @@
 ### Task 8: Build the scene in Unreal
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/scene_math.py`, `unreal/ClappeRealV1/Content/Python/clappereal/scene_import.py`
+- Create: `unreal/ClappeReal/Content/Python/clappereal/scene_math.py`, `unreal/ClappeReal/Content/Python/clappereal/scene_import.py`
 - Modify: `clappereal/naming.py`, `init_unreal.py`
-- Test: `unreal/ClappeRealV1/Content/Python/tests/test_scene_math.py`, extend `tests/test_naming.py`
+- Test: `unreal/ClappeReal/Content/Python/tests/test_scene_math.py`, extend `tests/test_naming.py`
 
 **Interfaces:**
 - Consumes: `scene.json` (Task 6), `result.json` (Task 7), `stats.machine_info`, Sequence 3's `RESULT_FILE` / `RUNS_FILE` locations.
@@ -236,7 +236,7 @@
   - `part_transform` of a 0.66×1.05×0.86 m part at (2.48, 3.40, 0.43) → location (340, 248, 43), scale (1.05, 0.66, 0.86);
   - `actor_label` adds `_estimated` only when `estimated` is non-empty;
   - `scene_run_names("C:/x/My Clip.mp4", datetime(2026,12,14,18,0,0)).level` ends with `/MAP_My_Clip_scene`.
-- [ ] **Step 2:** Run `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests` → FAIL. **Step 3:** Implement. **Step 4:** PASS (all Sequence 3 tests still pass).
+- [ ] **Step 2:** Run `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests` → FAIL. **Step 3:** Implement. **Step 4:** PASS (all Sequence 3 tests still pass).
 - [ ] **Step 5: In-editor check.** With the editor open, call `scene_import.run_request({...scene/out/seraph...}, False)` from `py`. Take a high-res screenshot through `Film_Camera` at frames 4 and 80 (`AutomationLibrary.take_high_res_screenshot(..., camera=...)`). Blend each with its video frame and confirm the benches and table sit on the furniture.
 - [ ] **Step 6:** Commit by path (never `Config/DefaultEngine.ini`): "Build the Sequence 1 blockout level in Unreal".
 
@@ -252,7 +252,7 @@
 
 - [ ] **Step 1:** Write `run-sequence1.ps1`:
   1. Refuse if `UnrealEditor` is running (stage 1 needs the GPU).
-  2. Use the out dir `unreal\ClappeRealV1\Saved\ClappeReal\<stem>_<yyyyMMdd_HHmmss>_scene` and run stage 1.
+  2. Use the out dir `unreal\ClappeReal\Saved\ClappeReal\<stem>_<yyyyMMdd_HHmmss>_scene` and run stage 1.
   3. On exit 1, print the error from `result.json` and stop.
   4. Otherwise write `request.json` (`video`, `scene`, `result`), delete `PackageRestoreData.json` and start the editor with `-Wait`.
   5. Read `last_run.json` and print the level, the sequence, the times and a warning per flagged part.

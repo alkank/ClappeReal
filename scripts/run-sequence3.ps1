@@ -6,7 +6,7 @@ param(
     [string]$Engine = $(if ($env:UE_5_9_ROOT) { $env:UE_5_9_ROOT } else { Join-Path $HOME "Epic Games\UE_5.9" })
 )
 $ErrorActionPreference = "Stop"
-$project = Join-Path $PSScriptRoot "..\unreal\ClappeRealV1\ClappeRealV1.uproject" | Resolve-Path
+$project = Join-Path $PSScriptRoot "..\unreal\ClappeReal\ClappeReal.uproject" | Resolve-Path
 $editor = Join-Path $Engine "Engine\Binaries\Win64\UnrealEditor.exe"
 $result = Join-Path (Split-Path $project) "Saved\ClappeReal\last_run.json"
 
@@ -29,7 +29,7 @@ Write-Host "ClappeReal: processing $videoPath (the body solve may take a few min
 Start-Process $editor -ArgumentList "`"$project`"" -Wait
 Remove-Item $request -ErrorAction SilentlyContinue
 
-if (-not (Test-Path $result)) { Write-Error "No result file was written; see the editor log: Saved\Logs\ClappeRealV1.log"; exit 1 }
+if (-not (Test-Path $result)) { Write-Error "No result file was written; see the editor log: Saved\Logs\ClappeReal.log"; exit 1 }
 $r = Get-Content $result -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $r.ok) { Write-Error "ClappeReal: $($r.error)"; exit 1 }
 foreach ($w in $r.warnings) { Write-Warning $w }

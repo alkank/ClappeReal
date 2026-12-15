@@ -16,7 +16,7 @@
 
 - Unreal Engine 5.9.0, Windows, DirectX 12 (RHI default).
 - Install location: `C:/Users/Alkan/Epic Games/UE_5.9`. Engine Python: `Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe`.
-- Project: `unreal/ClappeRealV1/ClappeRealV1.uproject`. Python package: `unreal/ClappeRealV1/Content/Python/clappereal/`.
+- Project: `unreal/ClappeReal/ClappeReal.uproject`. Python package: `unreal/ClappeReal/Content/Python/clappereal/`.
 - Processing settings: Body Tracking on, Facial Tracking off, Head Movement Mode `Disable`. Export: *Existing Skeleton*, target MetaHuman.
 - Test videos live under `local/` and stay out of git. Folders Unreal generates (`Binaries`, `DerivedDataCache`, `Intermediate`, `Saved`) stay out of git too.
 - Paths are written with forward slashes (`/`) everywhere.
@@ -34,12 +34,12 @@
 ### Task 1: Project skeleton and API discovery
 
 **Files:**
-- Create: `unreal/ClappeRealV1/ClappeRealV1.uproject`, `unreal/ClappeRealV1/Config/DefaultEngine.ini`, `unreal/ClappeRealV1/Content/Python/discover_api.py`, `docs/api-notes.md`
+- Create: `unreal/ClappeReal/ClappeReal.uproject`, `unreal/ClappeReal/Config/DefaultEngine.ini`, `unreal/ClappeReal/Content/Python/discover_api.py`, `docs/api-notes.md`
 - Modify: `.gitignore` (engine-generated folders such as `unreal/**/Content/__ExternalActors__`)
 
 **Interfaces:**
 - Produces: the command that runs Unreal in the background. All later tasks use it:
-  `"<UE>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "<repo>/unreal/ClappeRealV1/ClappeRealV1.uproject" -run=pythonscript -script="<script> <args>" -unattended -nop4 -nosplash`
+  `"<UE>/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "<repo>/unreal/ClappeReal/ClappeReal.uproject" -run=pythonscript -script="<script> <args>" -unattended -nop4 -nosplash`
 - Produces: `docs/api-notes.md`, the real class and function names. Tasks 3–5 use these names.
 
 - [ ] **Step 1:** Write the `.uproject`. `EngineAssociation: "5.9"`. Enabled plugins: `PythonScriptPlugin`, `EditorScriptingUtilities`, `MetaHumanAnimator`, `MetaHumanCharacter`, `CaptureManager` and the real name of the Markerless plugin. Real names are read from `<UE>/Engine/Plugins/**/*.uplugin` and `<UE>/Engine/Plugins/Marketplace/**/*.uplugin`; never guessed.
@@ -47,13 +47,13 @@
 - [ ] **Step 3:** Run the script with the command above. Expected: exit code 0, at least one `MetaHumanPerformance` class in the output and the Markerless plugin's "loaded" line.
 - [ ] **Step 4:** Write the ingest, process and export calls found, together with the sample scripts (`process_performance.py`, `export_performance.py`), to `docs/api-notes.md`.
 - [ ] **Step 5:** Add a ready-made MetaHuman to the project: pick a preset in MetaHuman Creator, assemble it and save it under `/Game/MetaHumans/<Name>`. This step may need the editor UI. If so, do it together with the user and note the path in `docs/api-notes.md`.
-- [ ] **Step 6:** Commit: `git add -- unreal/ClappeRealV1 docs/api-notes.md .gitignore && git commit -m "Add the Unreal 5.9 project skeleton and MetaHuman Animator API notes"`
+- [ ] **Step 6:** Commit: `git add -- unreal/ClappeReal docs/api-notes.md .gitignore && git commit -m "Add the Unreal 5.9 project skeleton and MetaHuman Animator API notes"`
 
 ### Task 2: Pure helpers (arguments and naming)
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/__init__.py`, `.../clappereal/naming.py`
-- Test: `unreal/ClappeRealV1/Content/Python/tests/test_naming.py`
+- Create: `unreal/ClappeReal/Content/Python/clappereal/__init__.py`, `.../clappereal/naming.py`
+- Test: `unreal/ClappeReal/Content/Python/tests/test_naming.py`
 
 **Interfaces:**
 - Produces: `validate_video(path: str) -> str`. Returns an absolute, normalized path; raises `ValueError` if the file is missing or the extension isn't `.mp4/.mov/.mkv/.avi`.
@@ -64,16 +64,16 @@
   - `test_bad_extension_raises` → a `.txt` extension raises `ValueError`.
   - `test_names_are_timestamped` → `run_names("C:/v/arm step.mp4", datetime(2026,12,14,9,5,7)).animation == "/Game/ClappeReal/arm_step_20261214_090507/A_arm_step"`.
   - `test_two_runs_differ` → different `now` values give different `sequence` paths.
-- [ ] **Step 2:** Run the tests: `"<UE>/Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe" -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`. Expected: FAIL because the module is missing.
+- [ ] **Step 2:** Run the tests: `"<UE>/Engine/Binaries/ThirdParty/Python3/3.13/Win64/python.exe" -m unittest discover -s unreal/ClappeReal/Content/Python/tests`. Expected: FAIL because the module is missing.
 - [ ] **Step 3:** Implement `naming.py`. Spaces and characters Unreal rejects in the file name are replaced with `_`.
 - [ ] **Step 4:** Run the tests again. Expected: 4 tests PASS.
-- [ ] **Step 5:** Commit: `git add -- unreal/ClappeRealV1/Content/Python && git commit -m "Add run naming and video validation"`
+- [ ] **Step 5:** Commit: `git add -- unreal/ClappeReal/Content/Python && git commit -m "Add run naming and video validation"`
 
 ### Task 3: Video ingest (Capture Data)
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/ingest.py`
-- Test: `unreal/ClappeRealV1/Content/Python/tests/test_ingest_fps.py`
+- Create: `unreal/ClappeReal/Content/Python/clappereal/ingest.py`
+- Test: `unreal/ClappeReal/Content/Python/tests/test_ingest_fps.py`
 
 **Interfaces:**
 - Consumes: `RunNames` (Task 2) and the ingest API in `docs/api-notes.md` (Task 1).
@@ -92,7 +92,7 @@
 ### Task 4: Processing and export
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/process.py`
+- Create: `unreal/ClappeReal/Content/Python/clappereal/process.py`
 
 **Interfaces:**
 - Consumes: the result of `ingest_video` (Task 3) and the MetaHuman path (Task 1, Step 5).
@@ -111,7 +111,7 @@
 ### Task 5: Comparison scene and one command
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/sequence.py`, `unreal/ClappeRealV1/Content/Python/clappereal_sequence3.py`, `scripts/run-sequence3.ps1`
+- Create: `unreal/ClappeReal/Content/Python/clappereal/sequence.py`, `unreal/ClappeReal/Content/Python/clappereal_sequence3.py`, `scripts/run-sequence3.ps1`
 - Modify: `README.md` (how-to-run section), `docs/first-prototype.md` (Development status)
 
 **Interfaces:**

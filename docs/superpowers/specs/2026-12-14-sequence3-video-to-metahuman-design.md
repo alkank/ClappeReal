@@ -22,8 +22,8 @@ We chose A. B will be revisited if running Unreal on a server proves hard at the
 
 ## Design
 
-1. **Unreal project**: an empty 5.9 project in `unreal/ClappeRealV1`. The Markerless Motion Capture and Python Editor Script plugins are enabled, and a ready-made MetaHuman is added to the project.
-2. **One-command Python script** (`unreal/ClappeRealV1/Content/Python/clappereal_sequence3.py`) does, in order:
+1. **Unreal project**: an empty 5.9 project in `unreal/ClappeReal`. The Markerless Motion Capture and Python Editor Script plugins are enabled, and a ready-made MetaHuman is added to the project.
+2. **One-command Python script** (`unreal/ClappeReal/Content/Python/clappereal_sequence3.py`) does, in order:
    1. Ingests the video into MetaHuman Animator.
    2. Runs markerless processing.
    3. Applies the resulting body animation to the MetaHuman.
