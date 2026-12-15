@@ -38,6 +38,14 @@ class _FakeSegmenter:
         return list(self.found)
 
 
+class _OnceSegmenter(_FakeSegmenter):
+    """Finds its objects in the first frame only."""
+
+    def find(self, image_rgb, names):
+        found, self.found = list(self.found), []
+        return found
+
+
 class PipelineTests(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
@@ -68,6 +76,26 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(self._result_file()["ok"])
         self.assertEqual(set(result["timings_s"]), {"shot", "reconstruct", "align", "walls", "objects", "checks", "write"})
         self.assertTrue(os.path.isfile(os.path.join(self.out, "overlay.jpg")))
+
+    def test_object_in_one_frame_only_is_not_built(self):
+        reconstruct, pts = _fake_reconstruct()
+        bench = (np.isclose(pts[:, 1], BENCH_Y) & (pts[:, 2] < 3.5))[None]
+        result = run(self.video, self.out, frames=3,
+                     stages={"reconstruct": reconstruct, "segmenter": _OnceSegmenter([("bench", 0.6, bench)])})
+        self.assertTrue(result["ok"], result.get("error"))
+        with open(os.path.join(self.out, "scene.json"), encoding="utf-8") as fh:
+            scene = json.load(fh)
+        self.assertNotIn("object", [p["kind"] for p in scene["parts"]])
+        self.assertEqual(scene["clip"]["frame_count"], 6)  # decoded frames
+
+    def test_unknown_frame_rate_fails_clearly(self):
+        from unittest import mock
+        from clappereal_scene import shots
+        reconstruct, _ = _fake_reconstruct()
+        with mock.patch.object(shots, "video_info", return_value=(0.0, 6, (48, 64))):
+            result = run(self.video, self.out, frames=3, stages={"reconstruct": reconstruct, "segmenter": _FakeSegmenter([])})
+        self.assertFalse(result["ok"])
+        self.assertIn("frame rate", result["error"])
 
     def test_no_floor_fails_clearly(self):
         reconstruct, _ = _fake_reconstruct(with_floor=False)
