@@ -86,3 +86,34 @@ All Apache 2.0, run from `scene/` (`clappereal_scene/models.py`):
 
 Unreal side (`clappereal/scene_import.py`): CineCamera focal length is set with `set_editor_property("current_focal_length", ...)`; camera rotations come from `MathLibrary.make_rot_from_xz(forward, up)` after swapping x and y; the sequence tick resolution equals the video frame rate so keys land on whole frames.
 
+
+## V2 bone sizing (2026-12-15)
+
+Checked in the running editor (UE 5.9.0) on `/MetaHumanBodyTracker/SMPLFN/SKM_UEFN_Body`. That mesh has 88 bones on `SKEL_UEFN_Mannequin`, with twist bones (`thigh_twist_01_l`, `calf_twist_01/02_l`, `upperarm_twist_01/02_l`, `lowerarm_twist_01/02_l`).
+
+- **`unreal.SkeletonModifier` changes the mesh's reference pose but not its skin.**
+  - The calls are `set_skeletal_mesh(mesh)`, `get_bone_transform(name, global=False)`, `set_bone_transform(name, transform, move_children=True)` and `commit_skeleton_to_skeletal_mesh()`.
+  - The mesh's `calf_l` went from 39.05 to 42.95 cm. The shared skeleton asset kept 39.05 cm, and the bone count stayed 88.
+  - The vertices did not move: the bounding box was identical before and after.
+- **The skin has to be moved first, with Geometry Script:**
+  1. `GeometryScript_AssetUtils.copy_mesh_from_skeletal_mesh` gives a DynamicMesh with bone weights.
+  2. `GeometryScript_BoneWeights.get_all_bones_info` gives the local and world transform per bone. `get_vertex_bone_weights(mesh, vid)` gives the weights per vertex.
+  3. Move each vertex with linear blend skinning from the old to the new bone transforms, and write it back with `GeometryScript_MeshEdits.set_vertex_position`.
+  4. `copy_mesh_to_skeletal_mesh` writes the mesh. Then apply `SkeletonModifier` for the reference pose.
+  - 6009 vertices take under a second.
+  - Python returns `(DynamicMesh, value)` tuples from these calls; take the non-mesh element. Read `GeometryScriptVectorList` with `convert_vector_list_to_array()`.
+- **Rigid-segment mannequin.** Only moving children opens a gap at the joint, because the mannequin is made of rigid segments. The parent's vertices must stretch toward the scaled child instead:
+  - In the parent's frame, the component along the child's direction is multiplied by the same factor.
+  - Twist bones take their segment's factor, and their vertices stretch in the segment's parent frame.
+  - With that, a 10% thigh and a 20% upper arm look seamless.
+- **Retargeting.** The sized copy keeps `SKEL_UEFN_Mannequin`. `export_performance_animation_sequence` onto it gives 143/143 frames with the default retargeter.
+- **The mannequin's own segment lengths** (metres, reference pose, used as `MANNEQUIN_M`):
+
+  | thigh | shin | upper_arm | forearm | spine | neck_head | shoulder_width | hip_width |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 0.3905 | 0.4256 | 0.2665 | 0.2235 | 0.4408 | 0.1787 | 0.3556 | 0.1550 |
+
+  - Bones: thigh = `calf_l` translation, shin = `foot_l`, upper_arm = `lowerarm_l`, forearm = `hand_l`.
+  - Midpoints: spine is mid-`thigh` to mid-`upperarm`; neck_head is mid-`upperarm` to `head`.
+  - Widths: shoulder_width is `upperarm_l`↔`upperarm_r`; hip_width is `thigh_l`↔`thigh_r`.
+  - Heights in the reference pose: `head` at 1.520 m, `ball_l` at 0.031 m, `pelvis` at 0.931 m. The mesh is 1.676 m tall.
