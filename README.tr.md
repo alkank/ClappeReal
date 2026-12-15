@@ -10,7 +10,7 @@
 
 ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine sahnesine taşımayı hedefliyor. İlk adım, videodaki kişinin vücut hareketlerini hazır bir karaktere otomatik aktarmak.
 
-**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. **V3, ilk sürüm:** ikinci bir komut, bir iç mekân klibinden odanın düzenlenebilir blokajını (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketini çıkarıyor. Test klibinde banklar, masa ve pencere filmle örtüşüyor; yeniden kurulan duvar gürültülü olduğu için arka duvar uyarı veriyor, o yüzden uyarılara bak. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
+**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. **V3, ilk sürüm:** ikinci bir komut, bir iç mekân klibinden odanın düzenlenebilir blokajını (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketini çıkarıyor. Test klibinde banklar, masa ve pencere filmle örtüşüyor; yeniden kurulan duvar gürültülü olduğu için arka duvar uyarı veriyor, o yüzden uyarılara bak. **V2, ilk sürüm:** üçüncü bir komut gri mankeni oyuncuya göre boyutlandırıyor ve gri bir başa oyuncunun yüz animasyonunu ekliyor. Test klibinde yalnızca kollar ve omurga ölçülebildi, bu yüzden manken orada kendi oranlarında kalıyor; gerçek görüntüden boyutlandırma için hâlâ temiz, tüm vücudun göründüğü bir klip gerekiyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
 
 ## İlk prototip
 
@@ -44,6 +44,23 @@ py clappereal_v1.py --video "C:/klipler/sahne.mp4"
 **En iyi girdi:** kişinin tüm vücudu kadrajda olmalı. Kadraj dışına çıkan uzuvlar takip edilmez: kişi yürürken bacaklar kesikse karakterin bacakları sabit kalır, sadece ileri kayar.
 
 Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
+
+### V2: videodan ölçülü karakter
+
+Sonuç, V1'in gövde animasyonu: kemikleri oyuncunun ölçülen uyluk, baldır, kol, omurga, boyun, omuz ve kalça uzunluğuna göre uzatılmış gri bir manken ve üstünde oyuncunun yüz animasyonunu taşıyan gri bir baş. Aynı animasyon düz mankene de aktarılır; hangisini istersen retarget edebilirsin.
+
+Önce sahne araçlarını bir kez [scene/README.md](scene/README.md)'deki gibi kur (İngilizce). Sonra Unreal Editor kapalıyken:
+
+```powershell
+.\scripts\run-v2.ps1 -Video C:\klipler\cekim.mp4
+```
+
+6 saniyelik bir klip için ~10 dakika sürer ([performans](docs/performance.md)): önce oyuncu videodan ölçülür (~3 dakika), sonra editör açılır, mankeni boyutlandırır, gövdeyi ve yüzü çözer, level'ı kurar ve kapanır. `Content/ClappeReal/<klip>_<tarih>_character/` içindeki `MAP_<klip>_character` level'ını aç, **Simulate**'e bas (baş gövdeyi yalnızca dünya çalışırken takip eder); sequence oynar.
+
+- **En iyi girdi:** tek kişi, tüm vücut kadrajda, yüzü kameraya dönük. Kimse yoksa çalışma "No person found" mesajıyla durur, editör açılmaz.
+- Uzunluklar tahmindir: her biri yalnızca yeterince karede görüldüyse, kareden kareye tutarlıysa ve vücudun öbür tarafıyla uyuştuysa kullanılır. Gerisi mankenin uzunluğunda kalır; çalışmanın sonunda hangileri olduğu yazılır.
+- Karelerin yarısından azında yüz görünüyorsa baş sabit kalır ve bir uyarı bunu söyler.
+- İki kişi üst üste binince tek kişi gibi ölçülebilir; oyuncunun ayrı durduğu bir çekim kullan.
 
 ### V3: videodan sahne blokajı
 

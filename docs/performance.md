@@ -55,3 +55,18 @@ Takeaways:
 - Alignment checks on this run: floor 0.018 m and window 0.74 IoU pass; benches 0.69 and 0.54 IoU pass; the table (0.38 IoU, its box is too deep) and the back wall (0.068 m: the reconstructed wall is about 14 cm thick from view to view) are flagged.
 - After the table fix (stage 1 alone, 100.4 s): table 0.73 IoU with a 0.60 m deep box (was 1.03 m), benches 0.70 and 0.76, window 0.74, floor 0.018 m. Only the back wall is flagged. Object scores now compare the box with the filled outline of the object's mask, because a table's mask has gaps between its legs.
 
+
+## V2: video → sized character
+
+Stage 1 measures the performer (MapAnything for scale, Grounding DINO + SAM 2 for the person, ViTPose for the joints, 12 frames); stage 2 is V1's ingest and body solve, plus sizing the mannequin, a second export onto the plain mannequin, a face-only solve and the level. Times are from `runs.jsonl` (`"kind": "character"`); stage 1 loads its models from the local cache, and editor start and shutdown (about 1 minute with `run-v2.ps1`) are not counted.
+
+| Run | Clip | Measure (stage 1) | Size | Ingest | Body solve | Exports | Face solve | Checks + level | Total | Machine |
+|---|---|---|---|---|---|---|---|---|---|---|
+| seraph_test_20261215_191859_character | 6.0 s, 144 frames | 3:11 | 0:00 | 0:09 | 5:53 | 0:06 | 0:04 | 0:03 | 9:27 | 12th Gen Intel(R) Core(TM) i7-12700H, 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB |
+| seraph_fullbody_20261215_193716_character | 2.3 s, 54 frames | 3:08 | 0:00 | 0:07 | 4:01 | 0:05 | 0:03 | 0:04 | 7:29 | same |
+
+Takeaways:
+
+- The body solve is still most of the time; the measuring stage adds about 3 minutes whatever the clip length (reconstruction is about 100 s of it).
+- `seraph_test` (medium shot, legs out of frame): upper arm 35 cm and spine 51 cm trusted; legs, forearm, neck, shoulders and hips kept the mannequin's lengths, so sizing was not applied. Face on 124 of 144 frames, foot contact unchanged.
+- `seraph_fullbody` (Seraph's Test, 25.4–27.7 s; wide shot, two fighters overlapping, backs to camera; given height 1.80 m): the two people were measured as one figure (1.60 m, only thigh and shin trusted), and the face was never seen, so the head was left still. A single, front-facing, full-body clip is still needed to check sizing against a known height. Sizing itself was checked with set lengths: a 43 cm thigh comes out at 43.0 cm and the feet stay on the floor.
