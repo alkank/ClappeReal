@@ -1,8 +1,8 @@
-# V1 · Video to MetaHuman Implementation Plan
+# Sequence 3 · Video to MetaHuman Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-> **Status note (December 14, 2026):** V1 is implemented, but Tasks 3–5 changed during implementation. The Unreal calls turned out to be asynchronous, so instead of the synchronous `ingest_video` / `process_body` functions below, the code has a pure `checks.py` module (result checks, unit-tested) and a tick-driven runner in `pipeline.py`. The target is the plugin's standard body mesh `SKM_Body` instead of a project MetaHuman. `run-v1.ps1` starts the pipeline through `init_unreal.py` rather than `-ExecutePythonScript`. See [the API notes](../../api-notes.md).
+> **Status note (December 14, 2026):** Sequence 3 is implemented, but Tasks 3–5 changed during implementation. The Unreal calls turned out to be asynchronous, so instead of the synchronous `ingest_video` / `process_body` functions below, the code has a pure `checks.py` module (result checks, unit-tested) and a tick-driven runner in `pipeline.py`. The target is the plugin's standard body mesh `SKM_Body` instead of a project MetaHuman. `run-sequence3.ps1` starts the pipeline through `init_unreal.py` rather than `-ExecutePythonScript`. See [the API notes](../../api-notes.md).
 
 **Goal:** One command produces body animation from a given video with Markerless Motion Capture, applies it to a MetaHuman and builds a Level Sequence that plays it side by side with the source video.
 
@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unreal Engine 5.9.0, the engine's embedded Python 3 (no separate system Python), MetaHuman Animator, MetaHuman Animator Markerless Motion Capture, Capture Manager / Live Link Hub, Sequencer.
 
-**Spec:** `docs/superpowers/specs/2026-12-14-v1-video-to-metahuman-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-14-sequence3-video-to-metahuman-design.md`
 
 ## Global Constraints
 
@@ -111,20 +111,20 @@
 ### Task 5: Comparison scene and one command
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/sequence.py`, `unreal/ClappeRealV1/Content/Python/clappereal_v1.py`, `scripts/run-v1.ps1`
+- Create: `unreal/ClappeRealV1/Content/Python/clappereal/sequence.py`, `unreal/ClappeRealV1/Content/Python/clappereal_sequence3.py`, `scripts/run-sequence3.ps1`
 - Modify: `README.md` (how-to-run section), `docs/first-prototype.md` (Development status)
 
 **Interfaces:**
 - Consumes: `validate_video`, `run_names`, `ingest_video`, `process_body`, `ClappeRealError`.
 - Produces: `build_comparison_sequence(animation: str, video_path: str, metahuman: str, names: RunNames) -> str`. Returns the package path of the Level Sequence asset.
-- Produces: `clappereal_v1.py --video <path> --metahuman <package path>`. Exit code 0 on success, 1 on `ClappeRealError`; the error message goes to stderr.
-- Produces: `scripts/run-v1.ps1 -Video <path>`. Runs the command above with UnrealEditor-Cmd.
+- Produces: `clappereal_sequence3.py --video <path> --metahuman <package path>`. Exit code 0 on success, 1 on `ClappeRealError`; the error message goes to stderr.
+- Produces: `scripts/run-sequence3.ps1 -Video <path>`. Runs the command above with UnrealEditor-Cmd.
 
 - [ ] **Step 1:** Implement `build_comparison_sequence`. The scene contains:
   - The animation on the MetaHuman's Body track; ControlRig tracks are removed.
   - Next to the MetaHuman, a plane that plays the source video through a Media Player and Media Texture.
   - The sequence length and frame rate match the animation.
-- [ ] **Step 2:** Write `clappereal_v1.py` and `run-v1.ps1`.
-- [ ] **Step 3:** Try it end to end: `scripts/run-v1.ps1 -Video local/test-clip.mp4`. Expected: exit code 0 and the `LS_` path printed. Then open the scene in the editor and tick the four checks from the design (direction and order, timing, foot sliding, sudden direction changes).
+- [ ] **Step 2:** Write `clappereal_sequence3.py` and `run-sequence3.ps1`.
+- [ ] **Step 3:** Try it end to end: `scripts/run-sequence3.ps1 -Video local/test-clip.mp4`. Expected: exit code 0 and the `LS_` path printed. Then open the scene in the editor and tick the four checks from the design (direction and order, timing, foot sliding, sudden direction changes).
 - [ ] **Step 4:** Run it with a missing file. Expected: exit code 1 with a clear error message, without opening Unreal.
 - [ ] **Step 5:** Add a "How to run" section to the README, update "Development status" in `first-prototype.md`, and commit.

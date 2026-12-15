@@ -105,7 +105,7 @@ class Segmenter:
 
     @torch.no_grad()
     def people(self, image_rgb: np.ndarray) -> list[np.ndarray]:
-        """One mask per person found, not merged: overlapping people stay apart (V2 measures one of them)."""
+        """One mask per person found, not merged: overlapping people stay apart (Sequence 2 measures one of them)."""
         H, W = image_rgb.shape[:2]
         inp = self.dino_p(images=image_rgb, text="person.", return_tensors="pt").to(self.device)
         res = self.dino_p.post_process_grounded_object_detection(

@@ -1,6 +1,7 @@
-﻿# ClappeReal V3: an editable Unreal blockout (floor, walls, openings, furniture) and the film camera from a video.
-# Stage 1 (scene\, GPU models) writes scene.json; stage 2 opens the editor, builds the level and closes it.
-# Usage: .\scripts\run-v3.ps1 -Video C:\clips\room.mp4
+﻿# ClappeReal Sequence 2: a gray mannequin sized to the performer in a video, with their body and face animation.
+# Stage 1 (scene\, GPU models) measures the performer into character.json; stage 2 opens the editor, sizes the
+# mannequin, solves body and face, builds the level and closes it.
+# Usage: .\scripts\run-sequence2.ps1 -Video C:\clips\take.mp4
 param(
     [Parameter(Mandatory = $true)][string]$Video,
     [int]$Frames = 12,
@@ -22,12 +23,12 @@ if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) {
 $videoPath = (Resolve-Path -LiteralPath $Video).Path.Replace("\", "/")
 $stem = ([IO.Path]::GetFileNameWithoutExtension($videoPath) -replace "[^A-Za-z0-9]+", "_").Trim("_")
 if (-not $stem) { $stem = "video" }
-$time = Get-Date -Format "yyyyMMdd_HHmmss"  # the Unreal run folder gets the same name: <stem>_<time>_scene
-$out = Join-Path $saved "${stem}_${time}_scene"
+$time = Get-Date -Format "yyyyMMdd_HHmmss"  # the Unreal run folder gets the same name: <stem>_<time>_character
+$out = Join-Path $saved "${stem}_${time}_character"
 
-Write-Host "ClappeReal V3: reading the room from $videoPath (about 2 minutes)..."
+Write-Host "ClappeReal Sequence 2: measuring the performer in $videoPath (about 2.5 minutes)..."
 $ErrorActionPreference = "Continue"  # model loading writes warnings to stderr; the exit code decides
-& $Python -m clappereal_scene $videoPath $out --frames $Frames
+& $Python -m clappereal_scene.character $videoPath $out --frames $Frames
 $code = $LASTEXITCODE
 $ErrorActionPreference = "Stop"
 $stage1 = Join-Path $out "result.json"
@@ -42,12 +43,12 @@ if ($code -ne 0) {
 Remove-Item $result -ErrorAction SilentlyContinue
 # If the editor was killed last time, a "Restore Packages" dialog would block the unattended run; skip it.
 Remove-Item (Join-Path (Split-Path $project) "Saved\Autosaves\PackageRestoreData.json") -ErrorAction SilentlyContinue
-# Leave a request; the project's init_unreal.py reads it on startup, builds the level and closes the editor.
+# Leave a request; the project's init_unreal.py reads it on startup, builds the character and closes the editor.
 $request = Join-Path $saved "request.json"
-@{ video = $videoPath; scene = (Join-Path $out "scene.json").Replace("\", "/"); result = $stage1.Replace("\", "/"); time = $time } |
+@{ video = $videoPath; character = (Join-Path $out "character.json").Replace("\", "/"); result = $stage1.Replace("\", "/"); time = $time } |
     ConvertTo-Json | Set-Content $request -Encoding UTF8
 
-Write-Host "ClappeReal V3: building the level in Unreal..."
+Write-Host "ClappeReal Sequence 2: sizing and animating the character in Unreal (about 8 minutes)..."
 Start-Process $editor -ArgumentList "`"$project`"" -Wait
 Remove-Item $request -ErrorAction SilentlyContinue
 
@@ -55,6 +56,8 @@ if (-not (Test-Path $result)) { Write-Error "No result file was written; see the
 $r = Get-Content $result -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $r.ok) { Write-Error "ClappeReal: $($r.error)"; exit 1 }
 foreach ($w in $r.warnings) { Write-Warning $w }
+Write-Host "Measured: $($r.measurements)"
+foreach ($c in $r.checks.PSObject.Properties) { Write-Host ("  {0,-8} {1}" -f $c.Name, $(if ($c.Value.ok) { "ok" } else { "check" })) }
 $steps = ($r.timings_s.PSObject.Properties | ForEach-Object { "$($_.Name) $($_.Value) s" }) -join ", "
 Write-Host "Done in $($r.total_s) s ($steps). History: Saved\ClappeReal\runs.jsonl"
 Write-Host "Open the $($r.level) level and play the $($r.sequence) sequence. Stage 1 files: $out"

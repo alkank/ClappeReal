@@ -1,7 +1,7 @@
 [project]
 name = "clappereal-scene"
 version = "0.1.0"
-description = "ClappeReal V3: a film clip to a blockout scene (scene.json) for Unreal"
+description = "ClappeReal Sequence 1: a film clip to a blockout scene (scene.json) for Unreal"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy",

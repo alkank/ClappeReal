@@ -1,5 +1,5 @@
-﻿# ClappeReal V1: body animation from video. Opens the editor, runs the pipeline, closes it when done.
-# Usage: .\scripts\run-v1.ps1 -Video C:\clips\scene.mp4
+﻿# ClappeReal Sequence 3: body animation from video. Opens the editor, runs the pipeline, closes it when done.
+# Usage: .\scripts\run-sequence3.ps1 -Video C:\clips\scene.mp4
 param(
     [Parameter(Mandatory = $true)][string]$Video,
     [string]$Target = "",
@@ -12,7 +12,7 @@ $result = Join-Path (Split-Path $project) "Saved\ClappeReal\last_run.json"
 
 if (-not (Test-Path $editor)) { Write-Error "Unreal Editor not found: $editor (pass its path with -Engine)"; exit 1 }
 if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) {
-    Write-Error "Unreal Editor is already running. Close it and retry, or run in the editor: py clappereal_v1.py --video `"$Video`""; exit 1
+    Write-Error "Unreal Editor is already running. Close it and retry, or run in the editor: py clappereal_sequence3.py --video `"$Video`""; exit 1
 }
 $videoPath = (Resolve-Path $Video).Path.Replace("\", "/")
 Remove-Item $result -ErrorAction SilentlyContinue

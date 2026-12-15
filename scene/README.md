@@ -1,4 +1,4 @@
-# ClappeReal scene (V3 stage 1)
+# ClappeReal scene (Sequence 1 stage 1)
 
 Turns a short interior film clip into `scene.json`: a metric blockout (floor, walls, openings, furniture boxes) and the film camera. Unreal builds the level from it (see the main README).
 

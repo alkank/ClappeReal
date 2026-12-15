@@ -25,11 +25,11 @@ Building the character's face and clothes from the video, transferring facial ex
 - Will the video be chosen inside Unreal Editor or in a separate app?
 - In what form will the animation be saved to the project, and how will it be played?
 
-The first two are answered: Unreal Engine 5.9 with Epic's Markerless Motion Capture plugin, and the video is chosen from Unreal Editor. Details are in the [V1 design](superpowers/specs/2026-12-14-v1-video-to-metahuman-design.md).
+The first two are answered: Unreal Engine 5.9 with Epic's Markerless Motion Capture plugin, and the video is chosen from Unreal Editor. Details are in the [Sequence 3 design](superpowers/specs/2026-12-14-sequence3-video-to-metahuman-design.md).
 
 ## Development status
 
-V1 works (December 14, 2026). One command ingests a video, extracts the body motion, retargets it onto the standard MetaHuman body skeleton (`metahuman_base_skel`, bone names compatible with Manny) and builds a comparison scene: an untextured body plays the animation while the source video plays beside it. The first test used a 6-second scene from The Matrix Reloaded; results are in the [API notes](api-notes.md).
+Sequence 3 works (December 14, 2026). One command ingests a video, extracts the body motion, retargets it onto the standard MetaHuman body skeleton (`metahuman_base_skel`, bone names compatible with Manny) and builds a comparison scene: an untextured body plays the animation while the source video plays beside it. The first test used a 6-second scene from The Matrix Reloaded; results are in the [API notes](api-notes.md).
 
 For now only the body is transferred; face, fingers and the environment come later.
 

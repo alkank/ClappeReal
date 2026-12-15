@@ -1,10 +1,10 @@
-# V1 · Motion transfer from video to MetaHuman — short design
+# Sequence 3 · Motion transfer from video to MetaHuman — short design
 
-**Purpose**: ClappeReal is a product that will turn video into an editable Unreal scene for game developers, 3D animators and independent filmmakers. V1 only proves this: the body motion of one person in a 3–5 second video can be transferred to a ready-made MetaHuman without manual bone mapping, and played side by side with the source video.
+**Purpose**: ClappeReal is a product that will turn video into an editable Unreal scene for game developers, 3D animators and independent filmmakers. Sequence 3 only proves this: the body motion of one person in a 3–5 second video can be transferred to a ready-made MetaHuman without manual bone mapping, and played side by side with the source video.
 
 **Goals**: everything from choosing the video to the MetaHuman playing should take one command. Direction, order, timing and foot contact must pass the check table in the [first prototype](../../first-prototype.md) document.
 
-**Out of scope**: face and expressions, character likeness, clothing, environment, camera and lighting matching (V2–V3), a web platform, and more than one person.
+**Out of scope**: face and expressions, character likeness, clothing, environment, camera and lighting matching (Sequence 2–Sequence 1), a web platform, and more than one person.
 
 **Counts as failure**: if the animation is only usable after manual cleanup, or if the pipeline works on just one special clip.
 
@@ -23,7 +23,7 @@ We chose A. B will be revisited if running Unreal on a server proves hard at the
 ## Design
 
 1. **Unreal project**: an empty 5.9 project in `unreal/ClappeRealV1`. The Markerless Motion Capture and Python Editor Script plugins are enabled, and a ready-made MetaHuman is added to the project.
-2. **One-command Python script** (`unreal/ClappeRealV1/Content/Python/clappereal_v1.py`) does, in order:
+2. **One-command Python script** (`unreal/ClappeRealV1/Content/Python/clappereal_sequence3.py`) does, in order:
    1. Ingests the video into MetaHuman Animator.
    2. Runs markerless processing.
    3. Applies the resulting body animation to the MetaHuman.

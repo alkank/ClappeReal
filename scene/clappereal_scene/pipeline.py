@@ -152,7 +152,7 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
         imwrite(os.path.join(out_dir, "overlay.jpg"), draw(images, cameras, parts))
         lap("write")
         result.update(ok=True, scene=scene_path.replace("\\", "/"))
-    except Exception as e:  # reported in result.json, which run-v3.ps1 reads
+    except Exception as e:  # reported in result.json, which run-sequence1.ps1 reads
         result["error"] = str(e)
         result["traceback"] = traceback.format_exc()
     result["total_s"] = round(time.monotonic() - start, 1)

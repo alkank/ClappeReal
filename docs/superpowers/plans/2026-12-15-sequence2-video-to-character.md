@@ -1,24 +1,24 @@
-# V2 · Video to character Implementation Plan
+# Sequence 2 · Video to character Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** One command turns a clip into an Unreal level with a gray character sized to the performer, playing the body motion (V1) and the face motion, next to the source video.
+**Goal:** One command turns a clip into an Unreal level with a gray character sized to the performer, playing the body motion (Sequence 3) and the face motion, next to the source video.
 
 **Architecture:**
 - **Stage 1** (`scene/` venv) measures segment lengths with MapAnything, the person mask and a 2D pose model, and writes `character.json`.
 - **Stage 2** (editor Python):
   - makes a sized copy of `SKM_UEFN_Body`;
-  - runs V1's body solve and retargets onto both the mannequin and the sized copy;
+  - runs Sequence 3's body solve and retargets onto both the mannequin and the sized copy;
   - runs a face-only pass;
   - builds the character (sized body + gray head) in a level sequence next to the video, and writes the checks.
-- `scripts/run-v2.ps1` chains the two, like `run-v3.ps1`.
+- `scripts/run-sequence2.ps1` chains the two, like `run-sequence1.ps1`.
 
 **Tech Stack:**
 - Python 3.12 (`scene/.venv`, uv-locked): numpy, opencv, transformers (ViTPose), MapAnything, Grounding DINO + SAM 2.1.
 - UE 5.9 editor Python (embedded 3.13): MetaHuman Animator scripting and the MetaHuman Body Tracker plugin.
 - PowerShell 5.1.
 
-**Spec:** `docs/superpowers/specs/2026-12-15-v2-video-to-character-design.md`
+**Spec:** `docs/superpowers/specs/2026-12-15-sequence2-video-to-character-design.md`
 
 ## Global Constraints
 
@@ -82,7 +82,7 @@
 No product code; this decides the route Task 5 implements.
 
 **Files:**
-- Modify: `docs/api-notes.md` (new section "V2 bone sizing")
+- Modify: `docs/api-notes.md` (new section "Sequence 2 bone sizing")
 
 - [ ] **Step 1:** Start the editor on `unreal/ClappeRealV1/ClappeRealV1.uproject` and wait for MCP on 127.0.0.1:8000. Duplicate `/MetaHumanBodyTracker/SMPLFN/SKM_UEFN_Body` to `/Game/ClappeReal/V2Spike/SKM_Sized_Test`.
 - [ ] **Step 2:** Try, in this order, to lengthen `calf_l`'s reference-pose local translation by 10% with the skin following:
@@ -147,7 +147,7 @@ No product code; this decides the route Task 5 implements.
 - Modify: `scene/clappereal_scene/character.py` (add `run`, `NoPersonError`, and a `__main__` block)
 - Create: `scene/clappereal_scene/character_overlay.py`
 - Modify: `scene/pyproject.toml` and `scene/uv.lock` only if a dependency is missing (expect none: ViTPose ships in `transformers`)
-- Modify: `docs/api-notes.md` ("V2 models": checkpoint, license)
+- Modify: `docs/api-notes.md` ("Sequence 2 models": checkpoint, license)
 - Test: `scene/tests/test_character_run.py`
 
 **Interfaces:**
@@ -166,7 +166,7 @@ No product code; this decides the route Task 5 implements.
   - **The performer:** per frame, the largest connected component of the person mask (`cv2.connectedComponents`); the pose box is its bbox.
   - **No person in any frame:** raise `NoPersonError("No person found: the performer must be visible in the clip")`. Then `ok` is False and there is no `character.json`.
   - **`sized`:** False when segment trust or height fails. Warnings name the failed checks: `"trust"`, `"height"`, `"symmetry"`.
-  - **CLI:** `python -m clappereal_scene.character <video> <out_dir> [--frames 12]`. It prints `ok <path> in <s> s (…)`, or `ClappeReal: <error>` with exit 1, like V3's `__main__`.
+  - **CLI:** `python -m clappereal_scene.character <video> <out_dir> [--frames 12]`. It prints `ok <path> in <s> s (…)`, or `ClappeReal: <error>` with exit 1, like Sequence 1's `__main__`.
 
 - [ ] **Step 1: Write the failing tests**, with fakes as in `test_pipeline.py`: a 6-frame synthetic video, a fake reconstruct (a standing stick figure at 3 m), a fake segmenter (its mask) and a fake pose (its 17 keypoints).
   - **`test_standing_figure_writes_character_json`:**
@@ -229,7 +229,7 @@ No product code; this decides the route Task 5 implements.
 - [ ] **Step 2:** Run the embedded-Python suite. Expected: FAIL (ImportError).
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** Run. Expected: all pass (39 + 6).
-- [ ] **Step 5:** Commit by path: "Sizing and contact math for the V2 character".
+- [ ] **Step 5:** Commit by path: "Sizing and contact math for the Sequence 2 character".
 
 ### Task 5: Build the character in Unreal
 
@@ -238,15 +238,15 @@ No product code; this decides the route Task 5 implements.
 - Modify: `unreal/ClappeRealV1/Content/Python/clappereal/pipeline.py`:
   - add an optional `on_done: Callable[[dict], None] | None = None` to `Runner.__init__` and `run()`;
   - call it from `_finish` with the result, instead of quitting, when it is set;
-  - V1 behaviour is unchanged when it is None.
+  - Sequence 3 behaviour is unchanged when it is None.
 - Modify: `unreal/ClappeRealV1/Content/Python/init_unreal.py` (a request with a `"character"` key routes to `character_import.run_request`)
-- Modify: `unreal/ClappeRealV1/Content/Python/clappereal/sequence.py` only if a second skeletal-mesh track needs a helper; `build_comparison_scene` must keep working for V1.
+- Modify: `unreal/ClappeRealV1/Content/Python/clappereal/sequence.py` only if a second skeletal-mesh track needs a helper; `build_comparison_scene` must keep working for Sequence 3.
 
 **Interfaces:**
 - Consumes:
   - Task 1's route;
   - Task 4's functions and names;
-  - V1's `pipeline.Runner`;
+  - Sequence 3's `pipeline.Runner`;
   - Task 3's `character.json`.
 - Produces:
   - **`character_import.run_request(request: dict, quit_when_done: bool)`:** the request is `{"video", "character", "result", "time"}`.
@@ -254,13 +254,13 @@ No product code; this decides the route Task 5 implements.
     - `ok`, `error`, `level`, `sequence`, `sized_mesh`, `animations`;
     - `checks`: `{"trust", "height", "symmetry", "contact", "face"}`, each `{"ok", ...}`;
     - `warnings`, `timings_s`, `total_s`.
-  - **Run log:** a line appended to `runs.jsonl`, as V1 does.
+  - **Run log:** a line appended to `runs.jsonl`, as Sequence 3 does.
   - `unreal` is imported lazily, as in `scene_import`, so the unit suite stays import-safe.
 
 - [ ] **Step 1: Implement `character_import`:**
   1. Read `character.json`.
   2. Make the sized mesh copy with `bone_scales` through Task 1's route, or the uniform fallback.
-  3. Run V1's `Runner` with `target_mesh_path` = the sized mesh and `on_done` continuing the build.
+  3. Run Sequence 3's `Runner` with `target_mesh_path` = the sized mesh and `on_done` continuing the build.
   4. Export the body a second time onto `SKM_UEFN_Body` (`mannequin_animation`).
   5. **Face pass:**
      - duplicate the performance to `face_performance`;
@@ -274,7 +274,7 @@ No product code; this decides the route Task 5 implements.
   8. **Level:**
      - the sized body as a SkeletalMeshActor, with `MI_UEFN_Headless` on its head material slot;
      - the gray head attached to the body's `head` with leader pose;
-     - both animations in the level sequence, and the source video on a MediaPlate as in V1;
+     - both animations in the level sequence, and the source video on a MediaPlate as in Sequence 3;
      - a TextRenderActor beside the character listing used segments (`Height 1.78 m · thigh 44 cm · …`).
   9. Write the result.
 - [ ] **Step 2:** Run the embedded-Python unit suite. Expected: still all pass.
@@ -288,24 +288,24 @@ No product code; this decides the route Task 5 implements.
 ### Task 6: One command, docs, and the acceptance runs
 
 **Files:**
-- Create: `scripts/run-v2.ps1` (UTF-8 with BOM, CRLF, `-LiteralPath` throughout, as `run-v3.ps1`)
-- Modify: `README.md`, `README.tr.md` (V2 subsection: what it does, the command, what is estimated, status), `docs/performance.md` (V2 section)
+- Create: `scripts/run-sequence2.ps1` (UTF-8 with BOM, CRLF, `-LiteralPath` throughout, as `run-sequence1.ps1`)
+- Modify: `README.md`, `README.tr.md` (Sequence 2 subsection: what it does, the command, what is estimated, status), `docs/performance.md` (Sequence 2 section)
 
 **Interfaces:**
 - Consumes: Task 3's CLI and Task 5's request format.
 
-- [ ] **Step 1:** Write `run-v2.ps1 -Video <clip> [-Engine <path>]`:
+- [ ] **Step 1:** Write `run-sequence2.ps1 -Video <clip> [-Engine <path>]`:
   1. Refuse if the editor is running.
-  2. Make the stem and time as `run-v3.ps1` does.
+  2. Make the stem and time as `run-sequence1.ps1` does.
   3. Run stage 1 into `Saved/ClappeReal/<stem>_<time>_character/` under `$ErrorActionPreference = "Continue"`.
   4. On failure, print stage 1's error and exit 1.
   5. Write `request.json` with `video`, `character`, `result` and `time`.
   6. Start the editor with `-Wait` and print the final result line.
 - [ ] **Step 2: Failure path.** Run it on a clip without a person. Use `local/v3-nofloor.mp4` if it has none; otherwise write a 3 s clip of the empty wall from Seraph's frames to `local/v2-noperson.mp4`. Expected: `ClappeReal: No person found…`, exit 1, editor not started.
-- [ ] **Step 3: Seraph acceptance.** Run `run-v2.ps1 -Video local/seraph_test.mp4`. Expected:
+- [ ] **Step 3: Seraph acceptance.** Run `run-sequence2.ps1 -Video local/seraph_test.mp4`. Expected:
   - exit 0; stage 1 < 180 s; full run < 10 min;
   - arms and spine trusted; legs reported;
   - contact ok, face ok.
 - [ ] **Step 4: Full-body acceptance** on the user's clip in `local/`. This is the plan's one allowed stop: ask the user for the file name and the performer's height if they are not given by then. Expected: all eight segments trusted, `height_m` within 5% of the given height, contact ok.
-- [ ] **Step 5:** Record both runs in `docs/performance.md`. Write the README/README.tr V2 sections with honest status lines, as V3's were.
-- [ ] **Step 6:** Commit by path in two commits: "One command for V2" and "Document V2".
+- [ ] **Step 5:** Record both runs in `docs/performance.md`. Write the README/README.tr Sequence 2 sections with honest status lines, as Sequence 1's were.
+- [ ] **Step 6:** Commit by path in two commits: "One command for Sequence 2" and "Document Sequence 2".

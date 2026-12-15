@@ -10,7 +10,7 @@
 
 ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine sahnesine taşımayı hedefliyor. İlk adım, videodaki kişinin vücut hareketlerini hazır bir karaktere otomatik aktarmak.
 
-**Durum · V1 çalışıyor.** Tek komut, 3–5 saniyelik bir klipten standart UE manken iskeletinde bir gövde animasyonu ve bu animasyonu kaynak videonun yanında oynatan bir sahne üretiyor. **V3, ilk sürüm:** ikinci bir komut, bir iç mekân klibinden odanın düzenlenebilir blokajını (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketini çıkarıyor. Test klibinde banklar, masa ve pencere filmle örtüşüyor; yeniden kurulan duvar gürültülü olduğu için arka duvar uyarı veriyor, o yüzden uyarılara bak. **V2, ilk sürüm:** üçüncü bir komut gri mankeni oyuncuya göre boyutlandırıyor ve gri bir başa oyuncunun yüz animasyonunu ekliyor. Test klibinde yalnızca kollar ve omurga ölçülebildi, bu yüzden manken orada kendi oranlarında kalıyor; gerçek görüntüden boyutlandırma için hâlâ temiz, tüm vücudun göründüğü bir klip gerekiyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
+**Durum.** Her sekans için bir komut, toplam üç. **Sekans 1, ilk sürüm:** bir iç mekân klibi, odanın düzenlenebilir blokajına (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketine dönüşüyor; test klibinde banklar, masa ve pencere filmle örtüşüyor, yeniden kurulan duvar gürültülü olduğu için arka duvar uyarı veriyor, o yüzden uyarılara bak. **Sekans 2, ilk sürüm:** gri manken oyuncuya göre boyutlandırılıyor ve gri bir başa oyuncunun yüz animasyonu ekleniyor; test klibinde yalnızca kollar ve omurga ölçülebildi, bu yüzden manken orada kendi oranlarında kalıyor, gerçek görüntüden boyutlandırma için hâlâ temiz, tüm vücudun göründüğü bir klip gerekiyor. **Sekans 3 çalışıyor:** 3–5 saniyelik bir klip, standart UE manken iskeletinde bir gövde animasyonuna ve bu animasyonu kaynak videonun yanında oynatan bir sahneye dönüşüyor. Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
 
 ## İlk prototip
 
@@ -27,49 +27,16 @@ ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine s
 
 Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** eklentisi (motora kurulu), 6 GB+ belleği olan bir ekran kartı.
 
-Unreal Editor kapalıyken PowerShell'de:
-
-```powershell
-.\scripts\run-v1.ps1 -Video C:\klipler\sahne.mp4
-```
-
-Editör açılır, videoyu işler (6 GB'lık bir dizüstü ekran kartında 6 saniyelik klip için ~6 dakika; bkz. [performans](docs/performance.md)) ve kapanır. Sonra `unreal/ClappeRealV1/ClappeRealV1.uproject` projesini açıp `Content/ClappeReal/<klip>_<tarih>/` klasöründeki `MAP_<klip>` level'ını aç, `LS_<klip>` sequence'ını oynat. Karakter sade bir UE mankenidir (`SKM_UEFN_Body`). Animasyon (`A_<klip>`) onun standart iskeletindedir, kendi karakterine retarget edebilirsin. Başka bir Skeletal Mesh'e aktarmak için `-Target` ver; örneğin MetaHuman gövde iskeleti için `-Target /MetaHumanBodyTracker/SKM_Body` (kafasız gövde).
-
-Editör zaten açıksa Output Log'daki Python satırına yaz:
-
-```
-py clappereal_v1.py --video "C:/klipler/sahne.mp4"
-```
-
-**En iyi girdi:** kişinin tüm vücudu kadrajda olmalı. Kadraj dışına çıkan uzuvlar takip edilmez: kişi yürürken bacaklar kesikse karakterin bacakları sabit kalır, sadece ileri kayar.
-
 Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
 
-### V2: videodan ölçülü karakter
-
-Sonuç, V1'in gövde animasyonu: kemikleri oyuncunun ölçülen uyluk, baldır, kol, omurga ve omuz uzunluğuna göre uzatılmış gri bir manken ve üstünde oyuncunun yüz animasyonunu taşıyan gri bir baş. Aynı animasyon düz mankene de aktarılır; hangisini istersen retarget edebilirsin.
-
-Önce sahne araçlarını bir kez [scene/README.md](scene/README.md)'deki gibi kur (İngilizce). Sonra Unreal Editor kapalıyken:
-
-```powershell
-.\scripts\run-v2.ps1 -Video C:\klipler\cekim.mp4
-```
-
-6 saniyelik bir klip için ~10 dakika sürer ([performans](docs/performance.md)): önce oyuncu videodan ölçülür (~3 dakika), sonra editör açılır, mankeni boyutlandırır, gövdeyi ve yüzü çözer, level'ı kurar ve kapanır. `Content/ClappeReal/<klip>_<tarih>_character/` içindeki `MAP_<klip>_character` level'ını aç, **Simulate**'e bas (baş gövdeyi yalnızca dünya çalışırken takip eder); sequence oynar.
-
-- **En iyi girdi:** tek kişi, tüm vücut kadrajda, yüzü kameraya dönük. Kimse yoksa çalışma "No person found" mesajıyla durur, editör açılmaz.
-- Uzunluklar tahmindir: her biri yalnızca yeterince karede görüldüyse, kareden kareye tutarlıysa, vücudun öbür tarafıyla uyuştuysa ve mankeninkinin 0.7–1.4 katı arasındaysa kullanılır. Gerisi mankenin uzunluğunda kalır; çalışmanın sonunda hangileri olduğu yazılır. Boyun ve kalça genişliği ölçülür ama henüz uygulanmaz.
-- Karelerin yarısından azında yüz görünüyorsa baş sabit kalır ve bir uyarı bunu söyler.
-- Klipte birden fazla kişi varsa en büyüğü ölçülür ve bir uyarı bunu söyler; oyuncunun ana figür olduğu bir çekim kullan.
-
-### V3: videodan sahne blokajı
+### Sekans 1: videodan sahne blokajı
 
 Sonuç, metre ölçeğinde zemin, duvarlar, pencere ve kapılar ile mobilya için dokusuz, adlandırılmış kutuların olduğu bir Unreal level'ı ve klipteki kamerayı takip eden bir `Film_Camera`. `Film_Camera`'dan bakınca kutular videodaki mobilyanın üstüne oturur; böylece film referansından bir oyun bölümünün ya da çekimin blokajını çıkarabilirsin.
 
 Önce sahne araçlarını bir kez [scene/README.md](scene/README.md)'deki gibi kur (İngilizce). Sonra Unreal Editor kapalıyken:
 
 ```powershell
-.\scripts\run-v3.ps1 -Video C:\klipler\oda.mp4
+.\scripts\run-sequence1.ps1 -Video C:\klipler\oda.mp4
 ```
 
 6 saniyelik bir klip için ~2 dakika sürer ([performans](docs/performance.md)): önce oda videodan okunur, sonra editör açılır, level'ı kurar ve kapanır. `Content/ClappeReal/<klip>_<tarih>_scene/` içindeki `MAP_<klip>_scene` level'ını aç, `LS_<klip>_scene` sequence'ını oynat.
@@ -80,6 +47,41 @@ Sonuç, metre ölçeğinde zemin, duvarlar, pencere ve kapılar ile mobilya içi
 - Kutusu videoyla örtüşmeyen parçalar sonda uyarı olarak listelenir.
 
 Editör ve komut satırı mesajları İngilizcedir.
+
+### Sekans 2: videodan ölçülü karakter
+
+Sonuç, Sekans 3'ün gövde animasyonu: kemikleri oyuncunun ölçülen uyluk, baldır, kol, omurga ve omuz uzunluğuna göre uzatılmış gri bir manken ve üstünde oyuncunun yüz animasyonunu taşıyan gri bir baş. Aynı animasyon düz mankene de aktarılır; hangisini istersen retarget edebilirsin.
+
+Önce sahne araçlarını bir kez [scene/README.md](scene/README.md)'deki gibi kur (İngilizce). Sonra Unreal Editor kapalıyken:
+
+```powershell
+.\scripts\run-sequence2.ps1 -Video C:\klipler\cekim.mp4
+```
+
+6 saniyelik bir klip için ~10 dakika sürer ([performans](docs/performance.md)): önce oyuncu videodan ölçülür (~3 dakika), sonra editör açılır, mankeni boyutlandırır, gövdeyi ve yüzü çözer, level'ı kurar ve kapanır. `Content/ClappeReal/<klip>_<tarih>_character/` içindeki `MAP_<klip>_character` level'ını aç, **Simulate**'e bas (baş gövdeyi yalnızca dünya çalışırken takip eder); sequence oynar.
+
+- **En iyi girdi:** tek kişi, tüm vücut kadrajda, yüzü kameraya dönük. Kimse yoksa çalışma "No person found" mesajıyla durur, editör açılmaz.
+- Uzunluklar tahmindir: her biri yalnızca yeterince karede görüldüyse, kareden kareye tutarlıysa, vücudun öbür tarafıyla uyuştuysa ve mankeninkinin 0.7–1.4 katı arasındaysa kullanılır. Gerisi mankenin uzunluğunda kalır; çalışmanın sonunda hangileri olduğu yazılır. Boyun ve kalça genişliği ölçülür ama henüz uygulanmaz.
+- Karelerin yarısından azında yüz görünüyorsa baş sabit kalır ve bir uyarı bunu söyler.
+- Klipte birden fazla kişi varsa en büyüğü ölçülür ve bir uyarı bunu söyler; oyuncunun ana figür olduğu bir çekim kullan.
+
+### Sekans 3: videodan gövde animasyonu
+
+Unreal Editor kapalıyken PowerShell'de:
+
+```powershell
+.\scripts\run-sequence3.ps1 -Video C:\klipler\sahne.mp4
+```
+
+Editör açılır, videoyu işler (6 GB'lık bir dizüstü ekran kartında 6 saniyelik klip için ~6 dakika; bkz. [performans](docs/performance.md)) ve kapanır. Sonra `unreal/ClappeRealV1/ClappeRealV1.uproject` projesini açıp `Content/ClappeReal/<klip>_<tarih>/` klasöründeki `MAP_<klip>` level'ını aç, `LS_<klip>` sequence'ını oynat. Karakter sade bir UE mankenidir (`SKM_UEFN_Body`). Animasyon (`A_<klip>`) onun standart iskeletindedir, kendi karakterine retarget edebilirsin. Başka bir Skeletal Mesh'e aktarmak için `-Target` ver; örneğin MetaHuman gövde iskeleti için `-Target /MetaHumanBodyTracker/SKM_Body` (kafasız gövde).
+
+Editör zaten açıksa Output Log'daki Python satırına yaz:
+
+```
+py clappereal_sequence3.py --video "C:/klipler/sahne.mp4"
+```
+
+**En iyi girdi:** kişinin tüm vücudu kadrajda olmalı. Kadraj dışına çıkan uzuvlar takip edilmez: kişi yürürken bacaklar kesikse karakterin bacakları sabit kalır, sadece ileri kayar.
 
 ## Uzun vadeli hedef
 

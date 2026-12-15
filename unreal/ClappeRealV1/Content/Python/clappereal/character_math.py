@@ -1,7 +1,7 @@
-"""V2 sizing and check math with no Unreal dependency (pure Python: the embedded interpreter runs the tests).
+"""Sequence 2 sizing and check math with no Unreal dependency (pure Python: the embedded interpreter runs the tests).
 
 A segment's length is set by scaling the local translation of the bones that end it (see docs/api-notes.md,
-"V2 bone sizing"): scaling calf_l's offset from thigh_l makes the thigh longer.
+"Sequence 2 bone sizing"): scaling calf_l's offset from thigh_l makes the thigh longer.
 """
 import math
 

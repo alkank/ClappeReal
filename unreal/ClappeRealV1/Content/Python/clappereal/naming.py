@@ -60,7 +60,7 @@ class SceneRunNames:
 
 
 def scene_run_names(video_path: str, now: datetime) -> SceneRunNames:
-    """V3 runs get their own folder: <stem>_<date>_scene, with MAP_<stem>_scene and LS_<stem>_scene."""
+    """Sequence 1 runs get their own folder: <stem>_<date>_scene, with MAP_<stem>_scene and LS_<stem>_scene."""
     stem = _safe(os.path.splitext(os.path.basename(video_path.replace("\\", "/")))[0])
     take = f"{stem}_{now:%Y%m%d_%H%M%S}_scene"
     base = f"{ROOT}/{take}"
@@ -68,7 +68,7 @@ def scene_run_names(video_path: str, now: datetime) -> SceneRunNames:
 
 
 def run_time(text: str) -> datetime:
-    """The yyyyMMdd_HHmmss stamp run-v3.ps1 puts in request.json, so the Saved and Content folders share a name."""
+    """The yyyyMMdd_HHmmss stamp run-sequence1.ps1 puts in request.json, so the Saved and Content folders share a name."""
     return datetime.strptime(text, "%Y%m%d_%H%M%S")
 
 
@@ -88,7 +88,7 @@ class CharacterRunNames:
 
 
 def character_run_names(video_path: str, now: datetime) -> CharacterRunNames:
-    """V2 runs get their own folder: <stem>_<date>_character."""
+    """Sequence 2 runs get their own folder: <stem>_<date>_character."""
     stem = _safe(os.path.splitext(os.path.basename(video_path.replace("\\", "/")))[0])
     take = f"{stem}_{now:%Y%m%d_%H%M%S}_character"
     base = f"{ROOT}/{take}"
