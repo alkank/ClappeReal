@@ -70,3 +70,38 @@ def scene_run_names(video_path: str, now: datetime) -> SceneRunNames:
 def run_time(text: str) -> datetime:
     """The yyyyMMdd_HHmmss stamp run-v3.ps1 puts in request.json, so the Saved and Content folders share a name."""
     return datetime.strptime(text, "%Y%m%d_%H%M%S")
+
+
+@dataclass(frozen=True)
+class CharacterRunNames:
+    take: str
+    folder: str
+    capture_data: str
+    performance: str
+    face_performance: str
+    sized_mesh: str
+    body_animation: str
+    mannequin_animation: str
+    face_animation: str
+    sequence: str
+    level: str
+
+
+def character_run_names(video_path: str, now: datetime) -> CharacterRunNames:
+    """V2 runs get their own folder: <stem>_<date>_character."""
+    stem = _safe(os.path.splitext(os.path.basename(video_path.replace("\\", "/")))[0])
+    take = f"{stem}_{now:%Y%m%d_%H%M%S}_character"
+    base = f"{ROOT}/{take}"
+    return CharacterRunNames(
+        take=take,
+        folder=base,
+        capture_data=f"{base}/CD_{stem}",
+        performance=f"{base}/PERF_{stem}",
+        face_performance=f"{base}/PERF_face_{stem}",
+        sized_mesh=f"{base}/SKM_sized_{stem}",
+        body_animation=f"{base}/A_{stem}",
+        mannequin_animation=f"{base}/A_mannequin_{stem}",
+        face_animation=f"{base}/A_face_{stem}",
+        sequence=f"{base}/LS_{stem}_character",
+        level=f"{base}/MAP_{stem}_character",
+    )

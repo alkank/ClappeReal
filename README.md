@@ -10,7 +10,7 @@ English · [Türkçe](README.tr.md)
 
 ClappeReal aims to carry the performance in a short video into an editable Unreal Engine scene. The first step transfers the body motion of the person in the video onto a ready-made character automatically.
 
-**Status · V1 works.** One command turns a 3–5 second clip into a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. **V3, first version:** a second command turns an interior clip into an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move. On the test clip the benches, the table and the window line up with the film; the back wall is flagged because the reconstructed wall is noisy, so check the warnings. The cover above is a concept image of the target transformation.
+**Status · V1 works.** One command turns a 3–5 second clip into a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. **V3, first version:** a second command turns an interior clip into an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move. On the test clip the benches, the table and the window line up with the film; the back wall is flagged because the reconstructed wall is noisy, so check the warnings. **V2, first version:** a third command sizes the gray mannequin to the performer and adds their face animation on a gray head. On the test clip only the arms and spine could be measured, so the mannequin keeps its own proportions there; sizing from real footage still needs a clean full-body clip. The cover above is a concept image of the target transformation.
 
 ## First prototype
 
@@ -44,6 +44,23 @@ py clappereal_v1.py --video "C:/clips/scene.mp4"
 **Best input:** the whole body in frame. Body parts that leave the frame aren't tracked: if the legs are cut off while the person walks, the character's legs stay still and it only slides forward.
 
 Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests`
+
+### V2: video → sized character
+
+You get the V1 body animation on a gray mannequin whose bones are lengthened to the performer's measured thighs, shins, arms, spine and shoulders, with a gray head that carries the performer's face animation. The same animation is also exported onto the plain mannequin, so you can retarget either one.
+
+First set up the scene tools once as in [scene/README.md](scene/README.md). Then, with Unreal Editor closed:
+
+```powershell
+.\scripts\run-v2.ps1 -Video C:\clips\take.mp4
+```
+
+It takes about 10 minutes for a 6-second clip ([performance](docs/performance.md)): the performer is measured from the video first (about 3 minutes), then the editor opens, sizes the mannequin, solves body and face, builds the level and closes. Open `MAP_<clip>_character` in `Content/ClappeReal/<clip>_<date>_character/`, press **Simulate** (the head follows the body only while the world runs) and the sequence plays.
+
+- **Best input:** one person, the whole body in frame, facing the camera. Without a person the run stops with "No person found" and the editor isn't opened.
+- Lengths are estimated: each is used only if it was seen on enough frames, agreed from frame to frame, matched the other side of the body and is within 0.7–1.4× the mannequin's. The rest keep the mannequin's length, and the end of the run lists which. Neck and hip width are measured but not applied yet.
+- If fewer than half of the frames show the face, the head is left still and a warning says so.
+- With more than one person in the clip, the largest is measured and a warning says so; use a shot where the performer is the main figure.
 
 ### V3: video → scene blockout
 

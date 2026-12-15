@@ -1,4 +1,5 @@
-"""GPU models: MapAnything (cameras + metric point maps), Grounding DINO + SAM 2.1 (named masks). All Apache 2.0.
+"""GPU models: MapAnything (cameras + metric point maps), Grounding DINO + SAM 2.1 (named masks), ViTPose
+(body keypoints). All Apache 2.0.
 
 Covered by the reference run, not unit tests. On a 6 GB GPU only one of the two stages fits: reconstruct() frees
 MapAnything before the Segmenter is built.
@@ -20,6 +21,8 @@ from .labels import FURNITURE, OPENINGS  # noqa: E402,F401  (re-exported)
 MAPANYTHING = "facebook/map-anything-apache"
 DINO = "IDEA-Research/grounding-dino-base"
 SAM = "facebook/sam2.1-hiera-large"
+VITPOSE = "usyd-community/vitpose-base-simple"  # Apache 2.0 (model card, checked 2026-12-15)
+VITPOSE_REVISION = "a93ac0c67e0b7e2c55287d21d4c460c8f3c54d45"
 
 
 
@@ -99,3 +102,36 @@ class Segmenter:
         if person.any():
             out.append(("person", 1.0, person))  # for scoring: pixels hidden behind people
         return out
+
+    @torch.no_grad()
+    def people(self, image_rgb: np.ndarray) -> list[np.ndarray]:
+        """One mask per person found, not merged: overlapping people stay apart (V2 measures one of them)."""
+        H, W = image_rgb.shape[:2]
+        inp = self.dino_p(images=image_rgb, text="person.", return_tensors="pt").to(self.device)
+        res = self.dino_p.post_process_grounded_object_detection(
+            self.dino(**inp), inp.input_ids, threshold=0.35, text_threshold=0.3, target_sizes=[(H, W)])[0]
+        boxes = [b.tolist() for b in res["boxes"].cpu().numpy()]
+        if not boxes:
+            return []
+        si = self.sam_p(images=image_rgb, input_boxes=[boxes], return_tensors="pt").to(self.device)
+        so = self.sam(**si, multimask_output=False)
+        return list(self.sam_p.post_process_masks(so.pred_masks.cpu(), si["original_sizes"])[0][:, 0].numpy() > 0.5)
+
+
+class PoseFinder:
+    """COCO-17 body keypoints of one person, in image pixels, with ViTPose (top-down: needs the person's box)."""
+
+    def __init__(self, device: str = "cuda"):
+        from transformers import AutoProcessor, VitPoseForPoseEstimation
+
+        self.device = device
+        self.processor = AutoProcessor.from_pretrained(VITPOSE, revision=VITPOSE_REVISION)
+        self.model = VitPoseForPoseEstimation.from_pretrained(VITPOSE, revision=VITPOSE_REVISION).to(device).eval()
+
+    @torch.no_grad()
+    def find(self, image_rgb: np.ndarray, box_xyxy) -> tuple[np.ndarray, np.ndarray]:
+        x0, y0, x1, y1 = (float(v) for v in box_xyxy)
+        boxes = [[[x0, y0, x1 - x0, y1 - y0]]]  # the processor takes COCO x, y, w, h
+        inp = self.processor(image_rgb, boxes=boxes, return_tensors="pt").to(self.device)
+        out = self.processor.post_process_pose_estimation(self.model(**inp), boxes=boxes)[0][0]
+        return out["keypoints"].cpu().numpy().astype(float), out["scores"].cpu().numpy().astype(float)

@@ -6,7 +6,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal.naming import run_names, run_time, scene_run_names, validate_video  # noqa: E402
+from clappereal.naming import character_run_names, run_names, run_time, scene_run_names, validate_video  # noqa: E402,E501
 
 
 class ValidateVideoTests(unittest.TestCase):
@@ -65,6 +65,21 @@ class SceneRunNamesTests(unittest.TestCase):
         self.assertTrue(names.level.endswith("/MAP_My_Clip_scene"))
         self.assertEqual(names.level, base + "/MAP_My_Clip_scene")
         self.assertEqual(names.sequence, base + "/LS_My_Clip_scene")
+
+    def test_character_run_names(self):
+        names = character_run_names("C:/x/My Clip.mp4", datetime(2026, 12, 15, 9, 30, 0))
+        base = "/Game/ClappeReal/My_Clip_20261215_093000_character"
+        self.assertEqual(names.take, "My_Clip_20261215_093000_character")
+        self.assertEqual(names.folder, base)
+        self.assertEqual(names.sized_mesh, base + "/SKM_sized_My_Clip")
+        self.assertEqual(names.capture_data, base + "/CD_My_Clip")
+        self.assertEqual(names.performance, base + "/PERF_My_Clip")
+        self.assertEqual(names.face_performance, base + "/PERF_face_My_Clip")
+        self.assertEqual(names.body_animation, base + "/A_My_Clip")
+        self.assertEqual(names.mannequin_animation, base + "/A_mannequin_My_Clip")
+        self.assertEqual(names.face_animation, base + "/A_face_My_Clip")
+        self.assertEqual(names.sequence, base + "/LS_My_Clip_character")
+        self.assertEqual(names.level, base + "/MAP_My_Clip_character")
 
     def test_the_script_s_timestamp_names_the_run(self):
         names = scene_run_names("C:/x/My Clip.mp4", run_time("20261215_093000"))
