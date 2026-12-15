@@ -384,11 +384,6 @@ class CharacterBuild:
                            total_s=round(sum(timings.values()), 1),
                            machine=stats.machine_info(unreal.SystemLibrary.get_engine_version()),
                            finished_at=datetime.now().isoformat(timespec="seconds"))
-        if hasattr(self, "names"):
-            take_dir = os.path.join(os.path.dirname(pipeline.RESULT_FILE), self.names.take)
-            os.makedirs(take_dir, exist_ok=True)
-            with open(os.path.join(take_dir, "result.json"), "w", encoding="utf-8") as fh:
-                json.dump(self.result, fh, ensure_ascii=False, indent=2)
         pipeline._report(self.result, self.quit_when_done)
 
 
