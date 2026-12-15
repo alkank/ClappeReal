@@ -5,9 +5,11 @@ param(
     [Parameter(Mandatory = $true)][string]$Video,
     [int]$Frames = 12,
     [string]$Engine = $(if ($env:UE_5_9_ROOT) { $env:UE_5_9_ROOT } else { Join-Path $HOME "Epic Games\UE_5.9" }),
-    [string]$Python = (Join-Path $PSScriptRoot "..\scene\.venv\Scripts\python.exe")
+    [string]$Python  # default: scene\.venv next to this script
 )
 $ErrorActionPreference = "Stop"
+# $PSScriptRoot is empty in param defaults when the script is started from another script
+if (-not $Python) { $Python = Join-Path $PSScriptRoot "..\scene\.venv\Scripts\python.exe" }
 $project = Join-Path $PSScriptRoot "..\unreal\ClappeReal\ClappeReal.uproject" | Resolve-Path
 $editor = Join-Path $Engine "Engine\Binaries\Win64\UnrealEditor.exe"
 $saved = Join-Path (Split-Path $project) "Saved\ClappeReal"
