@@ -1,7 +1,0 @@
-pyproject.toml
-clappereal_scene/__init__.py
-clappereal_scene.egg-info/PKG-INFO
-clappereal_scene.egg-info/SOURCES.txt
-clappereal_scene.egg-info/dependency_links.txt
-clappereal_scene.egg-info/requires.txt
-clappereal_scene.egg-info/top_level.txt

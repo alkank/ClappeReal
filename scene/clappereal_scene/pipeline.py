@@ -38,6 +38,9 @@ def _clean(points: np.ndarray) -> np.ndarray:
     return np.asarray(pcd.points)
 
 
+MIN_FRAMES = 2  # an object or opening seen in a single frame is too likely a misdetection
+
+
 def _wall_support(points: np.ndarray, normals: np.ndarray, wall) -> np.ndarray:
     k, other = wall_axis(wall), 1 - wall_axis(wall)
     half = wall.size[other] / 2
@@ -84,8 +87,11 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
 
     try:
         reconstruct, make_segmenter = _stages(stages)
-        fps, count, size_hw = shots.video_info(video)
+        fps, _, size_hw = shots.video_info(video)
+        if not fps or fps <= 0:
+            raise ValueError("The video's frame rate could not be read; re-encode it (for example to H.264 MP4)")
         diffs = shots.frame_differences(video)
+        count = len(diffs) + 1  # decoded frames: the container's count can be off by a few
         shot = shots.longest_shot(shots.find_cuts(diffs), len(diffs) + 1)
         picks = shots.pick_frames(shot[0], shot[1], frames)
         images = shots.read_frames(video, picks)
@@ -122,11 +128,12 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
                 det = (Detection(label, score, f, pts), mask)
                 (openings if label in OPENINGS else furniture).append(det)
         camera_y = float(cameras[0].position[1])
-        objects = object_parts(merge_detections([d for d, _ in furniture]), camera_y, walls)
-        holes = []
-        for i, o in enumerate(merge_detections([d for d, _ in openings])):
-            part = opening_part(o["points"], o["label"], i, walls)
+        objects = object_parts(merge_detections([d for d, _ in furniture], min_frames=MIN_FRAMES), camera_y, walls)
+        holes, count_by_label = [], {}
+        for o in merge_detections([d for d, _ in openings], min_frames=MIN_FRAMES):
+            part = opening_part(o["points"], o["label"], count_by_label.get(o["label"], 0), walls)
             if part is not None:
+                count_by_label[o["label"]] = count_by_label.get(o["label"], 0) + 1
                 part.seen_in_frames = len(o["frames"])
                 holes.append(part)
         parts = [floor] + walls + holes + objects

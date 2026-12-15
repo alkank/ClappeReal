@@ -114,7 +114,7 @@ def build(video: str, scene: dict, names: naming.SceneRunNames) -> str:
 
 
 def run_request(request: dict, quit_when_done: bool):
-    """request: video, scene (scene.json path), result (stage 1 result.json path)."""
+    """request: video, scene (scene.json path), result (stage 1 result.json path), optional time (yyyyMMdd_HHmmss)."""
     start = time.monotonic()
     result = {"kind": "scene", "video": request.get("video"), "ok": False, "error": "", "warnings": []}
     try:
@@ -125,7 +125,8 @@ def run_request(request: dict, quit_when_done: bool):
         with open(request["scene"], encoding="utf-8") as fh:
             scene = json.load(fh)
         video = naming.validate_video(request["video"])
-        names = naming.scene_run_names(video, datetime.now())
+        when = naming.run_time(request["time"]) if request.get("time") else datetime.now()
+        names = naming.scene_run_names(video, when)
         result["sequence"] = build(video, scene, names)
         result.update(ok=True, level=names.level, take=names.take, flagged=stage1.get("flagged", []),
                       warnings=[f"{n} does not line up with the video" for n in stage1.get("flagged", [])])

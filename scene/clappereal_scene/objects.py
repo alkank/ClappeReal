@@ -17,7 +17,9 @@ class Detection:
     points: np.ndarray  # world frame
 
 
-def merge_detections(dets: list[Detection], radius: float = 1.0, min_points: int = 30) -> list[dict]:
+def merge_detections(dets: list[Detection], radius: float = 1.0, min_points: int = 30, min_frames: int = 1) -> list[dict]:
+    """Same-label detections within radius (plan view) become one object. Objects with fewer than min_points
+    points or seen in fewer than min_frames frames are dropped."""
     objects = []
     for d in sorted(dets, key=lambda d: -d.score):
         c = np.median(d.points, 0)
@@ -29,7 +31,8 @@ def merge_detections(dets: list[Detection], radius: float = 1.0, min_points: int
                 break
         else:
             objects.append({"label": d.label, "points": d.points, "frames": {d.frame}, "center": c})
-    return [{k: o[k] for k in ("label", "points", "frames")} for o in objects if len(o["points"]) >= min_points]
+    return [{k: o[k] for k in ("label", "points", "frames")} for o in objects
+            if len(o["points"]) >= min_points and len(o["frames"]) >= min_frames]
 
 TOP_BAND = 0.15  # the top surface: the highest 15% of the object's height
 TOP_MARGIN = 0.05  # m allowed in front of the top's front edge
@@ -63,16 +66,18 @@ def complete_box(lo, hi, label: str, camera_y: float, walls: list[Part]):
             hi[1] = max(hi[1], min(lo[1] + need, limit))
         else:
             lo[1] = hi[1] - need
-        est.append(f"depth to {need} m")
+        got = round(float(hi[1] - lo[1]), 2)
+        est.append(f"depth to {need} m" if got >= need - 1e-6 else f"depth to {got} m (wall behind)")
     return lo, hi, est
 
 
 def object_parts(objects: list[dict], camera_y: float, walls: list[Part]) -> list[Part]:
-    parts = []
-    for i, o in enumerate(objects):
+    parts, count = [], {}
+    for o in objects:
         lo, hi, est = complete_box(*seen_box(o["points"]), o["label"], camera_y, walls)
         if (hi - lo).min() < MIN_PART_SIZE:
             continue  # flat or edge-on: a misdetection, not furniture
+        i = count[o["label"]] = count.get(o["label"], -1) + 1
         parts.append(Part(f"{o['label']}_{i}", "object", o["label"], (lo + hi) / 2, hi - lo,
                           seen_in_frames=len(o["frames"]), estimated=est))
     return parts

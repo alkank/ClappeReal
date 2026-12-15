@@ -55,8 +55,25 @@ class MergeTests(unittest.TestCase):
         self.assertGreater(lo[1], 3.1)
         self.assertLess(lo[2], 0.45)  # the legs still count for the height
 
+    def test_object_seen_in_one_frame_only_is_dropped(self):
+        dets = [Detection("chair", 0.8, 4, _blob([0.5, 2.5, 0.4], n=200)),
+                Detection("bench", 0.6, 4, _blob([1.4, 2.85, 0.3])), Detection("bench", 0.5, 17, _blob([1.5, 2.85, 0.3], seed=1))]
+        self.assertEqual([o["label"] for o in merge_detections(dets, min_frames=2)], ["bench"])
+
+    def test_names_count_per_label(self):
+        objs = merge_detections([Detection("table", 0.9, 4, _blob([2.5, 3.3, 0.7])),
+                                 Detection("bench", 0.6, 4, _blob([1.4, 2.85, 0.3], seed=1)),
+                                 Detection("bench", 0.5, 4, _blob([-0.2, 2.9, 0.3], seed=2))])
+        names = sorted(p.name for p in object_parts(objs, 0.0, [BACK_WALL]))
+        self.assertEqual(names, ["bench_0", "bench_1", "table_0"])
+
 
 class CompleteBoxTests(unittest.TestCase):
+    def test_depth_note_says_what_the_wall_allowed(self):
+        lo, hi, est = complete_box(np.array([1.0, 4.05, 0.2]), np.array([1.7, 4.10, 0.45]), "bench", 0.0, [BACK_WALL])
+        self.assertAlmostEqual(hi[1], 4.20, delta=0.001)  # stopped at the wall's near face
+        self.assertEqual(est, ["down to floor", "depth to 0.15 m (wall behind)"])
+
     def test_bench_seen_from_the_front(self):
         lo, hi, est = complete_box(np.array([1.0, 2.80, 0.20]), np.array([1.7, 2.90, 0.45]), "bench", 0.0, [BACK_WALL])
         self.assertEqual(lo[2], 0.0)
