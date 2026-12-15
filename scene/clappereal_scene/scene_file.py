@@ -61,6 +61,10 @@ def validate(scene: dict) -> list[str]:
     numbers = [f.get("frame") for f in frames]
     if any(b <= a for a, b in zip(numbers, numbers[1:])):
         errors.append("camera frames must increase")
+    performer = scene.get("performer")
+    if performer is not None and not (isinstance(performer.get("frame"), int)
+                                      and _is_vec3(performer.get("position")) and _is_vec3(performer.get("facing"))):
+        errors.append("performer: frame must be a whole number, position and facing 3 numbers")
     return errors
 
 
