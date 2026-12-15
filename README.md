@@ -85,6 +85,30 @@ py clappereal_sequence3.py --video "C:/clips/scene.mp4"
 
 We want to rebuild the look, motion and surroundings of the person in the video in a single 3D scene. Keeping the recorded performance, the user should be able to swap the character, move the camera to another angle and adjust the lighting.
 
+## Screenshots
+
+Results on the test clip (*The Matrix Reloaded*, Seraph's test; the film frames are shown for comparison only).
+
+**Sequence 1 · scene blockout.** The floor, the back wall, the window, two benches and the table, as boxes drawn over the film:
+
+![Sequence 1: the blockout boxes drawn over four frames of the clip](assets/screenshots/sequence1-blockout-on-film.jpg)
+
+The same boxes in Unreal, seen through `Film_Camera` and laid over the film:
+
+![Sequence 1: the Unreal level through Film_Camera over the film, frames 4 and 80](assets/screenshots/sequence1-unreal-vs-film.jpg)
+
+**Sequence 2 · sized character.** What was measured from the clip (green: used; red: the mannequin's length is kept):
+
+![Sequence 2: measured joints and segment lengths on a frame of the clip](assets/screenshots/sequence2-measurement.jpg)
+
+Bone sizing: the plain mannequin (left) and one with longer thighs and upper arms (right), skin stretched with the bones:
+
+![Sequence 2: the plain mannequin next to a sized one](assets/screenshots/sequence2-sized-mannequin.jpg)
+
+The character in Unreal, sitting like the performer in the source video beside it:
+
+![Sequence 2: the gray character in Unreal next to the playing source video](assets/screenshots/sequence2-character-in-unreal.jpg)
+
 ## Images
 
 - [ClappeReal logo](assets/ClappeReal-logo.png) · Circular clapperboard icon and wordmark

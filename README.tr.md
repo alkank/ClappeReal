@@ -87,6 +87,30 @@ py clappereal_sequence3.py --video "C:/klipler/sahne.mp4"
 
 Videodaki kişinin görünümünü, hareketlerini ve çevresini aynı 3B sahnede yeniden oluşturmak istiyoruz. Kullanıcı, kaydedilen performansı koruyarak karakteri değiştirebilmeli, kamerayı başka bir açıya taşıyabilmeli ve sahnenin ışığını ayarlayabilmeli.
 
+## Ekran görüntüleri
+
+Test klibindeki sonuçlar (*The Matrix Reloaded*, Seraph'ın testi; film kareleri yalnızca karşılaştırma için gösterilir).
+
+**Sekans 1 · sahne blokajı.** Zemin, arka duvar, pencere, iki bank ve masa, filmin üstüne çizilmiş kutular olarak:
+
+![Sekans 1: klibin dört karesine çizilmiş blokaj kutuları](assets/screenshots/sequence1-blockout-on-film.jpg)
+
+Aynı kutular Unreal'da, `Film_Camera`'dan bakılıp filmin üstüne bindirilmiş:
+
+![Sekans 1: Film_Camera'dan Unreal level'ı, filmin üstünde, kare 4 ve 80](assets/screenshots/sequence1-unreal-vs-film.jpg)
+
+**Sekans 2 · ölçülü karakter.** Klipten ölçülenler (yeşil: kullanıldı; kırmızı: mankenin uzunluğu korundu):
+
+![Sekans 2: klibin bir karesinde ölçülen eklemler ve segment uzunlukları](assets/screenshots/sequence2-measurement.jpg)
+
+Kemik boyutlandırma: sade manken (solda) ve uyluğu ile üst kolu uzatılmış olan (sağda), deri kemiklerle birlikte gerilmiş:
+
+![Sekans 2: sade manken ve boyutlandırılmış manken yan yana](assets/screenshots/sequence2-sized-mannequin.jpg)
+
+Unreal'daki karakter, yanında oynayan kaynak videodaki oyuncu gibi oturuyor:
+
+![Sekans 2: Unreal'daki gri karakter, oynayan kaynak videonun yanında](assets/screenshots/sequence2-character-in-unreal.jpg)
+
 ## Görseller
 
 - [ClappeReal logosu](assets/ClappeReal-logo.png) · Dairesel klaket simgesi ve marka adı
