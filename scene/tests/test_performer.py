@@ -46,8 +46,19 @@ class LocateTests(unittest.TestCase):
         np.testing.assert_allclose(p["position"], [-3.0, 1.1, 0.0], atol=1e-6)
         np.testing.assert_allclose(p["facing"], [-1, 0, 0], atol=1e-6)
 
+    def test_hips_only_when_ankles_never_seen(self):  # a waist-up shot: the hips' midpoint dropped to the floor
+        hips = _kp(left_hip=(1.0, 3, 0.9), right_hip=(1.2, 3.2, 0.9))
+        p = locate([None, hips], [0, 11], I3, ZERO)
+        self.assertEqual(p["frame"], 11)
+        np.testing.assert_allclose(p["position"], [1.1, 3.1, 0.0], atol=1e-6)
+
+    def test_ankles_preferred_over_an_earlier_hips_only_frame(self):
+        hips = _kp(left_hip=(5.0, 3, 0.9), right_hip=(5.2, 3, 0.9))
+        p = locate([hips, _standing((1.0, 3, 0.9), (1.2, 3, 0.9))], [0, 11], I3, ZERO)
+        self.assertEqual(p["frame"], 11)
+
     def test_none_when_never_found(self):
-        self.assertIsNone(locate([None, _kp(left_hip=(1, 3, 1))], [0, 11], I3, ZERO))
+        self.assertIsNone(locate([None, _kp(left_hip=(1, 3, 1), left_ankle=(1, 3, 0))], [0, 11], I3, ZERO))
 
 
 if __name__ == "__main__":
