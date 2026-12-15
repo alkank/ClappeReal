@@ -2,7 +2,7 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "",
-	"Description": "ClappeReal V1: MetaHuman body animation from video.",
+	"Description": "ClappeReal: a film clip to an editable Unreal scene, a sized character and its animation.",
 	"Plugins": [
 		{ "Name": "PythonScriptPlugin", "Enabled": true },
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },

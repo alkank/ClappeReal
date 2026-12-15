@@ -77,6 +77,14 @@ class FloorPartTests(unittest.TestCase):
         self.assertLessEqual(f.center[1] + f.size[1] / 2, 4.2 + 1e-6)
         self.assertAlmostEqual(f.center[2] + f.size[2] / 2, 0.0, places=6)
 
+    def test_wall_in_front_of_the_floor_does_not_cut_it(self):
+        p, n = _plane_y(0.8, -1.6, 3.4, 0, 2.7)  # a "back wall" nearer than every floor point (a misfit)
+        walls = fit_walls(p, n, [CAM])
+        x, y = np.meshgrid(np.arange(-1.5, 3.3, 0.05), np.arange(1.0, 5.0, 0.05))
+        f = floor_part(np.c_[x.ravel(), y.ravel(), np.zeros(x.size)], walls)
+        self.assertTrue((f.size > 0).all(), f.size)
+        self.assertGreater(f.size[1], 3.5)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,4 +1,4 @@
-# UE 5.9 API notes (V1)
+# UE 5.9 API notes (Sequence 3)
 
 Read over MCP (`describe_toolsets`) from the running editor on December 14, 2026. UE 5.9.0, MetaHumanBodyTracker 1.0.0.
 
@@ -12,7 +12,7 @@ Read over MCP (`describe_toolsets`) from the running editor on December 14, 2026
 | MCP server and tools | `ModelContextProtocol`, `AllToolsets`, `AllMetaHumanToolsets` |
 | Video plane (comparison) | `MediaPlate` |
 
-## V1 pipeline: three calls
+## Sequence 3 pipeline: three calls
 
 The plan's "discover the Python names" step turned out unnecessary: Epic exposes the whole flow as tools. From Python the same functions are reached through `unreal.CaptureManagerIngestBlueprintLibrary` and `unreal.MetaHumanAnimatorScriptingSubsystem`.
 
@@ -51,7 +51,7 @@ The motion matches the scene: pelvis height goes from ~46 cm to ~90 cm (sitting 
 
 **Retargeting to the standard skeleton.** Passing the plugin's `/MetaHumanBodyTracker/SKM_Body.SKM_Body` mesh as `targetSkeletonOrSkeletalMesh` (skeleton `metahuman_base_skel`, 342 bones, same bone names as Manny) makes the default retargeter move the animation onto the standard skeleton: `A_seraph_test_MH`, 143 frames. The forward walk moves to the `root` bone (root Y 2 → 103 cm, Z 0), so games can use it as root motion. The target must be a Skeletal Mesh, not a Skeleton.
 
-**One-command pipeline.** `clappereal.pipeline` processed the same clip end to end in 5 min 35 s (ingest 7 s, body solve 328 s, export + scene a few s). Warning: 143/144 frames. From the command line (`scripts/run-v1.ps1`), including editor startup: 5 min 52 s, exit code 0.
+**One-command pipeline.** `clappereal.pipeline` processed the same clip end to end in 5 min 35 s (ingest 7 s, body solve 328 s, export + scene a few s). Warning: 143/144 frames. From the command line (`scripts/run-sequence3.ps1`), including editor startup: 5 min 52 s, exit code 0.
 
 Note: the performer skeleton is `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. The plugin uses an SMPL-based body model.
 
@@ -59,8 +59,8 @@ Note: the performer skeleton is `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. The 
 
 - The MCP auto-start setting's section was renamed: use `[/Script/ModelContextProtocol.ModelContextProtocolSettings]` (`...ModelContextProtocolEngine...` is deprecated).
 - On first launch the editor runs a long "slow task"; meanwhile tools are rejected with a "slow task" message.
-- In UE 5.9 the `-ExecutePythonScript` command-line flag closes the editor as soon as the script returns (`Cmd: QUIT_EDITOR`). It can't be used for long, tick-driven work; instead `scripts/run-v1.ps1` leaves `Saved/ClappeReal/request.json` and opens the editor normally, and the project's `init_unreal.py` reads the request and starts the pipeline.
-- If the editor is killed, the next launch shows a "Restore Packages" dialog and an unattended run waits there. `run-v1.ps1` deletes `Saved/Autosaves/PackageRestoreData.json` before launching.
+- In UE 5.9 the `-ExecutePythonScript` command-line flag closes the editor as soon as the script returns (`Cmd: QUIT_EDITOR`). It can't be used for long, tick-driven work; instead `scripts/run-sequence3.ps1` leaves `Saved/ClappeReal/request.json` and opens the editor normally, and the project's `init_unreal.py` reads the request and starts the pipeline.
+- If the editor is killed, the next launch shows a "Restore Packages" dialog and an unattended run waits there. `run-sequence3.ps1` deletes `Saved/Autosaves/PackageRestoreData.json` before launching.
 
 ## Default character: UE mannequin (2026-12-14)
 
@@ -74,7 +74,7 @@ Note: the performer skeleton is `/MetaHumanBodyTracker/SMPLFN/SKEL_SMPLFN`. The 
 
 **Limitation:** the solve only tracks what is in frame. In the Seraph clip the camera frames Seraph from the waist up after he stands (frame ~72 on). His three steps toward the camera come out as still legs (thigh angles barely change) plus about 30 cm of root slide. Filling in a walk for out-of-frame legs would be a separate feature.
 
-## V3 models (2026-12-14)
+## Sequence 1 models (2026-12-14)
 
 All Apache 2.0, run from `scene/` (`clappereal_scene/models.py`):
 
@@ -87,7 +87,7 @@ All Apache 2.0, run from `scene/` (`clappereal_scene/models.py`):
 Unreal side (`clappereal/scene_import.py`): CineCamera focal length is set with `set_editor_property("current_focal_length", ...)`; camera rotations come from `MathLibrary.make_rot_from_xz(forward, up)` after swapping x and y; the sequence tick resolution equals the video frame rate so keys land on whole frames.
 
 
-## V2 bone sizing (2026-12-15)
+## Sequence 2 bone sizing (2026-12-15)
 
 Checked in the running editor (UE 5.9.0) on `/MetaHumanBodyTracker/SMPLFN/SKM_UEFN_Body`. That mesh has 88 bones on `SKEL_UEFN_Mannequin`, with twist bones (`thigh_twist_01_l`, `calf_twist_01/02_l`, `upperarm_twist_01/02_l`, `lowerarm_twist_01/02_l`).
 
@@ -118,7 +118,7 @@ Checked in the running editor (UE 5.9.0) on `/MetaHumanBodyTracker/SMPLFN/SKM_UE
   - Widths: shoulder_width is `upperarm_l`↔`upperarm_r`; hip_width is `thigh_l`↔`thigh_r`.
   - Heights in the reference pose: `head` at 1.520 m, `ball_l` at 0.031 m, `pelvis` at 0.931 m. The mesh is 1.676 m tall.
 
-## V2 pose model (2026-12-15)
+## Sequence 2 pose model (2026-12-15)
 
 - **Model:** `usyd-community/vitpose-base-simple`. Its model card gives the license as `apache-2.0`. It is pinned to revision `a93ac0c67e0b7e2c55287d21d4c460c8f3c54d45`.
 - **Loading:** `transformers.VitPoseForPoseEstimation` with `AutoProcessor`.

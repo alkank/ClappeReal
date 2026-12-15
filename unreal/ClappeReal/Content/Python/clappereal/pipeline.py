@@ -28,7 +28,7 @@ class Runner:
     def __init__(self, video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False,
                  names: naming.RunNames | None = None, on_done=None):
         """on_done(result): called instead of reporting (and quitting) when the body animation is exported; the
-        V1 comparison level is then not built. names: asset names to use instead of naming.run_names()."""
+        Sequence 3 comparison level is then not built. names: asset names to use instead of naming.run_names()."""
         self.video = naming.validate_video(video_path)
         self.names = names or naming.run_names(self.video, datetime.now())
         self.on_done = on_done

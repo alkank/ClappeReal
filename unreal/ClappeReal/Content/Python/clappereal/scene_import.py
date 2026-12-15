@@ -1,4 +1,4 @@
-"""V3 stage 2: build an Unreal level from scene.json: the blockout, the film camera with its moves, and the source video."""
+"""Sequence 1 stage 2: build an Unreal level from scene.json: the blockout, the film camera with its moves, and the source video."""
 import json
 import os
 import time
@@ -132,7 +132,7 @@ def run_request(request: dict, quit_when_done: bool):
                       warnings=[f"{n} does not line up with the video" for n in stage1.get("flagged", [])])
         result["timings_s"] = dict(stage1.get("timings_s", {}), build=round(time.monotonic() - start, 1))
         result["total_s"] = round(sum(result["timings_s"].values()), 1)
-    except Exception as exc:  # reported in last_run.json, which run-v3.ps1 reads
+    except Exception as exc:  # reported in last_run.json, which run-sequence1.ps1 reads
         result["error"] = str(exc)
     result["machine"] = stats.machine_info(unreal.SystemLibrary.get_engine_version())
     result["finished_at"] = datetime.now().isoformat(timespec="seconds")

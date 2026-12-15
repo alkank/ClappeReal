@@ -19,6 +19,6 @@ Thumbs.db
 unreal/*/Content/ClappeReal/
 unreal/*/Content/CaptureManager/
 
-# V3 stage 1 outputs
+# Sequence 1 stage 1 outputs
 /scene/out/
 *.egg-info/

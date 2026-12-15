@@ -7,7 +7,7 @@ How long ClappeReal takes and what it produces, per machine. Add a row whenever 
 Every run writes its step times and the machine it ran on to `Saved/ClappeReal/last_run.json` and appends the same record to `Saved/ClappeReal/runs.jsonl` (`clappereal/stats.py`). Print table rows from the history with:
 
 ```powershell
-cd unreal/ClappeRealV1/Content/Python && python clappereal/stats.py ../../Saved/ClappeReal/runs.jsonl
+cd unreal/ClappeReal/Content/Python && python clappereal/stats.py ../../Saved/ClappeReal/runs.jsonl
 ```
 
 Steps:
@@ -16,34 +16,11 @@ Steps:
 - **Body solve**: MetaHuman body tracking, on the GPU.
 - **Export + scene**: retargets onto the character, then builds the comparison level and sequence.
 
-The total is from the start of ingest to the saved scene. It doesn't include opening the editor; `scripts/run-v1.ps1` adds about 1 minute of editor start and shutdown.
+The total is from the start of ingest to the saved scene. It doesn't include opening the editor; `scripts/run-sequence3.ps1` adds about 1 minute of editor start and shutdown.
 
-## V1: video → body animation
+## Sequence 1: video → scene blockout
 
-Test clip: `seraph_test.mp4`, 6.0 s, 144 frames at 23.976 fps, 1280×720. Output: one animation (143 frames with body data), a comparison level and a level sequence.
-
-| Run | Character | Clip | Body frames | Ingest | Body solve | Export + scene | Total | Machine |
-|---|---|---|---|---|---|---|---|---|
-| seraph_test_20261214_182425 | SKM_UEFN_Body | 6.0 s | 143/144 | 0:08 | 5:27 | 0:02 | 5:37 | 12th Gen Intel(R) Core(TM) i7-12700H, 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB |
-
-Earlier runs on the same machine, from before step times were recorded (totals only):
-
-| When | How | Character | Total |
-|---|---|---|---|
-| 2026-12-14 09:55 | in the editor | SKM_Body | 5:35 |
-| 2026-12-14 13:21 | `run-v1.ps1`, including editor start/stop | SKM_Body | 5:52 |
-| 2026-12-14 17:44 | `run-v1.ps1`, including editor start/stop | SKM_Body | 6:54 |
-
-Takeaways:
-
-- The body solve is about 97% of the time: roughly **55 s of processing per second of video** on an RTX 3060 Laptop GPU with 6 GB.
-- Ingest, export and scene building together take about 10 s.
-
-**Machine:** Intel Core i7-12700H (14 cores, 20 threads), 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB (driver 621.47), SK hynix NVMe SSD, Windows 11 Pro, Unreal Engine 5.9.0.
-
-## V3: video → scene blockout
-
-Test clip: `seraph_test.mp4`, 6.0 s, 144 frames at 23.976 fps, 1280×720; the longest shot (frames 3–143) is used, 12 frames from it. Output: `scene.json` with floor, back wall, 1 window, 2 benches and 1 table, and the Unreal level and sequence. Times are from `runs.jsonl` (`"kind": "scene"`); stage 1 includes loading the models from the local cache, not the first download, and none of it counts editor start and shutdown (about 1 minute more with `run-v3.ps1`).
+Test clip: `seraph_test.mp4`, 6.0 s, 144 frames at 23.976 fps, 1280×720; the longest shot (frames 3–143) is used, 12 frames from it. Output: `scene.json` with floor, back wall, 1 window, 2 benches and 1 table, and the Unreal level and sequence. Times are from `runs.jsonl` (`"kind": "scene"`); stage 1 includes loading the models from the local cache, not the first download, and none of it counts editor start and shutdown (about 1 minute more with `run-sequence1.ps1`).
 
 | Run | Read video | Cameras + points (MapAnything) | Align + walls | Objects (DINO + SAM 2) | Build in Unreal | Total | Machine |
 |---|---|---|---|---|---|---|---|
@@ -56,9 +33,9 @@ Takeaways:
 - After the table fix (stage 1 alone, 100.4 s): table 0.73 IoU with a 0.60 m deep box (was 1.03 m), benches 0.70 and 0.76, window 0.74, floor 0.018 m. Only the back wall is flagged. Object scores now compare the box with the filled outline of the object's mask, because a table's mask has gaps between its legs.
 
 
-## V2: video → sized character
+## Sequence 2: video → sized character
 
-Stage 1 measures the performer (MapAnything for scale, Grounding DINO + SAM 2 for the person, ViTPose for the joints, 12 frames); stage 2 is V1's ingest and body solve, plus sizing the mannequin, a second export onto the plain mannequin, a face-only solve and the level. Times are from `runs.jsonl` (`"kind": "character"`); stage 1 loads its models from the local cache, and editor start and shutdown (about 1 minute with `run-v2.ps1`) are not counted.
+Stage 1 measures the performer (MapAnything for scale, Grounding DINO + SAM 2 for the person, ViTPose for the joints, 12 frames); stage 2 is Sequence 3's ingest and body solve, plus sizing the mannequin, a second export onto the plain mannequin, a face-only solve and the level. Times are from `runs.jsonl` (`"kind": "character"`); stage 1 loads its models from the local cache, and editor start and shutdown (about 1 minute with `run-sequence2.ps1`) are not counted.
 
 | Run | Clip | Measure (stage 1) | Size | Ingest | Body solve | Exports | Face solve | Checks + level | Total | Machine |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -70,3 +47,26 @@ Takeaways:
 - The body solve is still most of the time; the measuring stage adds about 3 minutes whatever the clip length (reconstruction is about 100 s of it).
 - `seraph_test` (medium shot, legs out of frame): upper arm 35 cm and spine 51 cm trusted; legs, forearm, neck, shoulders and hips kept the mannequin's lengths, so sizing was not applied. Face on 124 of 144 frames, foot contact unchanged.
 - `seraph_fullbody` (Seraph's Test, 25.4–27.7 s; wide shot, two fighters overlapping, backs to camera; given height 1.80 m): the first run measured the two people as one figure (1.60 m). After the fix each person gets their own mask: the largest (Neo, in profile) was measured, thigh 34 cm and shin 41 cm trusted, the rest unseen, so sizing was not applied (run `seraph_fullbody_20261215_195128_character`, 6:28 in total, stage 1 2:22). The face was never seen, so the head was left still. A single, front-facing, full-body clip is still needed to check sizing against a known height. Sizing itself was checked with set lengths: a 43 cm thigh comes out at 43.0 cm and the feet stay on the floor.
+
+## Sequence 3: video → body animation
+
+Test clip: `seraph_test.mp4`, 6.0 s, 144 frames at 23.976 fps, 1280×720. Output: one animation (143 frames with body data), a comparison level and a level sequence.
+
+| Run | Character | Clip | Body frames | Ingest | Body solve | Export + scene | Total | Machine |
+|---|---|---|---|---|---|---|---|---|
+| seraph_test_20261214_182425 | SKM_UEFN_Body | 6.0 s | 143/144 | 0:08 | 5:27 | 0:02 | 5:37 | 12th Gen Intel(R) Core(TM) i7-12700H, 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB |
+
+Earlier runs on the same machine, from before step times were recorded (totals only):
+
+| When | How | Character | Total |
+|---|---|---|---|
+| 2026-12-14 09:55 | in the editor | SKM_Body | 5:35 |
+| 2026-12-14 13:21 | `run-sequence3.ps1`, including editor start/stop | SKM_Body | 5:52 |
+| 2026-12-14 17:44 | `run-sequence3.ps1`, including editor start/stop | SKM_Body | 6:54 |
+
+Takeaways:
+
+- The body solve is about 97% of the time: roughly **55 s of processing per second of video** on an RTX 3060 Laptop GPU with 6 GB.
+- Ingest, export and scene building together take about 10 s.
+
+**Machine:** Intel Core i7-12700H (14 cores, 20 threads), 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB (driver 621.47), SK hynix NVMe SSD, Windows 11 Pro, Unreal Engine 5.9.0.

@@ -1,7 +1,7 @@
-"""V2 stage 2: a mannequin sized to the measured performer, with V1's body animation and a face-only pass.
+"""Sequence 2 stage 2: a mannequin sized to the measured performer, with Sequence 3's body animation and a face-only pass.
 
 Steps, each started from the previous one's callback or tick:
-  size the mesh -> V1 ingest + body solve, exported onto the sized mesh -> export again onto the plain mannequin
+  size the mesh -> Sequence 3 ingest + body solve, exported onto the sized mesh -> export again onto the plain mannequin
   -> face-only solve on a copy of the performance -> face export onto the gray head -> checks -> level.
 The head is the MetaHuman face mesh attached to the body: its post-process AnimBP copies the body's pose
 (CopyPoseFromMesh, attached parent), so it follows the body when the world ticks (Play, Simulate, a render).
@@ -21,7 +21,7 @@ HEADLESS = "/MetaHumanBodyTracker/SMPLFN/MI_UEFN_Headless"
 FEET = ("ball_l", "ball_r")
 
 
-# --- the sized mesh (docs/api-notes.md, "V2 bone sizing") ---
+# --- the sized mesh (docs/api-notes.md, "Sequence 2 bone sizing") ---
 def _pick(result):
     """Geometry Script calls return (DynamicMesh, value) tuples in Python: the value."""
     if isinstance(result, tuple):

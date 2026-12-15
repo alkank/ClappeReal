@@ -1,31 +1,31 @@
-# V3 Video to Scene Implementation Plan
+# Sequence 1 Video to Scene Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** One command (`scripts/run-v3.ps1 -Video <clip>`) turns a 3–5 s interior clip into an Unreal level with a labelled, metric blockout (floor, walls, openings, furniture) and the animated film camera.
+**Goal:** One command (`scripts/run-sequence1.ps1 -Video <clip>`) turns a 3–5 s interior clip into an Unreal level with a labelled, metric blockout (floor, walls, openings, furniture) and the animated film camera.
 
-**Architecture:** Stage 1 is a Python package `clappereal_scene` in `scene/` (own uv venv, GPU models) that writes `scene.json`. Stage 2 is editor Python in the V1 project (`clappereal/scene_import.py`) that builds the level from `scene.json`, started through V1's request-file route. Pure geometry lives in small numpy modules with unit tests; GPU model calls are thin wrappers covered by the reference run.
+**Architecture:** Stage 1 is a Python package `clappereal_scene` in `scene/` (own uv venv, GPU models) that writes `scene.json`. Stage 2 is editor Python in the Sequence 3 project (`clappereal/scene_import.py`) that builds the level from `scene.json`, started through Sequence 3's request-file route. Pure geometry lives in small numpy modules with unit tests; GPU model calls are thin wrappers covered by the reference run.
 
 **Tech Stack:** Python 3.12, uv, torch 2.14 + CUDA 12.6, MapAnything (`facebook/map-anything-apache`, repo commit `b9e220c`), transformers ≥ 4.56 (Grounding DINO `IDEA-Research/grounding-dino-base`, SAM 2.1 `facebook/sam2.1-hiera-large`), open3d, opencv-python, numpy; UE 5.9 editor Python; PowerShell 5.1.
 
-**Spec:** `docs/superpowers/specs/2026-12-14-v3-video-to-scene-design.md`. Throwaway spike code to learn from (gitignored): `local/v3-spike/scripts/{video_to_points,blockout,overlay,to_unreal,ue_build}.py`.
+**Spec:** `docs/superpowers/specs/2026-12-14-sequence1-video-to-scene-design.md`. Throwaway spike code to learn from (gitignored): `local/v3-spike/scripts/{video_to_points,blockout,overlay,to_unreal,ue_build}.py`.
 
 ## Global Constraints
 
 - Windows 11, RTX 3060 Laptop 6 GB, 16 GB RAM, UE 5.9. Stage 1 never runs while `UnrealEditor` is running.
 - Only Apache 2.0 / MIT models. No SpatialLM.
-- Clips stay under `/local/`; never commit a clip, generated Unreal content, or `unreal/ClappeRealV1/Config/DefaultEngine.ini` (it carries an editor-added token). Commit by path.
+- Clips stay under `/local/`; never commit a clip, generated Unreal content, or `unreal/ClappeReal/Config/DefaultEngine.ini` (it carries an editor-added token). Commit by path.
 - Repo language English; only `README.tr.md` is Turkish (keep it in step with `README.md`).
 - Scene file units metres, axes x right, y forward, z up, floor z = 0, origin = floor point below the first used camera.
 - Unreal conversion: X = y·100, Y = x·100, Z = z·100 (cm).
 - Never place geometry behind or beside the cameras; never invent objects; every completion is listed in the part's `estimated`.
 - Acceptance: objects/openings median silhouette IoU ≥ 0.5; floor/walls median plane residual ≤ 0.05 m; stage 1 < 180 s on this laptop including model loading, excluding first download.
 - Image files are read/written with `np.fromfile`+`cv2.imdecode` / `cv2.imencode`+`tofile` (Unicode paths).
-- Unit tests need no GPU and no Unreal; they use `unittest` like V1.
+- Unit tests need no GPU and no Unreal; they use `unittest` like Sequence 3.
 
 ## Review Focus
 
-1. **No floor visible** → stage 1 exits 1 with "No floor found …"; `result.json` has `ok: false`; `run-v3.ps1` prints the error and never opens the editor. (Task 7 test, Task 9 step 2)
+1. **No floor visible** → stage 1 exits 1 with "No floor found …"; `result.json` has `ok: false`; `run-sequence1.ps1` prints the error and never opens the editor. (Task 7 test, Task 9 step 2)
 2. **No furniture found** → floor and walls are still built, `parts` has no `object` entries, no crash. (Task 4 `test_merge_empty`, Task 7 test)
 3. **Object seen in one frame with a tiny mask** (< 30 points) → dropped, not a degenerate box. (Task 4 test)
 4. **Video path with spaces or Turkish characters** (`C:\klipler\sahne ğüş.mp4`) → frames read and written. (Task 1 test)
@@ -52,7 +52,7 @@
 - [ ] **Step 3:** Run `scene\.venv\Scripts\python -m unittest discover -s scene/tests` → FAIL (import error).
 - [ ] **Step 4:** Implement `shots.py` and `imageio.py`. If `cv2.VideoCapture` can't open a non-ASCII path, `read_frames` copies the video to a temp ASCII path first.
 - [ ] **Step 5:** Run the tests → PASS.
-- [ ] **Step 6:** Commit: `git add -- scene .gitignore && git commit -m "Add the V3 scene package with shot detection" -- scene .gitignore`
+- [ ] **Step 6:** Commit: `git add -- scene .gitignore && git commit -m "Add the Sequence 1 scene package with shot detection" -- scene .gitignore`
 
 ### Task 2: World frame (floor, gravity, yaw, origin)
 
@@ -208,17 +208,17 @@
   - `total_s` < 180.
 
   Inspect `overlay.jpg`: the floor–back-wall line should be within about 10 px of the real one. If a threshold needs tuning, tune it and re-run the unit tests.
-- [ ] **Step 6:** Commit: "Run the V3 reconstruction end to end".
+- [ ] **Step 6:** Commit: "Run the Sequence 1 reconstruction end to end".
 
 ### Task 8: Build the scene in Unreal
 
 **Files:**
-- Create: `unreal/ClappeRealV1/Content/Python/clappereal/scene_math.py`, `unreal/ClappeRealV1/Content/Python/clappereal/scene_import.py`
+- Create: `unreal/ClappeReal/Content/Python/clappereal/scene_math.py`, `unreal/ClappeReal/Content/Python/clappereal/scene_import.py`
 - Modify: `clappereal/naming.py`, `init_unreal.py`
-- Test: `unreal/ClappeRealV1/Content/Python/tests/test_scene_math.py`, extend `tests/test_naming.py`
+- Test: `unreal/ClappeReal/Content/Python/tests/test_scene_math.py`, extend `tests/test_naming.py`
 
 **Interfaces:**
-- Consumes: `scene.json` (Task 6), `result.json` (Task 7), `stats.machine_info`, V1's `RESULT_FILE` / `RUNS_FILE` locations.
+- Consumes: `scene.json` (Task 6), `result.json` (Task 7), `stats.machine_info`, Sequence 3's `RESULT_FILE` / `RUNS_FILE` locations.
 - Produces:
   - `naming.scene_run_names(video_path: str, now: datetime) -> SceneRunNames(take, folder, level, sequence)`: take `f"{stem}_{now:%Y%m%d_%H%M%S}_scene"`, folder `/Game/ClappeReal/<take>`, level `MAP_<stem>_scene`, sequence `LS_<stem>_scene`.
   - `scene_math.to_unreal(v) -> tuple[float, float, float]` (cm), `to_unreal_dir(v)` (unscaled), `part_transform(part: dict) -> tuple[tuple, tuple]` (location in cm, scale for the 100 cm engine cube), `actor_label(part: dict) -> str` (`name`, plus `_estimated` if `estimated` is non-empty).
@@ -229,37 +229,37 @@
     - Media Plate `Source_Video` 2 m left of the floor's left edge, facing the camera, scale 3.
 
     Then it saves, writes `last_run.json` with `{ok, error, kind: "scene", level, sequence, flagged, timings_s (stage 1 laps + "build"), total_s, machine, finished_at}`, appends that to `runs.jsonl`, and quits if unattended.
-  - `init_unreal.py`: a request with a `scene` key goes to `scene_import.run_request`; anything else runs V1 as today.
+  - `init_unreal.py`: a request with a `scene` key goes to `scene_import.run_request`; anything else runs Sequence 3 as today.
 
 - [ ] **Step 1: Failing tests:**
   - `to_unreal([1, 2, 3])` → `(200.0, 100.0, 300.0)`;
   - `part_transform` of a 0.66×1.05×0.86 m part at (2.48, 3.40, 0.43) → location (340, 248, 43), scale (1.05, 0.66, 0.86);
   - `actor_label` adds `_estimated` only when `estimated` is non-empty;
   - `scene_run_names("C:/x/My Clip.mp4", datetime(2026,12,14,18,0,0)).level` ends with `/MAP_My_Clip_scene`.
-- [ ] **Step 2:** Run `python -m unittest discover -s unreal/ClappeRealV1/Content/Python/tests` → FAIL. **Step 3:** Implement. **Step 4:** PASS (all V1 tests still pass).
+- [ ] **Step 2:** Run `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests` → FAIL. **Step 3:** Implement. **Step 4:** PASS (all Sequence 3 tests still pass).
 - [ ] **Step 5: In-editor check.** With the editor open, call `scene_import.run_request({...scene/out/seraph...}, False)` from `py`. Take a high-res screenshot through `Film_Camera` at frames 4 and 80 (`AutomationLibrary.take_high_res_screenshot(..., camera=...)`). Blend each with its video frame and confirm the benches and table sit on the furniture.
-- [ ] **Step 6:** Commit by path (never `Config/DefaultEngine.ini`): "Build the V3 blockout level in Unreal".
+- [ ] **Step 6:** Commit by path (never `Config/DefaultEngine.ini`): "Build the Sequence 1 blockout level in Unreal".
 
 ### Task 9: One command, docs, performance
 
 **Files:**
-- Create: `scripts/run-v3.ps1` (UTF-8 with BOM, like `run-v1.ps1`)
+- Create: `scripts/run-sequence1.ps1` (UTF-8 with BOM, like `run-sequence3.ps1`)
 - Modify: `README.md`, `README.tr.md`, `docs/performance.md`, `docs/api-notes.md`
 
 **Interfaces:**
 - Consumes: Task 7 CLI, Task 8 request route.
-- Produces: `.\scripts\run-v3.ps1 -Video <clip> [-Frames 12] [-Engine <UE root>] [-Python <scene venv python>]`.
+- Produces: `.\scripts\run-sequence1.ps1 -Video <clip> [-Frames 12] [-Engine <UE root>] [-Python <scene venv python>]`.
 
-- [ ] **Step 1:** Write `run-v3.ps1`:
+- [ ] **Step 1:** Write `run-sequence1.ps1`:
   1. Refuse if `UnrealEditor` is running (stage 1 needs the GPU).
-  2. Use the out dir `unreal\ClappeRealV1\Saved\ClappeReal\<stem>_<yyyyMMdd_HHmmss>_scene` and run stage 1.
+  2. Use the out dir `unreal\ClappeReal\Saved\ClappeReal\<stem>_<yyyyMMdd_HHmmss>_scene` and run stage 1.
   3. On exit 1, print the error from `result.json` and stop.
   4. Otherwise write `request.json` (`video`, `scene`, `result`), delete `PackageRestoreData.json` and start the editor with `-Wait`.
   5. Read `last_run.json` and print the level, the sequence, the times and a warning per flagged part.
 - [ ] **Step 2: Failure path:** run it on a clip with no visible floor (for example a close-up cut from `local/`) → a clear "No floor found" message, the editor never starts, exit 1.
 - [ ] **Step 3: Full run** on `local\seraph_test.mp4` with the editor closed → exit 0, level and sequence printed; open them and play the sequence.
 - [ ] **Step 4: Docs.**
-  - `README.md` "How to run" gets a V3 subsection: what you get, `-Video`, a setup pointer to `scene/README.md`, interiors with a static camera, the not-behind-the-camera rule, and `_estimated`. The status line mentions V3. Mirror all of it in `README.tr.md`.
-  - `docs/performance.md` gets a V3 row from `runs.jsonl` (stage 1 laps + build).
+  - `README.md` "How to run" gets a Sequence 1 subsection: what you get, `-Video`, a setup pointer to `scene/README.md`, interiors with a static camera, the not-behind-the-camera rule, and `_estimated`. The status line mentions Sequence 1. Mirror all of it in `README.tr.md`.
+  - `docs/performance.md` gets a Sequence 1 row from `runs.jsonl` (stage 1 laps + build).
   - `docs/api-notes.md` gets MapAnything / DINO / SAM notes: transformers 5 loads SAM 2.1 from the video checkpoint with a harmless warning, and MapAnything must be freed before loading the segmenter on 6 GB.
-- [ ] **Step 5:** Run both test suites → PASS. Commit by path: "Add the one-command V3 run and document it".
+- [ ] **Step 5:** Run both test suites → PASS. Commit by path: "Add the one-command Sequence 1 run and document it".

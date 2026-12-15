@@ -1,4 +1,4 @@
-"""V2 stage 1: measure the performer's body segments from the clip, in metres.
+"""Sequence 2 stage 1: measure the performer's body segments from the clip, in metres.
 
 python -m clappereal_scene.character <video> <out_dir> [--frames N]
 """
@@ -26,7 +26,7 @@ LIMBS = {"thigh": ("hip", "knee"), "shin": ("knee", "ankle"), "upper_arm": ("sho
 WIDTHS = {"shoulder_width": "shoulder", "hip_width": "hip"}
 SEGMENTS = list(LIMBS) + ["spine", "neck_head"] + list(WIDTHS)
 
-# The UE mannequin's own lengths (SKM_UEFN_Body reference pose, docs/api-notes.md "V2 bone sizing").
+# The UE mannequin's own lengths (SKM_UEFN_Body reference pose, docs/api-notes.md "Sequence 2 bone sizing").
 MANNEQUIN_M = {"thigh": 0.3905, "shin": 0.4256, "upper_arm": 0.2665, "forearm": 0.2235, "spine": 0.4408,
                "neck_head": 0.1787, "shoulder_width": 0.3556, "hip_width": 0.1550}
 MANNEQUIN_HEIGHT_M = 1.68
@@ -258,7 +258,7 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
         imwrite(os.path.join(out_dir, "character_overlay.jpg"), draw(*drawn, segments, height, sized))
         lap("write")
         result.update(ok=True, character=path.replace("\\", "/"))
-    except Exception as e:  # reported in result.json, which run-v2.ps1 reads
+    except Exception as e:  # reported in result.json, which run-sequence2.ps1 reads
         result["error"] = str(e)
         result["traceback"] = traceback.format_exc()
     result["total_s"] = round(time.monotonic() - start, 1)

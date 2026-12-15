@@ -1,18 +1,18 @@
-﻿# ClappeReal V1: body animation from video. Opens the editor, runs the pipeline, closes it when done.
-# Usage: .\scripts\run-v1.ps1 -Video C:\clips\scene.mp4
+﻿# ClappeReal Sequence 3: body animation from video. Opens the editor, runs the pipeline, closes it when done.
+# Usage: .\scripts\run-sequence3.ps1 -Video C:\clips\scene.mp4
 param(
     [Parameter(Mandatory = $true)][string]$Video,
     [string]$Target = "",
     [string]$Engine = $(if ($env:UE_5_9_ROOT) { $env:UE_5_9_ROOT } else { Join-Path $HOME "Epic Games\UE_5.9" })
 )
 $ErrorActionPreference = "Stop"
-$project = Join-Path $PSScriptRoot "..\unreal\ClappeRealV1\ClappeRealV1.uproject" | Resolve-Path
+$project = Join-Path $PSScriptRoot "..\unreal\ClappeReal\ClappeReal.uproject" | Resolve-Path
 $editor = Join-Path $Engine "Engine\Binaries\Win64\UnrealEditor.exe"
 $result = Join-Path (Split-Path $project) "Saved\ClappeReal\last_run.json"
 
 if (-not (Test-Path $editor)) { Write-Error "Unreal Editor not found: $editor (pass its path with -Engine)"; exit 1 }
 if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) {
-    Write-Error "Unreal Editor is already running. Close it and retry, or run in the editor: py clappereal_v1.py --video `"$Video`""; exit 1
+    Write-Error "Unreal Editor is already running. Close it and retry, or run in the editor: py clappereal_sequence3.py --video `"$Video`""; exit 1
 }
 $videoPath = (Resolve-Path $Video).Path.Replace("\", "/")
 Remove-Item $result -ErrorAction SilentlyContinue
@@ -29,7 +29,7 @@ Write-Host "ClappeReal: processing $videoPath (the body solve may take a few min
 Start-Process $editor -ArgumentList "`"$project`"" -Wait
 Remove-Item $request -ErrorAction SilentlyContinue
 
-if (-not (Test-Path $result)) { Write-Error "No result file was written; see the editor log: Saved\Logs\ClappeRealV1.log"; exit 1 }
+if (-not (Test-Path $result)) { Write-Error "No result file was written; see the editor log: Saved\Logs\ClappeReal.log"; exit 1 }
 $r = Get-Content $result -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $r.ok) { Write-Error "ClappeReal: $($r.error)"; exit 1 }
 foreach ($w in $r.warnings) { Write-Warning $w }

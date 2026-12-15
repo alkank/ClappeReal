@@ -81,7 +81,7 @@ def floor_part(points: np.ndarray, walls: list[Part]) -> Part:
     x0, x1 = np.percentile(f[:, 0], [1, 99])
     y0, y1 = np.percentile(f[:, 1], [1, 99])
     for w in walls:
-        if w.name.startswith("wall_back"):
+        if w.name.startswith("wall_back") and near_face(w) > y0:  # a back wall in front of the floor is a misfit
             y1 = min(y1, near_face(w))
     return Part("floor", "floor", "floor", np.array([(x0 + x1) / 2, (y0 + y1) / 2, -FLOOR_THICKNESS / 2]),
                 np.array([x1 - x0, y1 - y0, FLOOR_THICKNESS]))
