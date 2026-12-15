@@ -111,6 +111,10 @@ Unreal'daki karakter, yanında oynayan kaynak videodaki oyuncu gibi oturuyor:
 
 ![Sekans 2: Unreal'daki gri karakter, oynayan kaynak videonun yanında](assets/screenshots/sequence2-character-in-unreal.jpg)
 
+**Sekans 3 · gövde animasyonu.** Bir film klibinde (*Parasite*, bkz. [film testleri](docs/film-tests.md)): sade mankenin oyuncu gibi hareket etmesi, aynı film karelerinin yanında:
+
+![Sekans 3: film kareleri 10 ve 82, Unreal'daki animasyonlu mankenin yanında](assets/screenshots/sequence3-body-animation.jpg)
+
 ## Görseller
 
 - [ClappeReal logosu](assets/ClappeReal-logo.png) · Dairesel klaket simgesi ve marka adı

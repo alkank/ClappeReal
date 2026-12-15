@@ -87,7 +87,7 @@ We want to rebuild the look, motion and surroundings of the person in the video 
 
 ## Screenshots
 
-Results on the test clip (*The Matrix Reloaded*, Seraph's test; the film frames are shown for comparison only).
+Results on the test clip (*The Matrix Reloaded*, Seraph's test) and a film clip; the film frames are shown for comparison only.
 
 **Sequence 1 · scene blockout.** The floor, the back wall, the window, two benches and the table, as boxes drawn over the film:
 
@@ -108,6 +108,10 @@ Bone sizing: the plain mannequin (left) and one with longer thighs and upper arm
 The character in Unreal, sitting like the performer in the source video beside it:
 
 ![Sequence 2: the gray character in Unreal next to the playing source video](assets/screenshots/sequence2-character-in-unreal.jpg)
+
+**Sequence 3 · body animation.** On a film clip (*Parasite*, see [film tests](docs/film-tests.md)): the plain mannequin moving like the performer, next to the same film frames:
+
+![Sequence 3: film frames 10 and 82 next to the animated mannequin in Unreal](assets/screenshots/sequence3-body-animation.jpg)
 
 ## Images
 
