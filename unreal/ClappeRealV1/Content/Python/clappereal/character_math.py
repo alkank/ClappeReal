@@ -5,6 +5,11 @@ A segment's length is set by scaling the local translation of the bones that end
 """
 import math
 
+# The mannequin's own lengths in metres (SKM_UEFN_Body reference pose; the same table as stage 1's MANNEQUIN_M).
+MANNEQUIN_M = {"thigh": 0.3905, "shin": 0.4256, "upper_arm": 0.2665, "forearm": 0.2235, "spine": 0.4408,
+               "neck_head": 0.1787, "shoulder_width": 0.3556, "hip_width": 0.1550}
+MANNEQUIN_HEIGHT_M = 1.68
+
 BONE_CHAINS = {
     "thigh": ("calf_l", "calf_r"),
     "shin": ("foot_l", "foot_r"),

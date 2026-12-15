@@ -4,7 +4,8 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal.character_math import bone_scales, contact_check, face_check, planted  # noqa: E402
+from clappereal.character_math import (BONE_CHAINS, MANNEQUIN_HEIGHT_M, MANNEQUIN_M, bone_scales,  # noqa: E402
+                                       contact_check, face_check, planted)
 
 
 def _character(sized=True):
@@ -20,6 +21,11 @@ class BoneScaleTests(unittest.TestCase):
         self.assertAlmostEqual(scales["calf_l"], 0.442 / 0.402, places=4)
         self.assertAlmostEqual(scales["calf_r"], 0.442 / 0.402, places=4)
         self.assertNotIn("hand_l", scales)
+
+    def test_mannequin_lengths_cover_every_chain(self):
+        self.assertEqual(set(MANNEQUIN_M), set(BONE_CHAINS))
+        self.assertAlmostEqual(MANNEQUIN_M["thigh"], 0.3905)
+        self.assertAlmostEqual(MANNEQUIN_HEIGHT_M, 1.68)
 
     def test_unsized_character_has_no_bone_scales(self):
         self.assertEqual(bone_scales(_character(sized=False), {"thigh": 0.402}), {})

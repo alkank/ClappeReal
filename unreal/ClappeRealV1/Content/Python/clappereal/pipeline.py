@@ -25,9 +25,13 @@ def _ref(value) -> str:
 
 
 class Runner:
-    def __init__(self, video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False):
+    def __init__(self, video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False,
+                 names: naming.RunNames | None = None, on_done=None):
+        """on_done(result): called instead of reporting (and quitting) when the body animation is exported; the
+        V1 comparison level is then not built. names: asset names to use instead of naming.run_names()."""
         self.video = naming.validate_video(video_path)
-        self.names = naming.run_names(self.video, datetime.now())
+        self.names = names or naming.run_names(self.video, datetime.now())
+        self.on_done = on_done
         self.target_path = target_mesh_path
         self.quit_when_done = quit_when_done
         self.pending = None
@@ -124,6 +128,9 @@ class Runner:
         animation = exported.get_editor_property("animation_sequence")
         self.result["animation"] = animation.get_path_name()
         self.clock.lap("export")
+        if self.on_done is not None:  # the caller builds its own level
+            self._finish(True, "")
+            return
 
         self.result["sequence"] = sequence.build_comparison_scene(
             animation, self.video, self.target, self.names, self.frame_rate
@@ -142,6 +149,9 @@ class Runner:
             self.result["total_s"] = self.clock.total
             self.result["machine"] = stats.machine_info(unreal.SystemLibrary.get_engine_version())
             self.result["finished_at"] = datetime.now().isoformat(timespec="seconds")
+        if self.on_done is not None:
+            self.on_done(self.result)
+            return
         _report(self.result, self.quit_when_done)
 
 
@@ -165,11 +175,16 @@ def _report(result: dict, quit_when_done: bool):
 _active = []  # keeps each Runner alive while its tick callback runs
 
 
-def run(video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False):
+def run(video_path: str, target_mesh_path: str = DEFAULT_TARGET, quit_when_done: bool = False,
+        names: naming.RunNames | None = None, on_done=None):
     try:
-        runner = Runner(video_path, target_mesh_path, quit_when_done)
+        runner = Runner(video_path, target_mesh_path, quit_when_done, names, on_done)
     except ValueError as exc:  # video missing or of an unsupported type
-        _report({"video": video_path, "ok": False, "error": str(exc), "warnings": []}, quit_when_done)
+        failed = {"video": video_path, "ok": False, "error": str(exc), "warnings": []}
+        if on_done is not None:
+            on_done(failed)
+        else:
+            _report(failed, quit_when_done)
         return None
     _active.append(runner)
     try:
