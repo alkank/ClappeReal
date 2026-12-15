@@ -65,3 +65,8 @@ def scene_run_names(video_path: str, now: datetime) -> SceneRunNames:
     take = f"{stem}_{now:%Y%m%d_%H%M%S}_scene"
     base = f"{ROOT}/{take}"
     return SceneRunNames(take=take, folder=base, level=f"{base}/MAP_{stem}_scene", sequence=f"{base}/LS_{stem}_scene")
+
+
+def run_time(text: str) -> datetime:
+    """The yyyyMMdd_HHmmss stamp run-v3.ps1 puts in request.json, so the Saved and Content folders share a name."""
+    return datetime.strptime(text, "%Y%m%d_%H%M%S")

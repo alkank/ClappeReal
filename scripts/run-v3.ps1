@@ -18,9 +18,12 @@ if (-not (Test-Path $Python)) { Write-Error "Scene Python not found: $Python (se
 if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) {
     Write-Error "Unreal Editor is running. Close it and retry: stage 1 needs the whole GPU."; exit 1
 }
-$videoPath = (Resolve-Path $Video).Path.Replace("\", "/")
-$stem = [IO.Path]::GetFileNameWithoutExtension($videoPath)
-$out = Join-Path $saved ("{0}_{1:yyyyMMdd_HHmmss}_scene" -f $stem, (Get-Date))
+# -LiteralPath: a name such as take[1].mp4 is a file name, not a wildcard.
+$videoPath = (Resolve-Path -LiteralPath $Video).Path.Replace("\", "/")
+$stem = ([IO.Path]::GetFileNameWithoutExtension($videoPath) -replace "[^A-Za-z0-9]+", "_").Trim("_")
+if (-not $stem) { $stem = "video" }
+$time = Get-Date -Format "yyyyMMdd_HHmmss"  # the Unreal run folder gets the same name: <stem>_<time>_scene
+$out = Join-Path $saved "${stem}_${time}_scene"
 
 Write-Host "ClappeReal V3: reading the room from $videoPath (about 2 minutes)..."
 $ErrorActionPreference = "Continue"  # model loading writes warnings to stderr; the exit code decides
@@ -29,8 +32,8 @@ $code = $LASTEXITCODE
 $ErrorActionPreference = "Stop"
 $stage1 = Join-Path $out "result.json"
 if ($code -ne 0) {
-    if (Test-Path $stage1) {
-        $s1 = Get-Content $stage1 -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (Test-Path -LiteralPath $stage1) {
+        $s1 = Get-Content -LiteralPath $stage1 -Raw -Encoding UTF8 | ConvertFrom-Json
         Write-Error "ClappeReal: $($s1.error)"
     } else { Write-Error "ClappeReal: stage 1 failed (exit $code)" }
     exit 1
@@ -41,7 +44,7 @@ Remove-Item $result -ErrorAction SilentlyContinue
 Remove-Item (Join-Path (Split-Path $project) "Saved\Autosaves\PackageRestoreData.json") -ErrorAction SilentlyContinue
 # Leave a request; the project's init_unreal.py reads it on startup, builds the level and closes the editor.
 $request = Join-Path $saved "request.json"
-@{ video = $videoPath; scene = (Join-Path $out "scene.json").Replace("\", "/"); result = $stage1.Replace("\", "/") } |
+@{ video = $videoPath; scene = (Join-Path $out "scene.json").Replace("\", "/"); result = $stage1.Replace("\", "/"); time = $time } |
     ConvertTo-Json | Set-Content $request -Encoding UTF8
 
 Write-Host "ClappeReal V3: building the level in Unreal..."
