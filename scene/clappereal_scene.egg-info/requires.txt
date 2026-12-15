@@ -1,7 +1,0 @@
-numpy
-opencv-python
-open3d
-transformers>=4.56
-torch
-torchvision
-mapanything @ git+https://github.com/facebookresearch/map-anything@b9e220c
