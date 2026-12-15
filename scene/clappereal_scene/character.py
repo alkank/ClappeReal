@@ -228,13 +228,15 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
         lap("segment")
 
         pose = make_pose()
-        per_frame, drawn = [], None
+        per_frame, drawn, lifted = [], None, []
         for v, person in zip(views, people):
             if person is None:
+                lifted.append(None)
                 continue
             ys, xs = np.nonzero(person)
             kp_xy, kp_conf = pose.find(v["image"], (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
             kp3d = lift(kp_xy, kp_conf, v["pts"], v["mask"], person)
+            lifted.append([[None if np.isnan(c) else float(c) for c in row] for row in kp3d])
             per_frame.append(frame_lengths(kp3d))
             ok = ~np.isnan(kp3d).any(axis=1)
             if drawn is None or ok.sum() > drawn[2].sum():
@@ -257,7 +259,7 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
                            "segments": segments})
         imwrite(os.path.join(out_dir, "character_overlay.jpg"), draw(*drawn, segments, height, sized))
         lap("write")
-        result.update(ok=True, character=path.replace("\\", "/"))
+        result.update(ok=True, character=path.replace("\\", "/"), frames_used=picks, keypoints_3d=lifted)
     except Exception as e:  # reported in result.json, which run-sequence2.ps1 reads
         result["error"] = str(e)
         result["traceback"] = traceback.format_exc()

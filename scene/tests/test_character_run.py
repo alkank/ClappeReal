@@ -92,6 +92,8 @@ class CharacterRunTests(unittest.TestCase):
         self.assertTrue(character["sized"])
         self.assertTrue(os.path.isfile(os.path.join(self.out, "character_overlay.jpg")))
         self.assertEqual(set(result["timings_s"]), {"shot", "reconstruct", "segment", "pose", "measure", "write"})
+        self.assertEqual(len(result["keypoints_3d"]), len(result["frames_used"]))
+        self.assertEqual(len(result["keypoints_3d"][0]), 17)
 
     def test_two_people_measures_the_larger(self):
         scene = _Scene([(0, 0.05, (21, 39)), (40, 0.1, (65, 75))])

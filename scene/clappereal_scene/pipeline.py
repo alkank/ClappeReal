@@ -105,6 +105,7 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
         a = world_alignment(P, N, np.asarray(views[0]["cam2world"])[:3, 3])
         cameras = [camera_in_world(v["cam2world"], v["K"], v["mask"].shape, f, a) for v, f in zip(views, picks)]
         Pw, Nw = a.apply(P), N @ a.R.T
+        result["alignment"] = {"R": a.R.tolist(), "t": a.t.tolist()}  # reconstruction -> world, for combined.py
         lap("align")
 
         walls = fit_walls(Pw, Nw, cameras)
