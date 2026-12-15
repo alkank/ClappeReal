@@ -128,6 +128,8 @@ def _export(performance, path: str, target, face: bool):
     mha = unreal.get_editor_subsystem(unreal.MetaHumanAnimatorScriptingSubsystem)
     exported = mha.export_performance_animation_sequence(performance, options)
     error = exported.get_editor_property("error_code").name
+    if face and error == "NO_PROCESSED_FRAMES":  # the face was never seen: no animation, the head stays still
+        return None
     if error != "NONE":
         raise RuntimeError(f"Exporting {name} failed: {error} {exported.get_editor_property('error_message')}")
     return exported.get_editor_property("animation_sequence")
@@ -344,7 +346,7 @@ class CharacterBuild:
         unreal.EditorAssetLibrary.save_asset(self.names.face_performance, only_if_is_dirty=False)
         self.lap("face_solve")
         face_anim = _export(self.face_perf, self.names.face_animation, unreal.load_asset(HEAD), True)
-        with_values = face_frames(face_anim, self.fps)
+        with_values = face_frames(face_anim, self.fps) if face_anim else 0
         face = dict(character_math.face_check(with_values, self.body["clip"]["frames"]),
                     frames_with_values=with_values, frame_count=self.body["clip"]["frames"])
         if not face["ok"]:
