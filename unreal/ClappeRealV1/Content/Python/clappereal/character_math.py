@@ -68,3 +68,12 @@ def face_check(frames_with_values: int, frame_count: int) -> dict:
         return {"ok": True, "reason": None}
     return {"ok": False, "reason": f"the face was tracked on {frames_with_values} of {frame_count} frames "
                                    f"(fewer than half), so the face is left still"}
+
+
+def try_face(export):
+    """(animation, None) from export(), or (None, warning) when the face solve or export fails for any reason:
+    the run then finishes with the body only and the head left still."""
+    try:
+        return export(), None
+    except Exception as exc:
+        return None, f"the face animation failed ({exc}), so the face is left still"

@@ -5,7 +5,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from clappereal.character_math import (BONE_CHAINS, MANNEQUIN_HEIGHT_M, MANNEQUIN_M, bone_scales,  # noqa: E402
-                                       contact_check, face_check, planted)
+                                       contact_check, face_check, planted, try_face)
 
 
 def _character(sized=True):
@@ -29,6 +29,19 @@ class BoneScaleTests(unittest.TestCase):
 
     def test_unsized_character_has_no_bone_scales(self):
         self.assertEqual(bone_scales(_character(sized=False), {"thigh": 0.402}), {})
+
+
+class FaceTests(unittest.TestCase):
+    def test_face_failure_leaves_head_still(self):
+        def broken():
+            raise RuntimeError("Exporting A_face failed: PARTIAL")
+        anim, warning = try_face(broken)
+        self.assertIsNone(anim)
+        self.assertIn("PARTIAL", warning)
+        self.assertIn("left still", warning)
+
+    def test_face_success_passes_through(self):
+        self.assertEqual(try_face(lambda: "A_face"), ("A_face", None))
 
 
 class ContactTests(unittest.TestCase):

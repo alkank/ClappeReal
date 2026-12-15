@@ -101,8 +101,22 @@ class MeasureTests(unittest.TestCase):
         self.assertFalse(segments["thigh"]["used"])
         self.assertFalse(segments["shin"]["used"])
         self.assertTrue(segments["upper_arm"]["used"])
-        expected = 1.68 + (0.50 - MANNEQUIN_M["spine"]) + (0.20 - MANNEQUIN_M["neck_head"])
+        expected = 1.68 + (0.50 - MANNEQUIN_M["spine"])  # neck_head is measured but not used (not calibrated)
         self.assertAlmostEqual(height_m(segments), expected, places=3)
+
+    def test_implausible_segment_is_not_used(self):
+        forearm = measure([{"forearm": [0.50, 0.50]} for _ in range(5)])["forearm"]  # 2.2x the mannequin's
+        self.assertFalse(forearm["used"])
+        self.assertTrue(forearm["reason"].startswith("implausible"), forearm["reason"])
+        self.assertAlmostEqual(forearm["length_m"], 0.50)
+
+    def test_neck_and_hips_are_not_used_until_calibrated(self):
+        segments = measure([frame_lengths(_figure()) for _ in range(5)])
+        for name in ("neck_head", "hip_width"):
+            self.assertFalse(segments[name]["used"], name)
+            self.assertEqual(segments[name]["reason"], "not calibrated against the mannequin yet")
+            self.assertIsNotNone(segments[name]["length_m"])
+        self.assertTrue(segments["thigh"]["used"])
 
     def test_height_follows_measured_segments(self):
         segments = {name: {"length_m": length, "used": True} for name, length in MANNEQUIN_M.items()}

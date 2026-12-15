@@ -103,6 +103,20 @@ class Segmenter:
             out.append(("person", 1.0, person))  # for scoring: pixels hidden behind people
         return out
 
+    @torch.no_grad()
+    def people(self, image_rgb: np.ndarray) -> list[np.ndarray]:
+        """One mask per person found, not merged: overlapping people stay apart (V2 measures one of them)."""
+        H, W = image_rgb.shape[:2]
+        inp = self.dino_p(images=image_rgb, text="person.", return_tensors="pt").to(self.device)
+        res = self.dino_p.post_process_grounded_object_detection(
+            self.dino(**inp), inp.input_ids, threshold=0.35, text_threshold=0.3, target_sizes=[(H, W)])[0]
+        boxes = [b.tolist() for b in res["boxes"].cpu().numpy()]
+        if not boxes:
+            return []
+        si = self.sam_p(images=image_rgb, input_boxes=[boxes], return_tensors="pt").to(self.device)
+        so = self.sam(**si, multimask_output=False)
+        return list(self.sam_p.post_process_masks(so.pred_masks.cpu(), si["original_sizes"])[0][:, 0].numpy() > 0.5)
+
 
 class PoseFinder:
     """COCO-17 body keypoints of one person, in image pixels, with ViTPose (top-down: needs the person's box)."""

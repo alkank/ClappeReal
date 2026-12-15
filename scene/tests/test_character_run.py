@@ -23,6 +23,7 @@ class _Scene:
 
     def __init__(self, figures):
         self.figures = figures  # list of (x_offset_px, metres_per_pixel, (x0, x1) mask columns)
+        self.boxes = []  # boxes the pose model was given
         self.pts = np.zeros((SIZE, SIZE, 3), np.float32)
         self.person = np.zeros((SIZE, SIZE), bool)
         ys, xs = np.mgrid[0:SIZE, 0:SIZE]
@@ -36,12 +37,16 @@ class _Scene:
         return [{"pts": self.pts, "mask": np.ones((SIZE, SIZE), bool),
                  "image": np.zeros((SIZE, SIZE, 3), np.uint8)} for _ in images]
 
+    def masks(self):
+        ys, xs = np.mgrid[0:SIZE, 0:SIZE]
+        return [(xs >= x0) & (xs <= x1) & (ys >= 44) & (ys <= 85) for _, _, (x0, x1) in self.figures]
+
     def segmenter(self):
         scene = self
 
         class _S:
-            def find(self, image_rgb, names):
-                return [("person", 1.0, scene.person)] if scene.person.any() else []
+            def people(self, image_rgb):
+                return scene.masks()
         return _S()
 
     def pose(self):
@@ -49,6 +54,7 @@ class _Scene:
 
         class _P:
             def find(self, image_rgb, box):
+                scene.boxes.append(tuple(int(v) for v in box))
                 cx = (box[0] + box[2]) / 2
                 dx = min(scene.figures, key=lambda f: abs((f[2][0] + f[2][1]) / 2 - cx))[0]
                 xy = np.array([(FIGURE[n][0] + dx, FIGURE[n][1]) for n in KEYPOINTS], float)
@@ -93,6 +99,14 @@ class CharacterRunTests(unittest.TestCase):
         self.assertTrue(result["ok"], result.get("error"))
         self.assertAlmostEqual(self._character()["segments"]["thigh"]["length_m"], 0.45, delta=0.01)
 
+    def test_overlapping_people_measure_only_the_larger(self):
+        scene = _Scene([(0, 0.05, (21, 39)), (16, 0.1, (40, 56))])  # touching masks: one blob if merged
+        result = run(self.video, self.out, frames=3, stages=scene.stages())
+        self.assertTrue(result["ok"], result.get("error"))
+        self.assertEqual(set(scene.boxes), {(21, 44, 40, 86)})
+        self.assertIn("people", result["warnings"])
+        self.assertAlmostEqual(self._character()["segments"]["thigh"]["length_m"], 0.45, delta=0.01)
+
     def test_no_person_fails_clearly(self):
         result = run(self.video, self.out, frames=3, stages=_Scene([]).stages())
         self.assertFalse(result["ok"])
@@ -104,8 +118,9 @@ class CharacterRunTests(unittest.TestCase):
     def test_absurd_height_warns_and_keeps_mannequin(self):
         result = run(self.video, self.out, frames=3, stages=_Scene([(0, 0.2, (21, 39))]).stages())
         self.assertTrue(result["ok"], result.get("error"))
-        self.assertIn("height", result["warnings"])
-        self.assertFalse(self._character()["sized"])
+        character = self._character()
+        self.assertFalse(character["sized"])
+        self.assertTrue(character["segments"]["thigh"]["reason"].startswith("implausible"))
 
 
 if __name__ == "__main__":

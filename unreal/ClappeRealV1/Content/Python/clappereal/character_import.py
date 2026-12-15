@@ -270,6 +270,7 @@ class CharacterBuild:
         self.warnings = []
         self.result = {"kind": "character", "video": request.get("video"), "ok": False, "error": "", "warnings": []}
         self.handle = None
+        self.face_error = None
 
     def lap(self, name: str):
         now = time.monotonic()
@@ -322,6 +323,10 @@ class CharacterBuild:
             self.mannequin_anim = _export(performance, self.names.mannequin_animation, unreal.load_asset(BODY), False)
             self.lap("mannequin_export")
 
+        except Exception as exc:
+            self._finish(False, str(exc))
+            return
+        try:
             unreal.EditorAssetLibrary.duplicate_asset(body["performance"], self.names.face_performance)
             self.face_perf = unreal.load_asset(self.names.face_performance)
             self.face_perf.set_editor_property("face_tracking", True)
@@ -329,8 +334,12 @@ class CharacterBuild:
             unreal.log("ClappeReal: face solve started")
             self.face_perf.start_pipeline(True)
             self.handle = unreal.register_slate_post_tick_callback(self._wait_for_face)
-        except Exception as exc:
-            self._finish(False, str(exc))
+        except Exception as exc:  # no face: the run still finishes with the body
+            self.face_error = exc
+            try:
+                self._after_face()
+            except Exception as exc2:
+                self._finish(False, str(exc2))
 
     def _wait_for_face(self, _delta):
         if self.face_perf.is_processing():
@@ -342,13 +351,20 @@ class CharacterBuild:
         except Exception as exc:
             self._finish(False, str(exc))
 
-    def _after_face(self):
+    def _face_animation(self):
+        if self.face_error is not None:
+            raise self.face_error
         unreal.EditorAssetLibrary.save_asset(self.names.face_performance, only_if_is_dirty=False)
+        return _export(self.face_perf, self.names.face_animation, unreal.load_asset(HEAD), True)
+
+    def _after_face(self):
         self.lap("face_solve")
-        face_anim = _export(self.face_perf, self.names.face_animation, unreal.load_asset(HEAD), True)
+        face_anim, failed_face = character_math.try_face(self._face_animation)
         with_values = face_frames(face_anim, self.fps) if face_anim else 0
         face = dict(character_math.face_check(with_values, self.body["clip"]["frames"]),
                     frames_with_values=with_values, frame_count=self.body["clip"]["frames"])
+        if failed_face:
+            face.update(ok=False, reason=failed_face)
         if not face["ok"]:
             self.warnings.append(face["reason"])
             face_anim = None

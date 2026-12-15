@@ -32,6 +32,11 @@ MANNEQUIN_M = {"thigh": 0.3905, "shin": 0.4256, "upper_arm": 0.2665, "forearm": 
 MANNEQUIN_HEIGHT_M = 1.68
 VERTICAL = ("thigh", "shin", "spine", "neck_head")  # the segments that add up to standing height
 
+# A trusted length this far from the mannequin's is a measuring error (depth spike, two people merged), not a body.
+PLAUSIBLE_RATIO = (0.7, 1.4)
+# Measured differently from the mannequin's bones (nose vs head bone, body surface vs joint centres): recorded,
+# never used, until calibrated on a full-body clip of known size.
+NOT_CALIBRATED = ("neck_head", "hip_width")
 MIN_FRAMES = 3
 MAX_SPREAD = 0.15  # interquartile range / median
 MAX_ASYMMETRY = 0.10
@@ -117,7 +122,13 @@ def measure(per_frame: list[dict[str, list[float]]]) -> dict[str, dict]:
         else:
             steady = min(trusted, key=lambda s: s["spread"])
             length, spread = steady["median"], steady["spread"]
-        out[seg] = _entry(length, frames, spread, True, None, asymmetry)
+        ratio = length / MANNEQUIN_M[seg]
+        if seg in NOT_CALIBRATED:
+            out[seg] = _entry(length, frames, spread, False, "not calibrated against the mannequin yet", asymmetry)
+        elif not PLAUSIBLE_RATIO[0] <= ratio <= PLAUSIBLE_RATIO[1]:
+            out[seg] = _entry(length, frames, spread, False, f"implausible: {ratio:.2f}x the mannequin", asymmetry)
+        else:
+            out[seg] = _entry(length, frames, spread, True, None, asymmetry)
     return out
 
 
@@ -134,6 +145,7 @@ WARNINGS = {
     "trust": "thigh, shin and spine could not all be measured; the mannequin's proportions are kept",
     "height": "the measured height is outside 1.40-2.10 m; the mannequin's proportions are kept",
     "symmetry": "a left/right pair differs by more than 10%; the steadier side was used",
+    "people": "more than one person is in the clip; the largest was measured",
 }
 
 
@@ -203,10 +215,12 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
         lap("reconstruct")
 
         segmenter = make_segmenter()
-        people = []
+        people, crowded = [], False
         for v in views:
-            union = next((m for label, _, m in segmenter.find(v["image"], []) if label == "person"), None)
-            people.append(None if union is None else largest_person(union))
+            masks = [m for m in segmenter.people(v["image"]) if m.any()]
+            crowded |= len(masks) > 1
+            # each person's own mask: overlapping people must not merge into one figure
+            people.append(largest_person(max(masks, key=np.count_nonzero)) if masks else None)
         del segmenter
         free()
         if not any(p is not None for p in people):
@@ -231,7 +245,7 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) 
 
         segments = measure(per_frame)
         height = height_m(segments)
-        failed = checks(segments, height)
+        failed = checks(segments, height) + (["people"] if crowded else [])
         sized = not ({"trust", "height"} & set(failed))
         result["warnings"] = failed
         lap("measure")
