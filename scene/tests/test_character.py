@@ -83,6 +83,12 @@ class MeasureTests(unittest.TestCase):
         thigh = measure(frames)["thigh"]
         self.assertTrue(thigh["used"])
         self.assertAlmostEqual(thigh["length_m"], 0.40, delta=0.005)
+        self.assertAlmostEqual(thigh["asymmetry"], 0.08 / 0.48, delta=0.01)
+
+    def test_symmetric_pair_records_its_asymmetry(self):
+        thigh = measure([{"thigh": [0.45, 0.46]} for _ in range(3)])["thigh"]
+        self.assertAlmostEqual(thigh["asymmetry"], 0.01 / 0.46, delta=0.001)
+        self.assertIsNone(measure([{"spine": [0.5]}] * 3)["spine"]["asymmetry"])
 
     def test_legs_out_of_frame_keep_mannequin_legs(self):
         frames = []

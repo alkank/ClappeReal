@@ -1,4 +1,5 @@
-"""GPU models: MapAnything (cameras + metric point maps), Grounding DINO + SAM 2.1 (named masks). All Apache 2.0.
+"""GPU models: MapAnything (cameras + metric point maps), Grounding DINO + SAM 2.1 (named masks), ViTPose
+(body keypoints). All Apache 2.0.
 
 Covered by the reference run, not unit tests. On a 6 GB GPU only one of the two stages fits: reconstruct() frees
 MapAnything before the Segmenter is built.
@@ -20,6 +21,8 @@ from .labels import FURNITURE, OPENINGS  # noqa: E402,F401  (re-exported)
 MAPANYTHING = "facebook/map-anything-apache"
 DINO = "IDEA-Research/grounding-dino-base"
 SAM = "facebook/sam2.1-hiera-large"
+VITPOSE = "usyd-community/vitpose-base-simple"  # Apache 2.0 (model card, checked 2026-12-15)
+VITPOSE_REVISION = "a93ac0c67e0b7e2c55287d21d4c460c8f3c54d45"
 
 
 
@@ -99,3 +102,22 @@ class Segmenter:
         if person.any():
             out.append(("person", 1.0, person))  # for scoring: pixels hidden behind people
         return out
+
+
+class PoseFinder:
+    """COCO-17 body keypoints of one person, in image pixels, with ViTPose (top-down: needs the person's box)."""
+
+    def __init__(self, device: str = "cuda"):
+        from transformers import AutoProcessor, VitPoseForPoseEstimation
+
+        self.device = device
+        self.processor = AutoProcessor.from_pretrained(VITPOSE, revision=VITPOSE_REVISION)
+        self.model = VitPoseForPoseEstimation.from_pretrained(VITPOSE, revision=VITPOSE_REVISION).to(device).eval()
+
+    @torch.no_grad()
+    def find(self, image_rgb: np.ndarray, box_xyxy) -> tuple[np.ndarray, np.ndarray]:
+        x0, y0, x1, y1 = (float(v) for v in box_xyxy)
+        boxes = [[[x0, y0, x1 - x0, y1 - y0]]]  # the processor takes COCO x, y, w, h
+        inp = self.processor(image_rgb, boxes=boxes, return_tensors="pt").to(self.device)
+        out = self.processor.post_process_pose_estimation(self.model(**inp), boxes=boxes)[0][0]
+        return out["keypoints"].cpu().numpy().astype(float), out["scores"].cpu().numpy().astype(float)

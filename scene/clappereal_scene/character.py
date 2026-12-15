@@ -1,7 +1,20 @@
-"""V2 stage 1: measure the performer's body segments from the clip, in metres."""
-import math
+"""V2 stage 1: measure the performer's body segments from the clip, in metres.
 
+python -m clappereal_scene.character <video> <out_dir> [--frames N]
+"""
+import argparse
+import json
+import math
+import os
+import sys
+import time
+import traceback
+
+import cv2
 import numpy as np
+
+from . import shots
+from .imageio import imwrite
 
 KEYPOINTS = ["nose", "left_eye", "right_eye", "left_ear", "right_ear", "left_shoulder", "right_shoulder",
              "left_elbow", "right_elbow", "left_wrist", "right_wrist", "left_hip", "right_hip",
@@ -69,9 +82,10 @@ def _stats(values: list[float]) -> dict:
     return {"n": len(v), "median": median, "spread": spread, "trusted": len(v) >= MIN_FRAMES and spread < MAX_SPREAD}
 
 
-def _entry(length, frames, spread, used, reason):
+def _entry(length, frames, spread, used, reason, asymmetry=None):
     return {"length_m": None if length is None else round(length, 4), "frames": frames,
-            "spread": None if spread is None else round(spread, 4), "used": used, "reason": reason}
+            "spread": None if spread is None else round(spread, 4), "used": used, "reason": reason,
+            "asymmetry": None if asymmetry is None else round(asymmetry, 4)}
 
 
 def _untrusted(sides: list[dict]) -> dict:
@@ -93,14 +107,17 @@ def measure(per_frame: list[dict[str, list[float]]]) -> dict[str, dict]:
             out[seg] = _untrusted(sides)
             continue
         frames = max(s["n"] for s in sides)
-        if len(trusted) == 2 and abs(trusted[0]["median"] - trusted[1]["median"]) <= MAX_ASYMMETRY * max(
-                trusted[0]["median"], trusted[1]["median"]):
+        asymmetry = None
+        if len(trusted) == 2:
+            a, b = trusted[0]["median"], trusted[1]["median"]
+            asymmetry = abs(a - b) / max(a, b)
+        if asymmetry is not None and asymmetry <= MAX_ASYMMETRY:
             length = (trusted[0]["median"] + trusted[1]["median"]) / 2
             spread = max(trusted[0]["spread"], trusted[1]["spread"])
         else:
             steady = min(trusted, key=lambda s: s["spread"])
             length, spread = steady["median"], steady["spread"]
-        out[seg] = _entry(length, frames, spread, True, None)
+        out[seg] = _entry(length, frames, spread, True, None, asymmetry)
     return out
 
 
@@ -109,3 +126,148 @@ def height_m(segments: dict, mannequin_height_m: float = MANNEQUIN_HEIGHT_M) -> 
     change = sum(segments[s]["length_m"] - MANNEQUIN_M[s] for s in VERTICAL
                  if s in segments and segments[s].get("used"))
     return round(mannequin_height_m + change, 4)
+
+
+HEIGHT_RANGE_M = (1.40, 2.10)
+MUST_TRUST = ("thigh", "shin", "spine")
+WARNINGS = {
+    "trust": "thigh, shin and spine could not all be measured; the mannequin's proportions are kept",
+    "height": "the measured height is outside 1.40-2.10 m; the mannequin's proportions are kept",
+    "symmetry": "a left/right pair differs by more than 10%; the steadier side was used",
+}
+
+
+class NoPersonError(ValueError):
+    pass
+
+
+def largest_person(person: np.ndarray) -> np.ndarray | None:
+    """The largest connected part of the person mask (the performer), or None when the mask is empty."""
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(person.astype(np.uint8), connectivity=8)
+    if n < 2:
+        return None
+    return labels == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+
+
+def checks(segments: dict, height: float) -> list[str]:
+    """Names of the failed checks; "trust" and "height" stop the sizing, "symmetry" only warns."""
+    failed = []
+    if not all(segments[s]["used"] for s in MUST_TRUST):
+        failed.append("trust")
+    if not HEIGHT_RANGE_M[0] <= height <= HEIGHT_RANGE_M[1]:
+        failed.append("height")
+    if any((segments[s].get("asymmetry") or 0) > MAX_ASYMMETRY for s in LIMBS):
+        failed.append("symmetry")
+    return failed
+
+
+def _stages(stages: dict | None):
+    stages = stages or {}
+    if all(k in stages for k in ("reconstruct", "segmenter", "pose")):
+        return stages["reconstruct"], stages["segmenter"], stages["pose"], lambda: None
+    from . import models  # GPU imports only when real models are used
+    return (stages.get("reconstruct", models.reconstruct), stages.get("segmenter", models.Segmenter),
+            stages.get("pose", models.PoseFinder), models._free)
+
+
+def _write_json(path: str, data: dict) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=1)
+
+
+def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None) -> dict:
+    from .character_overlay import draw
+
+    os.makedirs(out_dir, exist_ok=True)
+    result = {"ok": False, "error": None, "character": None, "timings_s": {}, "total_s": None, "warnings": []}
+    start = last = time.monotonic()
+
+    def lap(name):
+        nonlocal last
+        now = time.monotonic()
+        result["timings_s"][name] = round(now - last, 1)
+        last = now
+
+    try:
+        reconstruct, make_segmenter, make_pose, free = _stages(stages)
+        fps, _, size_hw = shots.video_info(video)
+        if not fps or fps <= 0:
+            raise ValueError("The video's frame rate could not be read; re-encode it (for example to H.264 MP4)")
+        diffs = shots.frame_differences(video)
+        shot = shots.longest_shot(shots.find_cuts(diffs), len(diffs) + 1)
+        picks = shots.pick_frames(shot[0], shot[1], frames)
+        images = shots.read_frames(video, picks)
+        lap("shot")
+
+        views = reconstruct(images)
+        lap("reconstruct")
+
+        segmenter = make_segmenter()
+        people = []
+        for v in views:
+            union = next((m for label, _, m in segmenter.find(v["image"], []) if label == "person"), None)
+            people.append(None if union is None else largest_person(union))
+        del segmenter
+        free()
+        if not any(p is not None for p in people):
+            raise NoPersonError("No person found: the performer must be visible in the clip")
+        lap("segment")
+
+        pose = make_pose()
+        per_frame, drawn = [], None
+        for v, person in zip(views, people):
+            if person is None:
+                continue
+            ys, xs = np.nonzero(person)
+            kp_xy, kp_conf = pose.find(v["image"], (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+            kp3d = lift(kp_xy, kp_conf, v["pts"], v["mask"], person)
+            per_frame.append(frame_lengths(kp3d))
+            ok = ~np.isnan(kp3d).any(axis=1)
+            if drawn is None or ok.sum() > drawn[2].sum():
+                drawn = (v["image"], kp_xy, ok)
+        del pose
+        free()
+        lap("pose")
+
+        segments = measure(per_frame)
+        height = height_m(segments)
+        failed = checks(segments, height)
+        sized = not ({"trust", "height"} & set(failed))
+        result["warnings"] = failed
+        lap("measure")
+
+        clip = {"video": os.path.abspath(video).replace("\\", "/"), "fps": fps, "frame_count": len(diffs) + 1,
+                "size": list(size_hw), "frames_used": picks, "shot": list(shot)}
+        path = os.path.join(out_dir, "character.json")
+        _write_json(path, {"version": 1, "clip": clip, "height_m": height, "sized": sized, "warnings": failed,
+                           "segments": segments})
+        imwrite(os.path.join(out_dir, "character_overlay.jpg"), draw(*drawn, segments, height, sized))
+        lap("write")
+        result.update(ok=True, character=path.replace("\\", "/"))
+    except Exception as e:  # reported in result.json, which run-v2.ps1 reads
+        result["error"] = str(e)
+        result["traceback"] = traceback.format_exc()
+    result["total_s"] = round(time.monotonic() - start, 1)
+    _write_json(os.path.join(out_dir, "result.json"), result)
+    return result
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="clappereal_scene.character", description="Film clip -> character.json")
+    ap.add_argument("video")
+    ap.add_argument("out_dir")
+    ap.add_argument("--frames", type=int, default=12)
+    args = ap.parse_args()
+    r = run(args.video, args.out_dir, args.frames)
+    if not r["ok"]:
+        print(f"ClappeReal: {r['error']}", file=sys.stderr)
+        return 1
+    steps = ", ".join(f"{k} {v} s" for k, v in r["timings_s"].items())
+    print(f"ok {r['character']} in {r['total_s']} s ({steps})")
+    for name in r["warnings"]:
+        print(f"warning: {WARNINGS[name]}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

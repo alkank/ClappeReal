@@ -117,3 +117,12 @@ Checked in the running editor (UE 5.9.0) on `/MetaHumanBodyTracker/SMPLFN/SKM_UE
   - Midpoints: spine is mid-`thigh` to mid-`upperarm`; neck_head is mid-`upperarm` to `head`.
   - Widths: shoulder_width is `upperarm_l`↔`upperarm_r`; hip_width is `thigh_l`↔`thigh_r`.
   - Heights in the reference pose: `head` at 1.520 m, `ball_l` at 0.031 m, `pelvis` at 0.931 m. The mesh is 1.676 m tall.
+
+## V2 pose model (2026-12-15)
+
+- **Model:** `usyd-community/vitpose-base-simple`. Its model card gives the license as `apache-2.0`. It is pinned to revision `a93ac0c67e0b7e2c55287d21d4c460c8f3c54d45`.
+- **Loading:** `transformers.VitPoseForPoseEstimation` with `AutoProcessor`.
+- **How it is called:** the model is top-down, so it needs the person's box. The processor takes boxes as COCO `[x, y, w, h]` per image.
+- **Output:** `post_process_pose_estimation(outputs, boxes=...)[0][0]` gives `keypoints` (17×2 pixels, COCO order) and `scores`.
+- **GPU memory:** on a 6 GB GPU, `character.run` frees Grounding DINO + SAM 2.1 before building it.
+- **Speed:** on the Seraph clip, 12 frames take 1.8 s warm. The first run spends about 45 s downloading the weights.
