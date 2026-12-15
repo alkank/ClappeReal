@@ -89,7 +89,7 @@ Videodaki kişinin görünümünü, hareketlerini ve çevresini aynı 3B sahnede
 
 ## Ekran görüntüleri
 
-Test klibindeki sonuçlar (*The Matrix Reloaded*, Seraph'ın testi; film kareleri yalnızca karşılaştırma için gösterilir).
+Test klibindeki (*The Matrix Reloaded*, Seraph'ın testi) ve bir film klibindeki sonuçlar; film kareleri yalnızca karşılaştırma için gösterilir.
 
 **Sekans 1 · sahne blokajı.** Zemin, arka duvar, pencere, iki bank ve masa, filmin üstüne çizilmiş kutular olarak:
 
