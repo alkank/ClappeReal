@@ -47,7 +47,7 @@ Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeRealV1/Co
 
 ### V2: video → sized character
 
-You get the V1 body animation on a gray mannequin whose bones are lengthened to the performer's measured thighs, shins, arms, spine, neck, shoulders and hips, with a gray head that carries the performer's face animation. The same animation is also exported onto the plain mannequin, so you can retarget either one.
+You get the V1 body animation on a gray mannequin whose bones are lengthened to the performer's measured thighs, shins, arms, spine and shoulders, with a gray head that carries the performer's face animation. The same animation is also exported onto the plain mannequin, so you can retarget either one.
 
 First set up the scene tools once as in [scene/README.md](scene/README.md). Then, with Unreal Editor closed:
 
@@ -58,9 +58,9 @@ First set up the scene tools once as in [scene/README.md](scene/README.md). Then
 It takes about 10 minutes for a 6-second clip ([performance](docs/performance.md)): the performer is measured from the video first (about 3 minutes), then the editor opens, sizes the mannequin, solves body and face, builds the level and closes. Open `MAP_<clip>_character` in `Content/ClappeReal/<clip>_<date>_character/`, press **Simulate** (the head follows the body only while the world runs) and the sequence plays.
 
 - **Best input:** one person, the whole body in frame, facing the camera. Without a person the run stops with "No person found" and the editor isn't opened.
-- Lengths are estimated: each is used only if it was seen on enough frames, agreed from frame to frame and matched the other side of the body. The rest keep the mannequin's length, and the end of the run lists which.
+- Lengths are estimated: each is used only if it was seen on enough frames, agreed from frame to frame, matched the other side of the body and is within 0.7–1.4× the mannequin's. The rest keep the mannequin's length, and the end of the run lists which. Neck and hip width are measured but not applied yet.
 - If fewer than half of the frames show the face, the head is left still and a warning says so.
-- When two people overlap, they can be measured as one; use a shot where the performer stands apart.
+- With more than one person in the clip, the largest is measured and a warning says so; use a shot where the performer is the main figure.
 
 ### V3: video → scene blockout
 

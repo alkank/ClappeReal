@@ -47,7 +47,7 @@ Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeRealV1/C
 
 ### V2: videodan ölçülü karakter
 
-Sonuç, V1'in gövde animasyonu: kemikleri oyuncunun ölçülen uyluk, baldır, kol, omurga, boyun, omuz ve kalça uzunluğuna göre uzatılmış gri bir manken ve üstünde oyuncunun yüz animasyonunu taşıyan gri bir baş. Aynı animasyon düz mankene de aktarılır; hangisini istersen retarget edebilirsin.
+Sonuç, V1'in gövde animasyonu: kemikleri oyuncunun ölçülen uyluk, baldır, kol, omurga ve omuz uzunluğuna göre uzatılmış gri bir manken ve üstünde oyuncunun yüz animasyonunu taşıyan gri bir baş. Aynı animasyon düz mankene de aktarılır; hangisini istersen retarget edebilirsin.
 
 Önce sahne araçlarını bir kez [scene/README.md](scene/README.md)'deki gibi kur (İngilizce). Sonra Unreal Editor kapalıyken:
 
@@ -58,9 +58,9 @@ Sonuç, V1'in gövde animasyonu: kemikleri oyuncunun ölçülen uyluk, baldır, 
 6 saniyelik bir klip için ~10 dakika sürer ([performans](docs/performance.md)): önce oyuncu videodan ölçülür (~3 dakika), sonra editör açılır, mankeni boyutlandırır, gövdeyi ve yüzü çözer, level'ı kurar ve kapanır. `Content/ClappeReal/<klip>_<tarih>_character/` içindeki `MAP_<klip>_character` level'ını aç, **Simulate**'e bas (baş gövdeyi yalnızca dünya çalışırken takip eder); sequence oynar.
 
 - **En iyi girdi:** tek kişi, tüm vücut kadrajda, yüzü kameraya dönük. Kimse yoksa çalışma "No person found" mesajıyla durur, editör açılmaz.
-- Uzunluklar tahmindir: her biri yalnızca yeterince karede görüldüyse, kareden kareye tutarlıysa ve vücudun öbür tarafıyla uyuştuysa kullanılır. Gerisi mankenin uzunluğunda kalır; çalışmanın sonunda hangileri olduğu yazılır.
+- Uzunluklar tahmindir: her biri yalnızca yeterince karede görüldüyse, kareden kareye tutarlıysa, vücudun öbür tarafıyla uyuştuysa ve mankeninkinin 0.7–1.4 katı arasındaysa kullanılır. Gerisi mankenin uzunluğunda kalır; çalışmanın sonunda hangileri olduğu yazılır. Boyun ve kalça genişliği ölçülür ama henüz uygulanmaz.
 - Karelerin yarısından azında yüz görünüyorsa baş sabit kalır ve bir uyarı bunu söyler.
-- İki kişi üst üste binince tek kişi gibi ölçülebilir; oyuncunun ayrı durduğu bir çekim kullan.
+- Klipte birden fazla kişi varsa en büyüğü ölçülür ve bir uyarı bunu söyler; oyuncunun ana figür olduğu bir çekim kullan.
 
 ### V3: videodan sahne blokajı
 
