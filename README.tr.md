@@ -107,6 +107,10 @@ Videodaki kişinin görünümünü, hareketlerini ve çevresini aynı 3B sahnede
 
 Test klibindeki (*The Matrix Reloaded*, Seraph'ın testi) ve bir film klibindeki sonuçlar; film kareleri yalnızca karşılaştırma için gösterilir.
 
+**Bütün sahne.** `run-scene.ps1`'in kapağı: film karesi 3 ve yanında Unreal'da `Film_Camera`'dan aynı kare; odanın kutuları ve Seraph'ın oturduğu yerde gri karakter:
+
+![Bütün sahne: bir film karesi ve yanında odanın kutuları ile gri karakterin olduğu Unreal level'ı](assets/screenshots/combined-scene-cover.jpg)
+
 **Sekans 1 · sahne blokajı.** Zemin, arka duvar, pencere, iki bank ve masa, filmin üstüne çizilmiş kutular olarak:
 
 ![Sekans 1: klibin dört karesine çizilmiş blokaj kutuları](assets/screenshots/sequence1-blockout-on-film.jpg)

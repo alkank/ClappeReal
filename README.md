@@ -105,6 +105,10 @@ We want to rebuild the look, motion and surroundings of the person in the video 
 
 Results on the test clip (*The Matrix Reloaded*, Seraph's test) and a film clip; the film frames are shown for comparison only.
 
+**The whole scene.** `run-scene.ps1`'s cover: film frame 3 next to the same frame in Unreal through `Film_Camera`, with the room's boxes and the gray character where Seraph sits:
+
+![The whole scene: a film frame next to the Unreal level with the room's boxes and the gray character](assets/screenshots/combined-scene-cover.jpg)
+
 **Sequence 1 · scene blockout.** The floor, the back wall, the window, two benches and the table, as boxes drawn over the film:
 
 ![Sequence 1: the blockout boxes drawn over four frames of the clip](assets/screenshots/sequence1-blockout-on-film.jpg)
