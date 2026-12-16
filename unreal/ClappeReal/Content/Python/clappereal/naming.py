@@ -67,6 +67,23 @@ def scene_run_names(video_path: str, now: datetime) -> SceneRunNames:
     return SceneRunNames(take=take, folder=base, level=f"{base}/MAP_{stem}_scene", sequence=f"{base}/LS_{stem}_scene")
 
 
+@dataclass(frozen=True)
+class CombinedRunNames:
+    take: str
+    folder: str
+    level: str
+    sequence: str
+
+
+def combined_run_names(video_path: str, now: datetime) -> CombinedRunNames:
+    """Combined runs (run-scene.ps1): <stem>_<date>_combined, with MAP_<stem>_combined and LS_<stem>_combined."""
+    stem = _safe(os.path.splitext(os.path.basename(video_path.replace("\\", "/")))[0])
+    take = f"{stem}_{now:%Y%m%d_%H%M%S}_combined"
+    base = f"{ROOT}/{take}"
+    return CombinedRunNames(take=take, folder=base, level=f"{base}/MAP_{stem}_combined",
+                            sequence=f"{base}/LS_{stem}_combined")
+
+
 def run_time(text: str) -> datetime:
     """The yyyyMMdd_HHmmss stamp run-sequence1.ps1 puts in request.json, so the Saved and Content folders share a name."""
     return datetime.strptime(text, "%Y%m%d_%H%M%S")

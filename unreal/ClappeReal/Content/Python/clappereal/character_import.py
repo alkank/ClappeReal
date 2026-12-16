@@ -44,7 +44,8 @@ def size_mesh(src: str, dst: str, scales: dict):
         unreal.EditorAssetLibrary.delete_asset(dst)
     unreal.EditorAssetLibrary.duplicate_asset(src, dst)
     mesh = unreal.load_asset(dst)
-    if not scales:
+    if not scales:  # the plain copy must reach the disk too, or a reopened level has no body
+        unreal.EditorAssetLibrary.save_asset(dst, only_if_is_dirty=False)
         return mesh
     BW, Q = unreal.GeometryScript_BoneWeights, unreal.GeometryScript_MeshQueries
     dm = unreal.DynamicMesh()
@@ -197,14 +198,7 @@ def build_level(names, video: str, sized_mesh, body_anim, face_anim, fps: float,
     floor.set_actor_label("Floor")
     floor.set_actor_scale3d(unreal.Vector(20, 20, 1))
 
-    body = _spawn(unreal.SkeletalMeshActor, (0, 0, 0), label="ClappeReal_Character")
-    body.skeletal_mesh_component.set_skeletal_mesh_asset(sized_mesh)
-    body.skeletal_mesh_component.set_material(0, unreal.load_asset(HEADLESS))
-    body.set_actor_scale3d(unreal.Vector(scale, scale, scale))
-    head = _spawn(unreal.SkeletalMeshActor, (0, 0, 0), label="ClappeReal_Head")
-    head.skeletal_mesh_component.set_skeletal_mesh_asset(unreal.load_asset(HEAD))
-    keep = unreal.AttachmentRule.KEEP_RELATIVE
-    head.attach_to_component(body.skeletal_mesh_component, "", keep, keep, keep, False)
+    body, head = spawn_character(sized_mesh, scale)
 
     _spawn(unreal.CameraActor, (130, 650, 140), (0, -5, -90), "Comparison_Camera")
     label = _spawn(unreal.TextRenderActor, (-120, 0, 215), (0, 0, 90), "Measurements")
@@ -229,6 +223,26 @@ def build_level(names, video: str, sized_mesh, body_anim, face_anim, fps: float,
     seq.set_display_rate(unreal.FrameRate(*_rate(fps)))
     seq.set_playback_start(0)
     seq.set_playback_end(frames)
+    add_animation_tracks(seq, body, head, body_anim, face_anim, frames)
+    add_player(seq)
+    levels.save_current_level()
+    return seq.get_path_name()
+
+
+def spawn_character(sized_mesh, scale: float):
+    """The sized gray body and the face mesh attached to it, at the origin."""
+    body = _spawn(unreal.SkeletalMeshActor, (0, 0, 0), label="ClappeReal_Character")
+    body.skeletal_mesh_component.set_skeletal_mesh_asset(sized_mesh)
+    body.skeletal_mesh_component.set_material(0, unreal.load_asset(HEADLESS))
+    body.set_actor_scale3d(unreal.Vector(scale, scale, scale))
+    head = _spawn(unreal.SkeletalMeshActor, (0, 0, 0), label="ClappeReal_Head")
+    head.skeletal_mesh_component.set_skeletal_mesh_asset(unreal.load_asset(HEAD))
+    keep = unreal.AttachmentRule.KEEP_RELATIVE
+    head.attach_to_component(body.skeletal_mesh_component, "", keep, keep, keep, False)
+    return body, head
+
+
+def add_animation_tracks(seq, body, head, body_anim, face_anim, frames: int) -> None:
     for actor, animation in ((body, body_anim), (head, face_anim)):
         if animation is None:
             continue
@@ -240,6 +254,8 @@ def build_level(names, video: str, sized_mesh, body_anim, face_anim, fps: float,
         section.set_editor_property("params", params)
     unreal.EditorAssetLibrary.save_asset(seq.get_path_name(), only_if_is_dirty=False)
 
+
+def add_player(seq) -> None:
     player = _spawn(unreal.LevelSequenceActor, (0, 0, 0), label="Sequence_Player")  # plays on Play / Simulate
     player.set_sequence(seq)
     settings = player.get_editor_property("playback_settings")
@@ -248,8 +264,6 @@ def build_level(names, video: str, sized_mesh, body_anim, face_anim, fps: float,
     loop.set_editor_property("value", -1)
     settings.set_editor_property("loop_count", loop)
     player.set_editor_property("playback_settings", settings)
-    levels.save_current_level()
-    return seq.get_path_name()
 
 
 def _rate(fps: float) -> tuple:
@@ -384,12 +398,19 @@ class CharacterBuild:
         self.lap("checks")
 
         text = summary_text(self.character)
-        self.result["sequence"] = build_level(self.names, self.video, self.sized_mesh, self.body_anim, face_anim,
-                                              self.fps, text, self.scale)
+        self.result["sequence"] = self._build(face_anim, text)
         self.lap("scene")
         self.result.update(level=self.names.level, checks=checks, measurements=text, animations={
             "body": self.body_anim.get_path_name(), "mannequin": self.mannequin_anim.get_path_name(),
             "face": face_anim.get_path_name() if face_anim else None})
+        self._done()
+
+    def _build(self, face_anim, text: str) -> str:
+        """The level with the character in it; returns the level sequence path. CombinedBuild overrides this."""
+        return build_level(self.names, self.video, self.sized_mesh, self.body_anim, face_anim, self.fps, text,
+                           self.scale)
+
+    def _done(self):
         self._finish(True, "")
 
     def _finish(self, ok: bool, error: str):

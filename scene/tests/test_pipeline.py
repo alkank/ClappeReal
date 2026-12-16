@@ -76,6 +76,8 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(self._result_file()["ok"])
         self.assertEqual(set(result["timings_s"]), {"shot", "reconstruct", "align", "walls", "objects", "checks", "write"})
         self.assertTrue(os.path.isfile(os.path.join(self.out, "overlay.jpg")))
+        self.assertEqual(np.asarray(result["alignment"]["R"]).shape, (3, 3))
+        self.assertEqual(len(result["alignment"]["t"]), 3)
 
     def test_object_in_one_frame_only_is_not_built(self):
         reconstruct, pts = _fake_reconstruct()

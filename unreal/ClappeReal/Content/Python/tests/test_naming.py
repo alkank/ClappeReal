@@ -6,7 +6,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal.naming import character_run_names, run_names, run_time, scene_run_names, validate_video  # noqa: E402,E501
+from clappereal.naming import character_run_names, combined_run_names, run_names, run_time, scene_run_names, validate_video  # noqa: E402,E501
 
 
 class ValidateVideoTests(unittest.TestCase):
@@ -32,6 +32,15 @@ class ValidateVideoTests(unittest.TestCase):
             self.assertTrue(os.path.isabs(result))
         finally:
             os.remove(path)
+
+
+class CombinedRunNamesTests(unittest.TestCase):
+    def test_combined_run_names(self):
+        names = combined_run_names("C:/v/arm step.mp4", datetime(2026, 12, 14, 9, 5, 7))
+        base = "/Game/ClappeReal/arm_step_20261214_090507_combined"
+        self.assertEqual((names.take, names.folder), ("arm_step_20261214_090507_combined", base))
+        self.assertEqual(names.level, base + "/MAP_arm_step_combined")
+        self.assertEqual(names.sequence, base + "/LS_arm_step_combined")
 
 
 class RunNamesTests(unittest.TestCase):

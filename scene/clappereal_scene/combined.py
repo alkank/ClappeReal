@@ -1,0 +1,100 @@
+"""python -m clappereal_scene.combined <video> <out_dir> [--frames N]
+
+One stage-1 pass for the combined level: the scene (Sequence 1) and the performer's measurements (Sequence 2) from
+one reconstruction, plus where the performer stands in the scene (performer block in scene.json).
+"""
+import argparse
+import json
+import os
+import sys
+import time
+import traceback
+
+from .performer import locate
+from .scene_file import write_scene
+
+WARNINGS = {"performer": "the performer's position was not found; the character is placed in front of the camera"}
+
+
+def _write_json(path: str, data: dict) -> None:
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh, indent=2)
+
+
+def _once(reconstruct):
+    """The first call's views, reused: both runs read the same frames, so one reconstruction serves both."""
+    cache = {}
+
+    def cached(images):
+        if "views" not in cache:
+            cache["views"] = reconstruct(images)
+        return cache["views"]
+    return cached
+
+
+def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None, run_scene=None,
+        run_character=None) -> dict:
+    os.makedirs(out_dir, exist_ok=True)
+    result = {"ok": False, "error": None, "scene": None, "character": None, "performer": None, "warnings": [],
+              "flagged": [], "timings_s": {}, "total_s": None}
+    start = time.monotonic()
+    try:
+        stages = dict(stages or {})
+        if "reconstruct" not in stages:
+            from . import models  # GPU imports only when real models are used
+            stages["reconstruct"] = models.reconstruct
+        if run_scene is None:
+            from .pipeline import run as run_scene
+        if run_character is None:
+            from .character import run as run_character
+        stages["reconstruct"] = _once(stages["reconstruct"])
+
+        scene = run_scene(video, out_dir, frames, stages=dict(stages))
+        if not scene["ok"]:
+            raise RuntimeError(scene["error"])
+        character = run_character(video, os.path.join(out_dir, "character"), frames, stages=dict(stages))
+        if not character["ok"]:
+            raise RuntimeError(character["error"])
+        result["timings_s"] = {**{f"scene_{k}": v for k, v in scene["timings_s"].items()},
+                               **{f"character_{k}": v for k, v in character["timings_s"].items()}}
+
+        performer = locate(character["keypoints_3d"], character["frames_used"],
+                           scene["alignment"]["R"], scene["alignment"]["t"])
+        if performer is not None:
+            with open(scene["scene"], encoding="utf-8") as fh:
+                data = json.load(fh)
+            data["performer"] = performer
+            write_scene(scene["scene"], data)
+        result.update(ok=True, scene=scene["scene"], character=character["character"], performer=performer,
+                      flagged=scene.get("flagged", []),
+                      warnings=character.get("warnings", []) + ([] if performer else ["performer"]))
+    except Exception as e:  # reported in result.json, which run-scene.ps1 reads
+        result["error"] = str(e)
+        result["traceback"] = traceback.format_exc()
+    result["total_s"] = round(time.monotonic() - start, 1)
+    _write_json(os.path.join(out_dir, "result.json"), result)
+    return result
+
+
+def main() -> int:
+    from .character import WARNINGS as CHARACTER_WARNINGS
+
+    ap = argparse.ArgumentParser(prog="clappereal_scene.combined", description="Film clip -> scene.json + character.json")
+    ap.add_argument("video")
+    ap.add_argument("out_dir")
+    ap.add_argument("--frames", type=int, default=12)
+    args = ap.parse_args()
+    r = run(args.video, args.out_dir, args.frames)
+    if not r["ok"]:
+        print(f"ClappeReal: {r['error']}", file=sys.stderr)
+        return 1
+    print(f"ok {r['scene']} in {r['total_s']} s")
+    for name in r["flagged"]:
+        print(f"warning: {name} does not line up with the video", file=sys.stderr)
+    for name in r["warnings"]:
+        print(f"warning: {WARNINGS.get(name) or CHARACTER_WARNINGS.get(name, name)}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

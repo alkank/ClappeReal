@@ -29,6 +29,22 @@ You need: Windows, Unreal Engine 5.9 with the **MetaHuman Body Tracker** plugin 
 
 Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests`
 
+### The whole scene: video → room + character
+
+You get one Unreal level with Sequence 1's room, Sequence 2's sized gray character standing where the performer stands and moving as they move, and `Film_Camera` following the clip's camera, plus `cover.jpg`: a film frame next to the same frame in Unreal.
+
+First set up the scene tools once as in [scene/README.md](scene/README.md). Then, with Unreal Editor closed:
+
+```powershell
+.\scripts\run-scene.ps1 -Video C:\clips\shot.mp4
+```
+
+It takes about 9 minutes for a 6-second clip ([performance](docs/performance.md)): the room and the performer are read from one reconstruction of the video (about 2–3 minutes), then the editor opens, sizes and animates the character, builds the level, renders the cover and closes. Open `MAP_<clip>_combined` in `Content/ClappeReal/<clip>_<date>_combined/` and press **Simulate**; the cover is in `unreal/ClappeReal/Saved/ClappeReal/<clip>_<date>_combined/`.
+
+- **Best input:** an interior with the floor in view and one performer, as for Sequences 1 and 2.
+- The character stands on the floor under the performer's ankles, or under their hips in a waist-up shot, at the first analysed frame that shows them. It faces the way the performer's shoulders face over the clip. If the performer isn't found, it stands 3 m in front of the camera, facing it, and a warning says so.
+- The room is boxes only, as in Sequence 1: a seated performer's legs can sink into the box of the bench they sit on.
+
 ### Sequence 1: video → scene blockout
 
 You get an Unreal level with untextured, named boxes for the floor, the walls, the windows and doors, and the furniture, in metres, and a `Film_Camera` that follows the camera of the clip. Seen through `Film_Camera`, the boxes sit on the furniture in the video, so you can block out a game level or a shot from a film reference.
@@ -88,6 +104,10 @@ We want to rebuild the look, motion and surroundings of the person in the video 
 ## Screenshots
 
 Results on the test clip (*The Matrix Reloaded*, Seraph's test) and a film clip; the film frames are shown for comparison only.
+
+**The whole scene.** `run-scene.ps1`'s cover: film frame 3 next to the same frame in Unreal through `Film_Camera`, with the room's boxes and the gray character where Seraph sits:
+
+![The whole scene: a film frame next to the Unreal level with the room's boxes and the gray character](assets/screenshots/combined-scene-cover.jpg)
 
 **Sequence 1 · scene blockout.** The floor, the back wall, the window, two benches and the table, as boxes drawn over the film:
 

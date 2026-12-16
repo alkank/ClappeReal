@@ -1,4 +1,4 @@
-"""Run by the editor on every startup: if scripts/run-sequence3.ps1, run-sequence2.ps1 or run-sequence1.ps1 left a request file, start that pipeline.
+"""Run by the editor on every startup: if scripts/run-scene.ps1 or run-sequence1/2/3.ps1 left a request file, start that pipeline.
 
 -ExecutePythonScript can't be used: UE 5.9 closes the editor as soon as the script returns, while the pipeline runs for minutes on ticks.
 """
@@ -18,6 +18,11 @@ if os.path.isfile(REQUEST):
 
     def _start(_delta):
         unreal.unregister_slate_post_tick_callback(_handle)
+        if "combined" in _request:  # the combined level: scripts/run-scene.ps1 already ran stage 1
+            from clappereal import combined_import
+
+            combined_import.run_request(_request, True)
+            return
         if "character" in _request:  # Sequence 2: scripts/run-sequence2.ps1 already measured the performer
             from clappereal import character_import
 

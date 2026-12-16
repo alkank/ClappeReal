@@ -62,6 +62,26 @@ class ValidateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
             write_scene(os.path.join(d, "scene.json"), s)
 
+    def test_scene_without_performer_is_valid(self):
+        self.assertEqual(validate(_scene()), [])
+
+    def test_bad_performer_is_rejected(self):
+        s = _scene()
+        s["performer"] = {"frame": 0, "position": [1, 2], "facing": [0, 1, 0]}
+        errors = validate(s)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("performer", errors[0])
+
+
+    def test_performer_that_is_not_an_object_is_rejected(self):
+        s = _scene()
+        s["performer"] = [1, 2, 0]
+        self.assertEqual(len(validate(s)), 1)
+
+    def test_performer_frame_true_is_rejected(self):
+        s = _scene()
+        s["performer"] = {"frame": True, "position": [1, 2, 0], "facing": [0, 1, 0]}
+        self.assertEqual(len(validate(s)), 1)
 
 if __name__ == "__main__":
     unittest.main()

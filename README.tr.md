@@ -29,6 +29,22 @@ Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** ekl
 
 Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests`
 
+### Bütün sahne: videodan oda + karakter
+
+Tek bir Unreal level'ı elde edersiniz: Sekans 1'in odası, Sekans 2'nin ölçülü gri karakteri oyuncunun durduğu yerde ve onun gibi hareket ederek, klibin kamerasını izleyen `Film_Camera`; ayrıca `cover.jpg`: bir film karesi ve yanında Unreal'daki aynı kare.
+
+Sahne araçlarını bir kez [scene/README.md](scene/README.md) dosyasındaki gibi kurun. Sonra Unreal Editor kapalıyken:
+
+```powershell
+.\scripts\run-scene.ps1 -Video C:\clips\shot.mp4
+```
+
+6 saniyelik bir klip yaklaşık 9 dakika sürer ([performans](docs/performance.md)): oda ve oyuncu videonun tek bir 3B kurulumundan okunur (yaklaşık 2–3 dakika), sonra editör açılır, karakteri boyutlandırıp canlandırır, level'ı kurar, kapağı çizer ve kapanır. `Content/ClappeReal/<klip>_<tarih>_combined/` içindeki `MAP_<klip>_combined` level'ını açıp **Simulate**'e basın; kapak `unreal/ClappeReal/Saved/ClappeReal/<klip>_<tarih>_combined/` içindedir.
+
+- **En iyi girdi:** zemini görünen bir iç mekân ve tek bir oyuncu, Sekans 1 ve 2'deki gibi.
+- Karakter, oyuncuyu gösteren ilk analiz karesinde ayak bileklerinin, belden yukarı çekimde kalçalarının altındaki zemine konur. Klip boyunca oyuncunun omuzlarının baktığı yöne bakar. Oyuncu bulunamazsa kameranın 3 m önünde, kameraya dönük durur ve bir uyarı bunu söyler.
+- Oda, Sekans 1'deki gibi yalnızca kutulardan oluşur: oturan bir oyuncunun bacakları oturduğu bankın kutusuna gömülebilir.
+
 ### Sekans 1: videodan sahne blokajı
 
 Sonuç, metre ölçeğinde zemin, duvarlar, pencere ve kapılar ile mobilya için dokusuz, adlandırılmış kutuların olduğu bir Unreal level'ı ve klipteki kamerayı takip eden bir `Film_Camera`. `Film_Camera`'dan bakınca kutular videodaki mobilyanın üstüne oturur; böylece film referansından bir oyun bölümünün ya da çekimin blokajını çıkarabilirsin.
@@ -90,6 +106,10 @@ Videodaki kişinin görünümünü, hareketlerini ve çevresini aynı 3B sahnede
 ## Ekran görüntüleri
 
 Test klibindeki (*The Matrix Reloaded*, Seraph'ın testi) ve bir film klibindeki sonuçlar; film kareleri yalnızca karşılaştırma için gösterilir.
+
+**Bütün sahne.** `run-scene.ps1`'in kapağı: film karesi 3 ve yanında Unreal'da `Film_Camera`'dan aynı kare; odanın kutuları ve Seraph'ın oturduğu yerde gri karakter:
+
+![Bütün sahne: bir film karesi ve yanında odanın kutuları ile gri karakterin olduğu Unreal level'ı](assets/screenshots/combined-scene-cover.jpg)
 
 **Sekans 1 · sahne blokajı.** Zemin, arka duvar, pencere, iki bank ve masa, filmin üstüne çizilmiş kutular olarak:
 
