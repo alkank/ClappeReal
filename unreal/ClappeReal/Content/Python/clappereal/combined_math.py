@@ -10,11 +10,20 @@ def _yaw(dx: float, dy: float) -> float:
     return math.degrees(math.atan2(dy, dx))
 
 
+def _vec3(v) -> bool:
+    return isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
+
+
+def _valid_performer(p) -> bool:
+    return (isinstance(p, dict) and isinstance(p.get("frame"), int) and not isinstance(p.get("frame"), bool)
+            and _vec3(p.get("position")) and _vec3(p.get("facing")))
+
+
 def target(scene: dict) -> tuple:
     """(position cm, facing yaw deg, frame, found) in Unreal axes: the performer, else 3 m in front of the first
-    camera on the floor, facing it."""
+    camera on the floor, facing it, at the camera's first frame (the shot's start). A malformed performer falls back."""
     performer = scene.get("performer")
-    if performer:
+    if _valid_performer(performer):
         f = to_unreal_dir(performer["facing"])
         return to_unreal(performer["position"]), _yaw(f[0], f[1]), int(performer["frame"]), True
     cam = scene["camera"]["frames"][0]
@@ -23,7 +32,7 @@ def target(scene: dict) -> tuple:
     fx, fy = fx / length, fy / length
     x, y = cam["position"][0] + fx * FALLBACK_DISTANCE_M, cam["position"][1] + fy * FALLBACK_DISTANCE_M
     back = to_unreal_dir([-fx, -fy, 0.0])
-    return to_unreal([x, y, 0.0]), _yaw(back[0], back[1]), 0, False
+    return to_unreal([x, y, 0.0]), _yaw(back[0], back[1]), int(cam["frame"]), False
 
 
 def facing_yaw(right_minus_left: tuple) -> float:

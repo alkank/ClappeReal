@@ -31,6 +31,15 @@ class TargetTests(unittest.TestCase):
         self.assertEqual((frame, found), (0, False))
 
 
+    def test_fallback_uses_the_shots_first_frame(self):
+        camera = {"frames": [dict(CAMERA["frames"][0], frame=400)]}
+        self.assertEqual(target({"camera": camera})[2], 400)
+
+    def test_malformed_performer_falls_back(self):
+        for bad in ({"frame": 3, "position": [1, 2], "facing": [0, 1, 0]}, {"position": [1, 2, 0], "facing": [0, 1, 0]},
+                    {"frame": True, "position": [1, 2, 0], "facing": [0, 1, 0]}, [1, 2, 0]):
+            self.assertFalse(target({"camera": CAMERA, "performer": bad})[3], bad)
+
 class FacingTests(unittest.TestCase):
     def test_facing_yaw(self):
         self.assertAlmostEqual(facing_yaw((0, 1, 0)), 0.0)

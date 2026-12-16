@@ -73,5 +73,15 @@ class ValidateTests(unittest.TestCase):
         self.assertIn("performer", errors[0])
 
 
+    def test_performer_that_is_not_an_object_is_rejected(self):
+        s = _scene()
+        s["performer"] = [1, 2, 0]
+        self.assertEqual(len(validate(s)), 1)
+
+    def test_performer_frame_true_is_rejected(self):
+        s = _scene()
+        s["performer"] = {"frame": True, "position": [1, 2, 0], "facing": [0, 1, 0]}
+        self.assertEqual(len(validate(s)), 1)
+
 if __name__ == "__main__":
     unittest.main()
