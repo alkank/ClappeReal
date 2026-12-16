@@ -44,7 +44,8 @@ def size_mesh(src: str, dst: str, scales: dict):
         unreal.EditorAssetLibrary.delete_asset(dst)
     unreal.EditorAssetLibrary.duplicate_asset(src, dst)
     mesh = unreal.load_asset(dst)
-    if not scales:
+    if not scales:  # the plain copy must reach the disk too, or a reopened level has no body
+        unreal.EditorAssetLibrary.save_asset(dst, only_if_is_dirty=False)
         return mesh
     BW, Q = unreal.GeometryScript_BoneWeights, unreal.GeometryScript_MeshQueries
     dm = unreal.DynamicMesh()
