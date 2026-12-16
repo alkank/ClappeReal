@@ -57,6 +57,20 @@ class LocateTests(unittest.TestCase):
         p = locate([hips, _standing((1.0, 3, 0.9), (1.2, 3, 0.9))], [0, 11], I3, ZERO)
         self.assertEqual(p["frame"], 11)
 
+    def test_facing_from_shoulders_over_noisy_hips(self):  # Seraph: the hips' depth was 0.43 m off over 0.15 m
+        kp = _kp(left_hip=(1.0, 3, 0.9), right_hip=(1.15, 3.43, 0.9), left_ankle=(1.0, 3, 0), right_ankle=(1.2, 3, 0),
+                 left_shoulder=(0.8, 3, 1.4), right_shoulder=(1.25, 3, 1.4))
+        p = locate([kp], [0], I3, ZERO)
+        np.testing.assert_allclose(p["facing"], [0, 1, 0], atol=1e-6)
+
+    def test_facing_is_the_median_over_frames(self):
+        straight = _kp(left_shoulder=(0.8, 3, 1.4), right_shoulder=(1.25, 3, 1.4))
+        turned = _kp(left_shoulder=(1.0, 2.8, 1.4), right_shoulder=(1.0, 3.25, 1.4))
+        frames = [_standing((1.0, 3, 0.9), (1.2, 3.5, 0.9)), straight, turned, straight]
+        p = locate(frames, [0, 11, 22, 33], I3, ZERO)
+        self.assertEqual(p["frame"], 0)
+        np.testing.assert_allclose(p["facing"], [0, 1, 0], atol=1e-6)
+
     def test_none_when_never_found(self):
         self.assertIsNone(locate([None, _kp(left_hip=(1, 3, 1), left_ankle=(1, 3, 0))], [0, 11], I3, ZERO))
 

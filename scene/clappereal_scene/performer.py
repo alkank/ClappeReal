@@ -3,38 +3,56 @@ import numpy as np
 
 from .character import KEYPOINTS
 
-_I = {n: KEYPOINTS.index(n) for n in ("left_ankle", "right_ankle", "left_hip", "right_hip")}
+_I = {n: KEYPOINTS.index(n) for n in ("left_ankle", "right_ankle", "left_hip", "right_hip",
+                                      "left_shoulder", "right_shoulder")}
 
 
-def _place(kp, R, t, feet_from: tuple) -> dict | None:
-    """position (the midpoint of feet_from, dropped to z = 0) and facing (up x (right hip - left hip), flat), or
-    None when a needed joint is missing."""
+def _joints(kp, names: tuple, R, t):
+    """The named joints in the world, or None when one is missing."""
     if kp is None:
         return None
     kp = np.asarray(kp, float)
-    names = set(feet_from) | {"left_hip", "right_hip"}
     if any(np.isnan(kp[_I[n]]).any() for n in names):
         return None
-    w = {n: kp[_I[n]] @ R.T + t for n in names}
-    feet = sum(w[n] for n in feet_from) / len(feet_from)
-    facing = np.cross([0.0, 0.0, 1.0], w["right_hip"] - w["left_hip"])
-    facing[2] = 0.0
-    length = np.linalg.norm(facing)
-    if length < 1e-6:
-        return None
-    return {"position": [float(feet[0]), float(feet[1]), 0.0], "facing": [float(v) for v in facing / length]}
+    return [kp[_I[n]] @ R.T + t for n in names]
+
+
+def _facing(keypoints_3d: list, R, t) -> list | None:
+    """up x (right - left), flat: the median over all frames of the shoulders' direction, else the hips'.
+
+    A pair's depth is the noisy part of the reconstruction; the shoulders are twice as far apart as the hips, so
+    their direction errs half as much, and the median drops the frames where it still went wrong.
+    """
+    for pair in (("left_shoulder", "right_shoulder"), ("left_hip", "right_hip")):
+        dirs = []
+        for kp in keypoints_3d:
+            j = _joints(kp, pair, R, t)
+            if j is None:
+                continue
+            v = np.cross([0.0, 0.0, 1.0], j[1] - j[0])[:2]
+            if np.linalg.norm(v) > 1e-6:
+                dirs.append(v / np.linalg.norm(v))
+        if dirs:
+            m = np.median(np.array(dirs), axis=0)
+            if np.linalg.norm(m) > 1e-6:
+                m = m / np.linalg.norm(m)
+                return [float(m[0]), float(m[1]), 0.0]
+    return None
 
 
 def locate(keypoints_3d: list, frames_used: list[int], R: list, t: list) -> dict | None:
-    """The first analysed frame with both ankles and both hips, mapped to the world (p @ R.T + t); in a waist-up
-    shot that never shows the ankles, the first frame with both hips, the hips' midpoint dropped to the floor.
-
-    position in metres on the floor (z = 0); facing flattened and normalised. None when no frame has both hips.
+    """position: the first analysed frame with both ankles, their midpoint dropped to the floor (z = 0); in a
+    waist-up shot that never shows them, the first frame with both hips, their midpoint dropped to the floor.
+    facing: see _facing. Points are mapped to the world with p @ R.T + t. None when either is not found.
     """
     R, t = np.asarray(R, float), np.asarray(t, float)
-    for feet_from in (("left_ankle", "right_ankle"), ("left_hip", "right_hip")):
+    facing = _facing(keypoints_3d, R, t)
+    if facing is None:
+        return None
+    for pair in (("left_ankle", "right_ankle"), ("left_hip", "right_hip")):
         for kp, frame in zip(keypoints_3d, frames_used):
-            placed = _place(kp, R, t, feet_from)
-            if placed:
-                return {"frame": int(frame), **placed}
+            j = _joints(kp, pair, R, t)
+            if j is not None:
+                feet = (j[0] + j[1]) / 2
+                return {"frame": int(frame), "position": [float(feet[0]), float(feet[1]), 0.0], "facing": facing}
     return None
