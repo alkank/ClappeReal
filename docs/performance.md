@@ -33,6 +33,19 @@ Takeaways:
 - After the table fix (stage 1 alone, 100.4 s): table 0.73 IoU with a 0.60 m deep box (was 1.03 m), benches 0.70 and 0.76, window 0.74, floor 0.018 m. Only the back wall is flagged. Object scores now compare the box with the filled outline of the object's mask, because a table's mask has gaps between its legs.
 
 
+## The whole scene: video → room + character
+
+`run-scene.ps1`: stage 1 runs Sequence 1's scene and Sequence 2's measurements on one reconstruction and places the performer; stage 2 is Sequence 2's sizing, solves and exports, then Sequence 1's level with the character in it and the cover (a scene capture through `Film_Camera`). Times are from `runs.jsonl` (`"kind": "combined"`); editor start and shutdown are not counted.
+
+| Run | Clip | Stage 1 (scene + measure) | Ingest | Body solve | Exports | Face solve | Level | Cover | Total | Machine |
+|---|---|---|---|---|---|---|---|---|---|---|
+| seraph_test_20261216_093329_combined | 6.0 s, 144 frames | 2:38 | 0:08 | 5:42 | 0:04 | 0:04 | 0:03 | 0:02 | 8:44 | 12th Gen Intel(R) Core(TM) i7-12700H, 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB |
+
+Takeaways:
+
+- Reading the clip once for both the room and the performer costs about as much as Sequence 2's measuring alone; the body solve is still most of the time.
+- `seraph_test`: the ankles are never in frame, so the character was placed under the hips (frame 3); facing from the shoulders, since the hips' depth was about 40 cm off in that frame.
+
 ## Sequence 2: video → sized character
 
 Stage 1 measures the performer (MapAnything for scale, Grounding DINO + SAM 2 for the person, ViTPose for the joints, 12 frames); stage 2 is Sequence 3's ingest and body solve, plus sizing the mannequin, a second export onto the plain mannequin, a face-only solve and the level. Times are from `runs.jsonl` (`"kind": "character"`); stage 1 loads its models from the local cache, and editor start and shutdown (about 1 minute with `run-sequence2.ps1`) are not counted.
