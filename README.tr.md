@@ -8,6 +8,13 @@
 
 ![ClappeReal konsepti. Solda film karesi, sağda aynı sahnenin gri 3B model görünümü.](assets/ClappeReal-cover.png)
 
+![Unreal Engine](https://img.shields.io/badge/unrealengine-%23313131.svg?style=for-the-badge&logo=unrealengine&logoColor=white)
+**![Unity](https://img.shields.io/badge/unity-%23000000.svg?style=for-the-badge&logo=unity&logoColor=white)**
+![Blender](https://img.shields.io/badge/blender-%23F5792A.svg?style=for-the-badge&logo=blender&logoColor=white)
+![Python](https://img.shields.io/badge/python-%233670A0.svg?style=for-the-badge&logo=python&logoColor=ffdd54)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=alkank_ClappeReal&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=alkank_ClappeReal)
+
 ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine sahnesine taşımayı hedefliyor. İlk adım, videodaki kişinin vücut hareketlerini hazır bir karaktere otomatik aktarmak.
 
 **Durum.** Her sekans için bir komut, toplam üç. **Sekans 1, ilk sürüm:** bir iç mekân klibi, odanın düzenlenebilir blokajına (zemin, duvarlar, pencereler, mobilya) ve film kamerasının hareketine dönüşüyor; test klibinde banklar, masa ve pencere filmle örtüşüyor, yeniden kurulan duvar gürültülü olduğu için arka duvar uyarı veriyor, o yüzden uyarılara bak. **Sekans 2, ilk sürüm:** gri manken oyuncuya göre boyutlandırılıyor ve gri bir başa oyuncunun yüz animasyonu ekleniyor; test klibinde yalnızca kollar ve omurga ölçülebildi, bu yüzden manken orada kendi oranlarında kalıyor, gerçek görüntüden boyutlandırma için hâlâ temiz, tüm vücudun göründüğü bir klip gerekiyor. **Sekans 3 çalışıyor:** 3–5 saniyelik bir klip, standart UE manken iskeletinde bir gövde animasyonuna ve bu animasyonu kaynak videonun yanında oynatan bir sahneye dönüşüyor. Üçü de ayarlanmadıkları üç film klibinde de çalıştırıldı; bkz. [film testleri](docs/film-tests.md). Yukarıdaki kapak, hedeflenen dönüşümü gösteren bir konsept çalışmasıdır.
