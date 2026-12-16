@@ -39,3 +39,15 @@ def place_actor(target_xy: tuple, target_yaw: float, anim_feet_xy: tuple, anim_y
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     ax, ay = anim_feet_xy
     return target_xy[0] - (ax * c - ay * s), target_xy[1] - (ax * s + ay * c), yaw
+
+
+COVER_WIDTH = 1280
+
+
+def cover_view(camera: dict, frame: int) -> tuple:
+    """(horizontal field of view in degrees, width, height) of the cover image: the focal length of the camera
+    frame nearest to the cover frame, on the scene's sensor."""
+    nearest = min(camera["frames"], key=lambda f: abs(f["frame"] - frame))
+    width_mm = float(camera["sensor_width_mm"])
+    fov = math.degrees(2 * math.atan(width_mm / (2 * float(nearest["focal_mm"]))))
+    return fov, COVER_WIDTH, round(COVER_WIDTH * float(camera["sensor_height_mm"]) / width_mm)

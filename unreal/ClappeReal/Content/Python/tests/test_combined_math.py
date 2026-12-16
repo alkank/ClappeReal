@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal.combined_math import facing_yaw, place_actor, target  # noqa: E402
+from clappereal.combined_math import cover_view, facing_yaw, place_actor, target  # noqa: E402
 
 CAMERA = {"frames": [{"frame": 0, "position": [0, 0, 1.8], "forward": [0, 1, 0.1], "up": [0, 0, 1], "focal_mm": 20}]}
 
@@ -47,6 +47,20 @@ class PlaceActorTests(unittest.TestCase):
 
     def test_place_actor_without_turn_moves_only(self):
         self.assertEqual(tuple(round(v, 6) for v in place_actor((100, 50), 30.0, (0, 0), 30.0)), (100.0, 50.0, 0.0))
+
+
+
+class CoverViewTests(unittest.TestCase):
+    CAMERA = {"sensor_width_mm": 36.0, "sensor_height_mm": 20.25, "frames": [
+        {"frame": 0, "focal_mm": 18.0}, {"frame": 11, "focal_mm": 36.0}]}
+
+    def test_field_of_view_from_the_nearest_frames_focal(self):
+        fov, _, _ = cover_view(self.CAMERA, 9)  # frame 11 is nearer than 0
+        self.assertAlmostEqual(fov, math.degrees(2 * math.atan(36.0 / (2 * 36.0))), places=4)
+
+    def test_image_has_the_sensors_shape(self):
+        _, width, height = cover_view(self.CAMERA, 0)
+        self.assertEqual((width, height), (1280, 720))
 
 
 if __name__ == "__main__":
