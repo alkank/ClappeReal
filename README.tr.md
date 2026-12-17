@@ -51,6 +51,24 @@ Stage 1'in modelleri yüklenirken yaklaşık 5 GB boş RAM (ve sayfa dosyası) d
 
 Aşağıdaki komutlar gözetimsiz çalıştırmalar için çalışmaya devam eder.
 
+## Unity
+
+Aynı bütün sahne, Unreal olmadan Unity 6'da: odanın gri kutuları, film kamerasının hareketiyle `Film_Camera` ve oyuncunun ölçülerine göre boyutlanıp onun gibi hareket eden gri bir manken. Hareket [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body)'den gelir ve Humanoid animasyon klibi olarak kaydedilir; yani herhangi bir humanoid karakter oynatabilir.
+
+1. Bu repoyu klonlayın. Aşama 1, klonun `scene/` klasöründen çalışır.
+2. Unity 6 projenizde: Window ▸ Package Manager ▸ + ▸ *Install package from git URL...* ve `https://github.com/alkank/ClappeReal.git?path=unity/com.clappereal.unity` girin.
+3. Tools ▸ ClappeReal ▸ *Settings...*: klonunuzu seçin. `ProjectSettings/ClappeReal.json` dosyasına kaydedilir.
+4. Tools ▸ ClappeReal ▸ *Set up stage 1...* bir kez çalıştırın ([uv](https://docs.astral.sh/uv/) ve git gerekir). Aşama 1'i ve SAM 3D Body'nin kodunu bir komut penceresinde kurar.
+5. SAM 3D Body'nin modeli Hugging Face'te erişim izni ister: [facebook/sam-3d-body-vith](https://huggingface.co/facebook/sam-3d-body-vith) sayfasından erişim isteyin; izin gelince klonunuzda `scene\.venv\Scripts\hf.exe auth login` çalıştırın.
+
+Sonra Tools ▸ ClappeReal ▸ *Whole scene from video...* seçip bir klip seçin. Aşama 1 editörün yanında, İptal düğmeli bir ilerleme çubuğunun arkasında çalışır (6 GB kartta 6 saniyelik klip için yaklaşık 5 dakika). Ardından sahne `Assets/ClappeReal/<klip>_<tarih>/` içinde bir özet ve `cover.jpg` ile açılır (film karesi ile `Film_Camera`'dan aynı kare yan yana). Play'e basın: manken ve kamera klibi izler.
+
+Built-in render pipeline ve URP'de düz gri malzemeler gelir. HDRP henüz desteklenmiyor: sahne kurulur ama malzemeler yanlış görünebilir ve kapak görseli üretilmez.
+
+Neler beklenmeli: hareket klibin en uzun çekimini kapsar. Oyuncunun görünmediği yerlerde manken son pozunu korur. Zeminin görünmediği yerlerde sahne kamerasının yüksekliği kayabilir; bu durumda kamera ayaklar yerde kalacak şekilde alçaltılır ve odanın yatay kenarları filmden biraz kayabilir.
+
+Testler: `unity/ClappeRealSample` projesini açın (Unity 6000.7) ve Window ▸ General ▸ Test Runner'da EditMode testlerini çalıştırın.
+
 ## Çalıştırma
 
 Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** eklentisi (motora kurulu), 6 GB+ belleği olan bir ekran kartı.

@@ -115,3 +115,20 @@ Takeaways:
 - SAM 3D Body runs the MHR body model from the `mhr_model.pt` in the checkpoint (`MOMENTUM_ENABLED` set), so neither the `mhr` package nor PyMomentum is installed.
 
 In the pipeline (`combined --motion`, seraph_test, 141 frames): person boxes 62 s, poses 52 s, about **2 minutes** for the motion step on top of stage 1's 2.5 minutes. The model's joints land on ViTPose's keypoints within 0.10 of the box height on all 141 frames (median 0.012).
+
+## Unity: whole scene from video
+
+Tools ▸ ClappeReal ▸ *Whole scene from video...* (stage 1 with `--motion` beside the editor, then the scene, the cover and the summary), measured on 2026-12-18 on the same machine (6 GB GPU, 16 GB RAM), Unity 6000.7 in batch mode with graphics:
+
+| Clip | Stage 1 total | Motion step (boxes + poses) | Frames in the motion | Missing frames | Joints within 0.10 of the box height | By eye |
+|---|---|---|---|---|---|---|
+| seraph_test (path `My Clips\take[1] ç.mp4`) | 322 s | 64 s + 61 s | 141 | 0 | 141 / 141 | sits on the table, stands and walks like Seraph; at the end of the shot about a chin height low |
+| parasite | 241 s | 38 s + 39 s | 84 | 0 | 84 / 84 | the foreground man, seen from behind, in his place |
+| bane | 290 s | 57 s + 53 s | 121 | 0 | 68 / 103 | follows the largest person: the blurred man filling the left of the frame |
+| dune | 232 s | 33 s + 16 s | 78 | 29 | 1 / 6 | a crowd with no clear performer: the mannequin does not line up with anyone |
+
+Takeaways:
+
+- A run takes 4–5.5 minutes; the motion step adds about 1–2 minutes to stage 1.
+- The performer is the largest person in the first frame of the shot. In crowds and over-the-shoulder shots that is often not the person you mean; there is no way to pick another one yet.
+- The joint check only counts frames where ViTPose found at least five sure keypoints, so a low count (dune: 6) means the person was mostly unseen, not only that the pose was wrong.
