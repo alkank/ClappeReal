@@ -45,9 +45,15 @@ def request_for(kind: str, video: str, out_dir: str, time: str, keep_open: bool)
     return r
 
 
-def restart_command(script_path: str, video: str, project: str) -> list:
+def engine_root(engine_dir: str) -> str:
+    """The engine install folder (what the scripts' -Engine takes) from Unreal's .../UE_5.9/Engine/ path."""
+    path = engine_dir.replace("\\", "/").rstrip("/")
+    return path[:-len("/Engine")] if path.lower().endswith("/engine") else path
+
+
+def restart_command(script_path: str, video: str, project: str, engine: str, editor_pid: int) -> list:
     return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script_path,
-            "-Video", video, "-Project", project, "-KeepOpen"]
+            "-Video", video, "-Project", project, "-Engine", engine, "-EditorPid", str(editor_pid), "-KeepOpen"]
 
 
 def cover_command(python: str, video: str, frame: int, unreal_png: str, out_jpg: str) -> list:

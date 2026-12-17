@@ -21,6 +21,9 @@ def settings_path() -> str:
 
 
 def current_settings() -> plugin_settings.Settings:
+    unreadable = plugin_settings.read_error(settings_path())
+    if unreadable:
+        unreal.log_warning(f"ClappeReal: {unreadable}")
     return plugin_settings.load(settings_path(), plugin_dir())
 
 

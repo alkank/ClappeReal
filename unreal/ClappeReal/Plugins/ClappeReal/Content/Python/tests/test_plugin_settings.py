@@ -51,6 +51,27 @@ class SettingsTest(unittest.TestCase):
             fh.write('{"mode": "fast"}')
         self.assertEqual(ps.load(self.file, self.plugin).mode, "auto")
 
+    def test_windows_backslashes_in_folder(self):
+        os.makedirs(os.path.dirname(self.file))
+        for typed, want in (('C:\\Users\\me\\ClappeReal', "C:/Users/me/ClappeReal"),
+                            ('C:\\tools\\new', "C:/tools/new"),
+                            ('C:\\\\tools\\\\new', "C:/tools/new"),
+                            ("C:/tools/new", "C:/tools/new")):
+            with open(self.file, "w", encoding="utf-8") as fh:
+                fh.write('{"folder": "%s", "mode": "restart"}' % typed)
+            s = ps.load(self.file, self.plugin)
+            self.assertEqual((s.folder, s.mode), (want, "restart"), typed)
+
+    def test_read_error_names_the_problem(self):
+        self.assertIsNone(ps.read_error(self.file))  # no file: defaults, nothing to report
+        os.makedirs(os.path.dirname(self.file))
+        with open(self.file, "w") as fh:
+            fh.write("{not json")
+        self.assertIn(self.file, ps.read_error(self.file))
+        with open(self.file, "w") as fh:
+            fh.write('{"folder": "C:/x", "mode": "auto"}')
+        self.assertIsNone(ps.read_error(self.file))
+
     def test_default_folder_in_the_repo(self):
         self._repo()
         self.assertEqual(os.path.normpath(ps.default_folder(self.plugin)), os.path.normpath(self.root))

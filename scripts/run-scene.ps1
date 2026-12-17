@@ -9,6 +9,7 @@ param(
     [string]$Engine = $(if ($env:UE_5_9_ROOT) { $env:UE_5_9_ROOT } else { Join-Path $HOME "Epic Games\UE_5.9" }),
     [string]$Python,  # default: scene\.venv next to this script
     [string]$Project,  # default: the sample project unreal\ClappeReal
+    [int]$EditorPid,  # with -KeepOpen: the plugin's editor, waited on until it closes
     [switch]$KeepOpen  # the plugin's restart path: wait for the editor to close, then reopen it on -Project
 )
 $ErrorActionPreference = "Stop"
@@ -22,13 +23,18 @@ $saved = Join-Path (Split-Path $project) "Saved\ClappeReal"
 $result = Join-Path $saved "last_run.json"
 $request = Join-Path $saved "request.json"
 
-if (-not (Test-Path $editor)) { Write-Error "Unreal Editor not found: $editor (pass its path with -Engine)"; exit 1 }
-if (-not (Test-Path $Python)) { Write-Error "Scene Python not found: $Python (set it up as in scene\README.md, or pass -Python)"; exit 1 }
-if ($KeepOpen) {
-    if (-not (Wait-EditorClosed)) { Write-Error "Unreal Editor did not close; nothing was run."; exit 1 }
+if ($KeepOpen) {  # the user's editor is closing: from here on every failure must reach them
+    if (-not (Test-Path $editor)) { Stop-KeepOpenConsole "Unreal Editor not found: $editor" }
+    if (-not (Wait-EditorClosed $EditorPid)) { Stop-KeepOpenConsole "Unreal Editor did not close; nothing was run." }
     Start-EditorWatchdog $editor $project $request
-} elseif (Get-Process UnrealEditor -ErrorAction SilentlyContinue) {
-    Write-Error "Unreal Editor is running. Close it and retry: stage 1 needs the whole GPU."; exit 1
+    if (-not (Test-Path $Python)) {
+        Stop-KeepOpen "ClappeReal: stage 1 is not set up ($Python not found). Run Tools > ClappeReal > Set up stage 1." $editor $project $request }
+} else {
+    if (-not (Test-Path $editor)) { Write-Error "Unreal Editor not found: $editor (pass its path with -Engine)"; exit 1 }
+    if (-not (Test-Path $Python)) { Write-Error "Scene Python not found: $Python (set it up as in scene\README.md, or pass -Python)"; exit 1 }
+    if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) {
+        Write-Error "Unreal Editor is running. Close it and retry: stage 1 needs the whole GPU."; exit 1
+    }
 }
 # -LiteralPath: a name such as take[1].mp4 is a file name, not a wildcard.
 if ($KeepOpen -and -not (Test-Path -LiteralPath $Video)) { Stop-KeepOpen "ClappeReal: video not found: $Video" $editor $project $request }
@@ -58,11 +64,11 @@ if (-not $KeepOpen) {  # never touch the recovery data of a user's own editor se
 }
 # Leave a request; the project's init_unreal.py reads it on startup, builds the level and closes the editor.
 $request = Join-Path $saved "request.json"
-@{ video = $videoPath; combined = $stage1.Replace("\", "/"); time = $time; keep_open = [bool]$KeepOpen } | ConvertTo-Json | Set-Content $request -Encoding UTF8
+@{ video = $videoPath; combined = $stage1.Replace("\", "/"); time = $time; keep_open = [bool]$KeepOpen } | ConvertTo-Json | Set-Content -LiteralPath $request -Encoding UTF8
 
 Write-Host "ClappeReal scene: building the level in Unreal (about 8 minutes)..."
 if ($KeepOpen) {  # the editor builds the level, composes the cover and shows the summary itself
-    Start-Process $editor -ArgumentList "`"$project`""
+    Start-UserEditor $editor $project $request
     Write-Host "Unreal Editor is starting; it opens the finished level when it is built."
     exit 0
 }

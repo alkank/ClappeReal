@@ -44,10 +44,15 @@ class JobsTest(unittest.TestCase):
             "result": "C:/proj/Saved/ClappeReal/clip_x/result.json", "time": TIME, "keep_open": True})
 
     def test_restart_command_keeps_the_path_whole(self):
-        cmd = jobs.restart_command("C:/c/scripts/run-scene.ps1", VIDEO, "C:/My Proj/P.uproject")
+        cmd = jobs.restart_command("C:/c/scripts/run-scene.ps1", VIDEO, "C:/My Proj/P.uproject",
+                                   "C:/Program Files/Epic Games/UE_5.9", 4242)
         self.assertEqual(cmd, ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                                "C:/c/scripts/run-scene.ps1", "-Video", VIDEO, "-Project", "C:/My Proj/P.uproject",
-                               "-KeepOpen"])
+                               "-Engine", "C:/Program Files/Epic Games/UE_5.9", "-EditorPid", "4242", "-KeepOpen"])
+
+    def test_engine_root_from_engine_dir(self):
+        self.assertEqual(jobs.engine_root("C:/Program Files/Epic Games/UE_5.9/Engine/"), "C:/Program Files/Epic Games/UE_5.9")
+        self.assertEqual(jobs.engine_root("D:\\UE\\Engine"), "D:/UE")
 
     def test_cover_command(self):
         self.assertEqual(jobs.cover_command("p", VIDEO, 3, "u.png", "c.jpg"),

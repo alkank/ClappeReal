@@ -23,16 +23,33 @@ def default_folder(plugin_dir: str):
     return None
 
 
+def _read(path: str) -> dict:
+    """The file as a dict. Windows paths are typed by hand here, so any backslash (C:\\x or C:\\\\x) is read as /."""
+    with open(path, encoding="utf-8-sig") as fh:
+        text = fh.read()
+    loaded = json.loads(text.replace("\\\\", "/").replace("\\", "/"))
+    if not isinstance(loaded, dict):
+        raise ValueError("not a JSON object")
+    return loaded
+
+
+def read_error(path: str):
+    """Why the settings file can't be read (so the defaults are used), or None if it is fine or missing."""
+    if not os.path.isfile(path):
+        return None
+    try:
+        _read(path)
+    except (OSError, ValueError) as e:
+        return f"Couldn't read {path} ({e}); using the defaults."
+    return None
+
+
 def load(path: str, plugin_dir: str) -> Settings:
     """Never raises: a missing or broken file gives the defaults."""
-    data = {}
     try:
-        with open(path, encoding="utf-8-sig") as fh:
-            loaded = json.load(fh)
-        if isinstance(loaded, dict):
-            data = loaded
+        data = _read(path)
     except (OSError, ValueError):
-        pass
+        data = {}
     folder = data.get("folder") if isinstance(data.get("folder"), str) and data.get("folder") else None
     mode = data.get("mode") if data.get("mode") in MODES else "auto"
     return Settings(folder=folder or default_folder(plugin_dir), mode=mode)
@@ -41,7 +58,7 @@ def load(path: str, plugin_dir: str) -> Settings:
 def save(path: str, s: Settings) -> None:
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
-        json.dump(asdict(s), fh, indent=2)
+        json.dump(asdict(s), fh, indent=2, ensure_ascii=False)
 
 
 def python_exe(folder: str) -> str:

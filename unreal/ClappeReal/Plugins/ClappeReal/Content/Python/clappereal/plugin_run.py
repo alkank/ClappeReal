@@ -127,7 +127,8 @@ def _restart(kind: str, video: str, folder: str) -> bool:
         unreal.log("ClappeReal: not saved; the editor stays open and nothing was run")
         return False
     project = unreal.Paths.convert_relative_path_to_full(unreal.Paths.get_project_file_path())
-    subprocess.Popen(jobs.restart_command(plugin_settings.script(folder, kind), video, project),
+    engine = jobs.engine_root(unreal.Paths.convert_relative_path_to_full(unreal.Paths.engine_dir()))
+    subprocess.Popen(jobs.restart_command(plugin_settings.script(folder, kind), video, project, engine, os.getpid()),
                      creationflags=CREATE_NEW_CONSOLE)
     unreal.SystemLibrary.quit_editor()
     return True
@@ -142,7 +143,8 @@ def start(kind: str) -> None:
     if kind != "animation":
         problem = plugin_settings.check_folder(settings.folder)
         if problem:
-            _say(problem)
+            unreadable = plugin_settings.read_error(plugin_finish.settings_path())
+            _say(problem + (f"\n\n{unreadable}" if unreadable else ""))
             return
     video = pick_video()
     if not video:
@@ -184,5 +186,5 @@ def open_settings() -> None:
     if not os.path.isfile(path):
         plugin_settings.save(path, settings)
     _say(f"ClappeReal folder: {settings.folder or '(not set)'}\nStage 1 mode: {settings.mode} "
-         f"({' / '.join(plugin_settings.MODES)})\n\nEdit and save: {path}")
+         f"({' / '.join(plugin_settings.MODES)})\n\nEdit and save: {path}\n(Windows paths are fine: C:\\clones\\ClappeReal)")
     os.startfile(path)
