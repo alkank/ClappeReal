@@ -156,8 +156,8 @@ namespace ClappeReal.Editor
 
     public class SettingsWindow : EditorWindow
     {
-        string dir;
-        string folder;
+        [SerializeField] string dir;
+        [SerializeField] string folder;
 
         public static void Open(string projectSettingsDir)
         {

@@ -23,6 +23,7 @@ BUDGET_S = 600
 MIN_IOU = 0.3
 SMOOTH_WINDOW = 5
 KEYPOINT_SCORE = 0.3
+MIN_AREA_RATIO = 0.6  # a box between 0.6x and 1/0.6x the last one's area can be the same person
 STANDING = 0.7  # hips at least this share of the rest leg length above the soles: standing
 COCO_FROM_MHR70 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 62, 41, 9, 10, 11, 12, 13, 14]  # COCO-17 order in MHR70 keypoints
 ACCESS_ERRORS = {"GatedRepoError", "LocalTokenNotFoundError", "RepositoryNotFoundError"}
@@ -43,6 +44,25 @@ def _is_access_error(e: BaseException) -> bool:
     return any(c.__name__ in ACCESS_ERRORS for c in type(e).__mro__)
 
 
+def check_access() -> None:
+    """Before stage 1 spends minutes on the room: SAM 3D Body's code is set up and its gated checkpoint is reachable."""
+    from huggingface_hub import auth_check
+
+    from .models import SAM3D_BODY_DIR
+    if not os.path.isdir(os.path.join(SAM3D_BODY_DIR, "sam_3d_body")):
+        raise RuntimeError(f"SAM 3D Body's code is missing ({SAM3D_BODY_DIR}): run Set up stage 1 again")
+    try:
+        auth_check(f"facebook/sam-3d-body-{BACKBONE}")
+    except Exception as e:
+        if _is_access_error(e):
+            raise RuntimeError(access_message()) from e
+        raise
+
+
+def _area(b) -> float:
+    return (b[2] - b[0]) * (b[3] - b[1])
+
+
 def iou(a, b) -> float:
     x1, y1, x2, y2 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
     inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)
@@ -51,8 +71,9 @@ def iou(a, b) -> float:
 
 
 def track(per_frame: dict, first=None) -> tuple[dict, list[int]]:
-    """Follow one person: each frame keeps the box overlapping the last kept box most (no overlap above MIN_IOU: the
-    frame is missing and the last box stays). Without `first`, the largest box of the first frame starts the track."""
+    """Follow one person: each frame keeps the box overlapping the last kept box most. A box overlapping less than
+    MIN_IOU, or of a much different size (someone crossing in front), is not the performer: the frame is missing and
+    the last box stays. Without `first`, the largest box of the first frame starts the track."""
     boxes, missing, prev = {}, [], first
     for f in sorted(per_frame):
         cands = [list(map(float, b)) for b in per_frame[f]]
@@ -60,9 +81,10 @@ def track(per_frame: dict, first=None) -> tuple[dict, list[int]]:
             if not cands:
                 missing.append(f)
                 continue
-            best = max(cands, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+            best = max(cands, key=_area)
         else:
-            best = max(cands, key=lambda b: iou(b, prev), default=None)
+            same = [b for b in cands if MIN_AREA_RATIO <= _area(b) / _area(prev) <= 1 / MIN_AREA_RATIO]
+            best = max(same, key=lambda b: iou(b, prev), default=None)
             if best is None or iou(best, prev) < MIN_IOU:
                 missing.append(f)
                 continue

@@ -6,9 +6,9 @@ namespace ClappeReal.Editor
     /// <summary>The end-of-run summary, with the cover and stage 1's folder one click away.</summary>
     public class SummaryWindow : EditorWindow
     {
-        string text;
-        string cover;
-        string outDir;
+        [SerializeField] string text;
+        [SerializeField] string cover;
+        [SerializeField] string outDir;
         Vector2 scroll;
 
         public static void Open(string text, string cover, string outDir)

@@ -68,6 +68,28 @@ namespace ClappeReal.Editor.Tests
         }
 
         [Test]
+        public void SummaryText_MotionFailed_NamesTheError()
+        {
+            var result = new Stage1Result { ok = true, warnings = new[] { "motion_failed" }, motion_error = "CUDA out of memory" };
+            string text = Jobs.SummaryText(result, new BuildResult { ScenePath = "Assets/a.unity" }, null, null);
+            StringAssert.Contains("Warning: the body motion could not be made; the scene is built without it", text);
+            StringAssert.Contains("Motion error: CUDA out of memory", text);
+        }
+
+        /// <summary>Pressing Play reloads the editor's scripts: unserialized window fields would come back empty.</summary>
+        [TestCase(typeof(SummaryWindow), "text", "cover", "outDir")]
+        [TestCase(typeof(SettingsWindow), "dir", "folder")]
+        public void Windows_KeepTheirFieldsOverADomainReload(System.Type window, params string[] fields)
+        {
+            foreach (string name in fields)
+            {
+                var f = window.GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                Assert.IsNotNull(f, name);
+                Assert.IsTrue(f.IsDefined(typeof(UnityEngine.SerializeField), false), name);
+            }
+        }
+
+        [Test]
         public void SummaryText_Failure()
         {
             var result = new Stage1Result { ok = false, error = "No person found in the shot" };

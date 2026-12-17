@@ -16,6 +16,7 @@ namespace ClappeReal.Editor
         public string scene;
         public string character;
         public string motion;
+        public string motion_error;
         public string[] warnings;
         public Dictionary<string, float> timings_s;
         public float? total_s;
@@ -36,6 +37,7 @@ namespace ClappeReal.Editor
             ["height"] = "the measured height is outside 1.40-2.10 m; it was not used",
             ["symmetry"] = "a left/right pair differs by more than 10%; the steadier side was used",
             ["people"] = "more than one person is in the clip; the largest was measured",
+            ["motion_failed"] = "the body motion could not be made; the scene is built without it",
             ["missing"] = "the performer was not found in some frames; the character holds its last pose there",
             ["half_rate"] = "analysed every 2nd frame to stay within time",
             ["access"] = "SAM 3D Body needs Hugging Face access",
@@ -85,6 +87,7 @@ namespace ClappeReal.Editor
             var lines = new List<string>();
             foreach (string w in (result.warnings ?? Array.Empty<string>()).Concat(build?.Warnings ?? new List<string>()).Distinct())
                 lines.Add("Warning: " + (WarningText.TryGetValue(w, out string text) ? text : w));
+            if (!string.IsNullOrEmpty(result.motion_error)) lines.Add("Motion error: " + result.motion_error);
             if (character != null && character.height_m > 0f)
                 lines.Add($"Measured height: {character.height_m.ToString("0.00", CultureInfo.InvariantCulture)} m" +
                           (character.sized ? "" : " (not used for sizing)"));

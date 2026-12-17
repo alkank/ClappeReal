@@ -78,6 +78,14 @@ class TrackTest(unittest.TestCase):
         self.assertIn(3, boxes)
 
 
+    def test_track_skips_a_larger_box_crossing_in_front(self):
+        a = [100, 100, 200, 400]
+        passer = [80, 80, 300, 450]  # IoU with a is 0.37, but more than twice its size
+        per_frame = {0: [a], 1: [passer], 2: [passer], 3: [[102, 100, 202, 400]]}
+        boxes, missing = motion.track(per_frame, first=a)
+        self.assertEqual(missing, [1, 2])
+        self.assertEqual(boxes[3][0], 102)
+
 class FloorTest(unittest.TestCase):
     def test_floor_offsets_follow_standing_frames(self):
         lowest = np.array([0.6, 0.6, 0.2, 0.3, 0.4])

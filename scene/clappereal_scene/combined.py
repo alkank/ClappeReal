@@ -14,7 +14,8 @@ import traceback
 from .performer import locate
 from .scene_file import write_scene
 
-WARNINGS = {"performer": "the performer's position was not found; the character is placed in front of the camera"}
+WARNINGS = {"performer": "the performer's position was not found; the character is placed in front of the camera",
+            "motion_failed": "the body motion could not be made; the scene is built without it"}
 
 
 def _write_json(path: str, data: dict) -> None:
@@ -34,12 +35,16 @@ def _once(reconstruct):
 
 
 def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None, run_scene=None,
-        run_character=None, motion: bool = False, run_motion=None) -> dict:
+        run_character=None, motion: bool = False, run_motion=None, check_motion=None) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     result = {"ok": False, "error": None, "scene": None, "character": None, "performer": None, "warnings": [],
               "flagged": [], "timings_s": {}, "total_s": None}
     start = time.monotonic()
     try:
+        if motion:  # a missing Hugging Face grant fails now, not after minutes of stage 1
+            if check_motion is None:
+                from .motion import check_access as check_motion
+            check_motion()
         stages = dict(stages or {})
         if "reconstruct" not in stages:
             from . import models  # GPU imports only when real models are used
@@ -75,11 +80,12 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None, 
             moved = run_motion(video, out_dir, scene["scene"])
             result["timings_s"].update({f"motion_{k}": v for k, v in moved["timings_s"].items()})
             result["warnings"] += moved.get("warnings", [])
-            if not moved["ok"]:
-                result["ok"] = False
-                raise RuntimeError(moved["error"])
-            result["motion"] = moved["motion"]
-            result["joint_error"] = moved.get("joint_error", {})
+            if moved["ok"]:
+                result["motion"] = moved["motion"]
+                result["joint_error"] = moved.get("joint_error", {})
+            else:  # the room and the character are still good: build them without motion
+                result["warnings"].append("motion_failed")
+                result["motion_error"] = moved["error"]
     except Exception as e:  # reported in result.json, which run-scene.ps1 reads
         result["error"] = str(e)
         result["traceback"] = traceback.format_exc()
@@ -108,6 +114,8 @@ def main() -> int:
     for name in r["warnings"]:
         text = WARNINGS.get(name) or CHARACTER_WARNINGS.get(name) or MOTION_WARNINGS.get(name, name)
         print(f"warning: {text}", file=sys.stderr)
+    if r.get("motion_error"):
+        print(f"motion error: {r['motion_error']}", file=sys.stderr)
     return 0
 
 
