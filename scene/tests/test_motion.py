@@ -138,6 +138,21 @@ class RunTest(unittest.TestCase):
         for f in m["frames"]:  # the body was lowered by floor_offset: camera 1.5 m up + hips 0.92 m above it, ungrounded
             self.assertAlmostEqual(f["root"][2] + f["floor_offset"], 2.42, places=3)
 
+    def test_run_rejects_an_impossible_shot(self):
+        for shot in ([10, 2], [-5, 3], [0, motion.MAX_SHOT_FRAMES + 1]):
+            with open(self.scene, "w", encoding="utf-8") as fh:
+                json.dump({**SCENE, "clip": {**SCENE["clip"], "shot": shot}}, fh)
+            body = FakeBody()
+            r = motion.run("v.mp4", self.out, self.scene, stages=self._stages(body))
+            self.assertFalse(r["ok"], shot)
+            self.assertIn("shot", r["error"])
+            self.assertEqual(body.calls, 0)
+
+    def test_run_needs_an_existing_scene_json(self):
+        r = motion.run("v.mp4", self.out, os.path.join(self.out, "nope.txt"), stages=self._stages(FakeBody()))
+        self.assertFalse(r["ok"])
+        self.assertIn("scene.json", r["error"])
+
     def test_run_reports_missing_access(self):
         r = motion.run("v.mp4", self.out, self.scene, stages=self._stages(FakeBody(error=GatedRepoError("401"))))
         self.assertFalse(r["ok"])

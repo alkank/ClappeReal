@@ -23,6 +23,7 @@ BUDGET_S = 600
 MIN_IOU = 0.3
 SMOOTH_WINDOW = 5
 KEYPOINT_SCORE = 0.3
+MAX_SHOT_FRAMES = 20000  # about 11 minutes at 30 fps: anything longer is a broken scene.json
 MIN_AREA_RATIO = 0.6  # a box between 0.6x and 1/0.6x the last one's area can be the same person
 STANDING = 0.7  # hips at least this share of the rest leg length above the soles: standing
 COCO_FROM_MHR70 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 62, 41, 9, 10, 11, 12, 13, 14]  # COCO-17 order in MHR70 keypoints
@@ -168,15 +169,20 @@ def _overlay(path: str, images: dict, boxes: dict, poses: dict) -> None:
 
 
 def run(video: str, out_dir: str, scene_path: str, stages: dict | None = None) -> dict:
+    out_dir, scene_path = os.path.realpath(out_dir), os.path.realpath(scene_path)
     os.makedirs(out_dir, exist_ok=True)
     result = {"ok": False, "error": None, "motion": None, "warnings": [], "joint_error": {}, "timings_s": {},
               "total_s": None}
     start = time.monotonic()
     stages = dict(stages or {})
     try:
+        if not (scene_path.lower().endswith(".json") and os.path.isfile(scene_path)):
+            raise RuntimeError(f"scene.json not found: {scene_path}")
         with open(scene_path, encoding="utf-8") as fh:
             scene = json.load(fh)
         shot = [int(v) for v in scene["clip"]["shot"]]
+        if not (len(shot) == 2 and 0 <= shot[0] <= shot[1] and shot[1] - shot[0] < MAX_SHOT_FRAMES):
+            raise RuntimeError(f"scene.json has an impossible shot {shot}")
         keys = scene["camera"]["frames"]
         frames = list(range(shot[0], shot[1] + 1))
         stride = 2 if len(frames) * SECONDS_PER_FRAME > BUDGET_S else 1
