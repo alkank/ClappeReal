@@ -46,6 +46,17 @@ Takeaways:
 - Reading the clip once for both the room and the performer costs about as much as Sequence 2's measuring alone; the body solve is still most of the time.
 - `seraph_test`: the ankles are never in frame, so the character was placed under the hips (frame 3); facing from the shoulders, since the hips' depth was about 40 cm off in that frame.
 
+## Stage 1 with the editor open
+
+The plugin can run stage 1 while the editor stays open, if the GPU has room. Measured with the whole-scene stage 1 on `seraph_test.mp4`, sampling `nvidia-smi` every second:
+
+| When | Editor | GPU used before → peak | Free while idle | Result | Machine |
+|------|--------|------------------------|-----------------|--------|---------|
+| 2026-12-17 | closed | 1203 → 5903 MiB | 4792 MiB | finished in 2:33 | 12th Gen Intel(R) Core(TM) i7-12700H, 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB |
+| 2026-12-17 | open, idle | 2173 MiB before | 3822 MiB | 2 of 3 runs crashed while loading the MapAnything weights (access violation); 1 finished in 3:05 | same |
+
+Stage 1 needs about 4.7 GB of GPU memory, so on a 6 GB card it doesn't fit beside the editor: the plugin's Auto mode restarts the editor there. Keep editor open is meant for cards with 8 GB or more.
+
 ## Sequence 2: video → sized character
 
 Stage 1 measures the performer (MapAnything for scale, Grounding DINO + SAM 2 for the person, ViTPose for the joints, 12 frames); stage 2 is Sequence 3's ingest and body solve, plus sizing the mannequin, a second export onto the plain mannequin, a face-only solve and the level. Times are from `runs.jsonl` (`"kind": "character"`); stage 1 loads its models from the local cache, and editor start and shutdown (about 1 minute with `run-sequence2.ps1`) are not counted.
