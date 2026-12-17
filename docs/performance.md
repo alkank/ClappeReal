@@ -96,3 +96,20 @@ Takeaways:
 - Ingest, export and scene building together take about 10 s.
 
 **Machine:** Intel Core i7-12700H (14 cores, 20 threads), 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB (driver 621.47), SK hynix NVMe SSD, Windows 11 Pro, Unreal Engine 5.9.0.
+
+## Body motion (SAM 3D Body)
+
+The Unity path gets the performer's motion from [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) instead of Unreal. Measured on 2026-12-17 on `seraph_test` (shot 3–143, 141 frames, 1280×720), one person box per frame from Grounding DINO, the film camera's focal length from `scene.json`, body decoder only:
+
+| Backbone | Precision | Person boxes | Model load | Pose, per frame | Pose, all frames | GPU peak (PyTorch) | GPU peak (whole card) |
+|---|---|---|---|---|---|---|---|
+| ViT-H (`facebook/sam-3d-body-vith`) | fp32 | 67 s | 10 s | 0.29 s | 43 s | 3.0 GB | 5.6 GB |
+| ViT-H | fp16 | — | — | fails: the MHR body model's sparse matrix product has no half-precision CUDA kernel | | | |
+
+Takeaways:
+
+- ViT-H in fp32 fits on the 6 GB card and does every frame: about **2 minutes for a 6-second clip**, well inside the 10-minute budget, so no frames are skipped.
+- Finding the person box is the slow part (Grounding DINO, about 0.5 s per frame); the pose itself is under 0.3 s.
+- The whole-card peak includes about 2.3 GB that Windows and open apps hold on this machine.
+- The DINOv3 backbone was not tried: it is a third larger than ViT-H and the card has no room left for it.
+- SAM 3D Body runs the MHR body model from the `mhr_model.pt` in the checkpoint (`MOMENTUM_ENABLED` set), so neither the `mhr` package nor PyMomentum is installed.
