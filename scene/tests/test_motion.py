@@ -126,6 +126,9 @@ class RunTest(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(self.out, "motion_overlay.jpg")))
         lowest = min(f["root"][2] for f in m["frames"])
         self.assertGreater(lowest, 0)  # grounded: the body stands on the floor, not under it
+        self.assertAlmostEqual(m["hip_height_m"], 0.90, places=3)  # rest hips 0.92 above soles at 0.02, scale 1
+        for f in m["frames"]:  # the body was lowered by floor_offset: camera 1.5 m up + hips 0.92 m above it, ungrounded
+            self.assertAlmostEqual(f["root"][2] + f["floor_offset"], 2.42, places=3)
 
     def test_run_reports_missing_access(self):
         r = motion.run("v.mp4", self.out, self.scene, stages=self._stages(FakeBody(error=GatedRepoError("401"))))

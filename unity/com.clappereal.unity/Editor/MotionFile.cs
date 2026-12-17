@@ -27,12 +27,16 @@ namespace ClappeReal.Editor
         public Frame[] frames;
         public int[] missing_frames;
         public string[] warnings;
+        /// <summary>Hips above the soles at rest, in metres (optional): the leg length the motion was grounded with.</summary>
+        public float? hip_height_m;
 
         public class Frame
         {
             public int frame;
             public float[] root;
             public float[][] rotations;
+            /// <summary>How far grounding lowered the body this frame (optional); engines lower the film camera with it.</summary>
+            public float? floor_offset;
         }
 
         public static MotionFile Load(string path) => Json.Load<MotionFile>(path);

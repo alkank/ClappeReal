@@ -73,7 +73,7 @@ def track(per_frame: dict, first=None) -> tuple[dict, list[int]]:
 
 def floor_offsets(lowest: np.ndarray, standing: np.ndarray) -> np.ndarray:
     """How far to lower each frame so the feet meet the floor. Standing frames: their own lowest sole (this also
-    absorbs drift in the camera's height). Other frames (sitting, lying, jumping) take the nearest standing frame's
+    absorbs drift in the camera's height; motion.json passes it on as floor_offset). Other frames (sitting, lying, jumping) take the nearest standing frame's
     offset, earlier one on a tie; with no standing frame at all, the lowest sole of the shot."""
     lowest, standing = np.asarray(lowest, float), np.asarray(standing, bool)
     ups = np.flatnonzero(standing)
@@ -243,7 +243,9 @@ def run(video: str, out_dir: str, scene_path: str, stages: dict | None = None) -
         # standing frames put their feet on the floor; sitting frames keep the nearest standing frame's offset
         seen = sorted(lowest)
         offsets = floor_offsets(np.array([lowest[f] for f in seen]), np.array([standing[f] for f in seen]))
+        before = root_arr[:, 2].copy()
         root_arr = mm.ground(root_arr, np.interp(frames, seen, offsets), window=SMOOTH_WINDOW)
+        floor_offset = before - root_arr[:, 2]
 
         for f, (kp, scores) in detected.items():
             ok = np.asarray(scores) > KEYPOINT_SCORE
@@ -254,6 +256,11 @@ def run(video: str, out_dir: str, scene_path: str, stages: dict | None = None) -
 
         motion = mm.build_motion(scene["clip"]["fps"], shot, frames, root_arr, rot_arr, lost,
                                  [w for w in result["warnings"]])
+        motion["hip_height_m"] = round(leg, 4)  # lets an engine size its mannequin's legs to this motion
+        # how far each frame's body was lowered onto the floor: an engine lowers the film camera by the same amount,
+        # so the body keeps the framing SAM 3D Body saw (the scene camera's height drifts where the floor is unseen)
+        for entry, off in zip(motion["frames"], floor_offset):
+            entry["floor_offset"] = round(float(off), 4)
         problems = mm.validate_motion(motion)
         if problems:
             raise RuntimeError("motion.json is not valid: " + "; ".join(problems[:3]))
