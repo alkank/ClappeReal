@@ -11,6 +11,13 @@ REQUEST = os.path.join(
     unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), "ClappeReal", "request.json"
 )
 
+try:  # Tools > ClappeReal
+    from clappereal import plugin_menu
+
+    plugin_menu.register()
+except Exception as _exc:  # never block the editor's start-up
+    unreal.log_error(f"ClappeReal: the menu could not be added: {_exc}")
+
 if os.path.isfile(REQUEST):
     with open(REQUEST, encoding="utf-8-sig") as fh:
         _request = json.load(fh)

@@ -52,6 +52,9 @@ def _open_level(level: str) -> None:
 
 
 def finish(result: dict) -> None:
+    from . import plugin_run
+
+    plugin_run.run_finished()
     cover = _compose_cover(result) if result.get("ok") else ""
     if result.get("ok") and result.get("level"):
         _open_level(result["level"])
