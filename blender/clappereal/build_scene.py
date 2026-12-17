@@ -163,5 +163,8 @@ def build(out_dir: str, name: str) -> BuildResult:
     _set_timing(scene, s["clip"])
     _room(scene, s)
     _camera(scene, s, motion)
+    from . import character
+    person = files.load_character(os.path.join(out_dir, "character", "character.json"))
+    character.build_character(scene, person, s, motion, gray_material(), result.warnings)
     scene.frame_set(scene.frame_start)
     return result
