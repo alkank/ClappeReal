@@ -34,7 +34,7 @@ For example, if the person in the video takes two steps and looks back, the char
 
 You need: Windows, Unreal Engine 5.9 with the **MetaHuman Body Tracker** plugin from Fab (installed to the engine), and a GPU with 6 GB+ of memory.
 
-Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests`
+Tests (no Unreal needed): `python -m unittest discover -s unreal/ClappeReal/Plugins/ClappeReal/Content/Python/tests`
 
 ### The whole scene: video → room + character
 

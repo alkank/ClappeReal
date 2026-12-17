@@ -4,6 +4,7 @@
 	"Category": "",
 	"Description": "ClappeReal: a film clip to an editable Unreal scene, a sized character and its animation.",
 	"Plugins": [
+		{ "Name": "ClappeReal", "Enabled": true },
 		{ "Name": "PythonScriptPlugin", "Enabled": true },
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },
 		{ "Name": "MetaHuman", "Enabled": true },

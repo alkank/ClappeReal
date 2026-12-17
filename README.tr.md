@@ -34,7 +34,7 @@ ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine s
 
 Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** eklentisi (motora kurulu), 6 GB+ belleği olan bir ekran kartı.
 
-Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests`
+Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeReal/Plugins/ClappeReal/Content/Python/tests`
 
 ### Bütün sahne: videodan oda + karakter
 

@@ -7,7 +7,7 @@ How long ClappeReal takes and what it produces, per machine. Add a row whenever 
 Every run writes its step times and the machine it ran on to `Saved/ClappeReal/last_run.json` and appends the same record to `Saved/ClappeReal/runs.jsonl` (`clappereal/stats.py`). Print table rows from the history with:
 
 ```powershell
-cd unreal/ClappeReal/Content/Python && python clappereal/stats.py ../../Saved/ClappeReal/runs.jsonl
+cd unreal/ClappeReal/Plugins/ClappeReal/Content/Python && python clappereal/stats.py ../../../../Saved/ClappeReal/runs.jsonl
 ```
 
 Steps:
