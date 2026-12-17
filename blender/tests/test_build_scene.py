@@ -84,3 +84,19 @@ class BuildSceneTests(unittest.TestCase):
         self.assertEqual(len(user.objects), before)
         self.assertNotEqual(a.scene.name, b.scene.name)
         self.assertTrue(a.scene.name.startswith("sample_"))
+
+
+class EditableRoomTests(unittest.TestCase):
+    def setUp(self):
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    def test_each_part_has_its_own_mesh_at_its_size(self):
+        a = build_scene.build(FIXTURE, "sample").scene
+        b = build_scene.build(FIXTURE, "sample").scene
+        parts = [o for s in (a, b) for c in s.collection.children for o in c.objects]
+        self.assertEqual(len(parts), 6)
+        self.assertEqual(len({o.data.name for o in parts}), 6)  # editing one box moves no other
+        for o in parts:
+            _vec(self, o.scale, (1, 1, 1))
+        size = build_scene.files.load_scene(FIXTURE + "/scene.json")["parts"][0]["size"]
+        _vec(self, a.collection.children[0].objects[0].dimensions, size)

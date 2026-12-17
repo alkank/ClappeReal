@@ -66,6 +66,37 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(os.path.exists(out))
 
 
+class StopActiveTests(RunnerTests):
+    def _start(self):
+        out = os.path.join(self.tmp, "out")
+        os.makedirs(out)
+        job = runner.Stage1()
+        job.start([sys.executable, "-c", "import time; time.sleep(60)"], self.tmp, os.path.join(out, "stage1.log"))
+        ops.track(job, out)
+        return job, out
+
+    def test_loading_a_file_stops_the_run(self):
+        job, out = self._start()
+        ops.on_load_pre(None)
+        time.sleep(1)
+        self.assertFalse(_alive(job.pid))
+        self.assertFalse(os.path.exists(out))
+        self.assertFalse(ops.CLAPPEREAL_OT_start_run.running)
+
+    def test_cancel_run_operator_stops_the_run(self):
+        clappereal.register()
+        try:
+            job, out = self._start()
+            self.assertEqual(bpy.ops.clappereal.cancel_run(), {"FINISHED"})
+            time.sleep(1)
+            self.assertFalse(_alive(job.pid))
+            self.assertFalse(os.path.exists(out))
+            self.assertIn(ops.on_load_pre, bpy.app.handlers.load_pre)
+        finally:
+            clappereal.unregister()
+        self.assertNotIn(ops.on_load_pre, bpy.app.handlers.load_pre)
+
+
 class CoverAndRunTests(unittest.TestCase):
     def setUp(self):
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -94,7 +125,7 @@ class CoverAndRunTests(unittest.TestCase):
     def test_menu_registered(self):
         clappereal.register()
         try:
-            for op in ("whole_scene", "start_run", "setup_stage1", "settings", "summary"):
+            for op in ("whole_scene", "start_run", "setup_stage1", "settings", "summary", "cancel_run"):
                 self.assertTrue(hasattr(bpy.ops.clappereal, op), op)
             self.assertTrue(hasattr(bpy.types, "TOPBAR_MT_file_clappereal"))
         finally:

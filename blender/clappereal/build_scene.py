@@ -55,15 +55,15 @@ def gray_material(shade: float = 0.5):
     return mat
 
 
-def _unit_cube():
-    mesh = bpy.data.meshes.get("ClappeReal_Cube")
-    if mesh is None:
-        v = [(x, y, z) for x in (-0.5, 0.5) for y in (-0.5, 0.5) for z in (-0.5, 0.5)]
-        faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-        mesh = bpy.data.meshes.new("ClappeReal_Cube")
-        mesh.from_pydata(v, [], faces)
-        mesh.update()
-        mesh.materials.append(gray_material())
+def _box_mesh(name: str, size) -> "bpy.types.Mesh":
+    """A box of `size` metres centred on its origin, its own mesh: editing one part moves no other."""
+    hx, hy, hz = (float(v) / 2 for v in size)
+    v = [(x, y, z) for x in (-hx, hx) for y in (-hy, hy) for z in (-hz, hz)]
+    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(v, [], faces)
+    mesh.update()
+    mesh.materials.append(gray_material())
     return mesh
 
 
@@ -98,11 +98,10 @@ def _set_timing(scene, clip: dict):
 def _room(scene, s: dict):
     room = bpy.data.collections.new("Room")
     scene.collection.children.link(room)
-    cube = _unit_cube()
     for p in s.get("parts", []):
-        obj = bpy.data.objects.new(p.get("name") or p.get("kind") or "part", cube)
+        name = p.get("name") or p.get("kind") or "part"
+        obj = bpy.data.objects.new(name, _box_mesh(name, p["size"]))
         obj.location = p["center"]
-        obj.scale = p["size"]
         obj.rotation_euler = (0.0, 0.0, math.radians(p.get("yaw_deg") or 0.0))
         room.objects.link(obj)
     sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))

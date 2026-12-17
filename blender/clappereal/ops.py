@@ -1,4 +1,5 @@
 """File > ClappeReal: whole scene from a video, set up stage 1, settings; the run beside Blender and its summary."""
+import atexit
 import os
 import shutil
 import subprocess
@@ -7,6 +8,7 @@ import time
 from datetime import datetime
 
 import bpy
+from bpy.app.handlers import persistent
 
 from . import build_scene, cover, files, jobs, prefs, runner
 
@@ -27,6 +29,40 @@ def show(text: str, cover_path: str | None = None, folder: str | None = None, ti
 
 def cancel_cleanup(out_dir: str) -> None:
     shutil.rmtree(out_dir, ignore_errors=True)
+
+
+_active = {"job": None, "out": None}  # the one stage-1 run going beside Blender
+
+
+def track(job, out_dir: str) -> None:
+    _active.update(job=job, out=out_dir)
+    CLAPPEREAL_OT_start_run.running = True
+
+
+def release() -> None:
+    """The run ended on its own: forget it without killing anything."""
+    _active.update(job=None, out=None)
+    CLAPPEREAL_OT_start_run.running = False
+
+
+def stop_active() -> bool:
+    """Kill the run's process tree and delete its folder. True if a run was going."""
+    job, out = _active["job"], _active["out"]
+    release()
+    if job is not None:
+        job.cancel()
+    if out:
+        cancel_cleanup(out)
+    return job is not None
+
+
+@persistent
+def on_load_pre(*_args):
+    """Opening or resetting a file drops the run's modal handler: stop the run with it."""
+    stop_active()
+
+
+atexit.register(stop_active)  # quitting Blender must not leave stage 1 holding the GPU
 
 
 def finish_run(folder: str, video: str, out_dir: str, name: str):
@@ -106,32 +142,43 @@ class CLAPPEREAL_OT_start_run(bpy.types.Operator):
         self.job.start(jobs.stage1_args(jobs.python_exe(self.folder), self.filepath, self.out_dir),
                        os.path.join(self.folder, "scene"), os.path.join(self.out_dir, "stage1.log"))
         self.started = time.monotonic()
-        CLAPPEREAL_OT_start_run.running = True
+        track(self.job, self.out_dir)
         wm = context.window_manager
         self.timer = wm.event_timer_add(0.5, window=context.window)
         wm.modal_handler_add(self)
         return {"RUNNING_MODAL"}
 
     def _end(self, context):
-        context.window_manager.event_timer_remove(self.timer)
-        context.workspace.status_text_set(None)
-        CLAPPEREAL_OT_start_run.running = False
+        for clear in (lambda: context.window_manager.event_timer_remove(self.timer),
+                      lambda: context.workspace.status_text_set(None)):
+            try:
+                clear()
+            except (AttributeError, ReferenceError, RuntimeError, ValueError):
+                pass  # the window or workspace is already gone
+
+    def cancel(self, context):
+        """Blender drops this handler (a file is opened, the window closes): stop the run too."""
+        if _active["job"] is self.job:
+            stop_active()
+        self._end(context)
 
     def modal(self, context, event):
-        if event.type == "ESC" and event.value == "PRESS":
-            self.job.cancel()
-            cancel_cleanup(self.out_dir)
+        if _active["job"] is not self.job:  # stopped from File > ClappeReal > Cancel run
             self._end(context)
             self.report({"WARNING"}, "ClappeReal: cancelled")
             return {"CANCELLED"}
+        if event.type == "ESC" and event.value == "PRESS":
+            bpy.ops.clappereal.cancel_run("INVOKE_DEFAULT")  # asks first; Esc still reaches the editor
+            return {"PASS_THROUGH"}
         if event.type != "TIMER":
             return {"PASS_THROUGH"}
         code = self.job.poll()
         if code is None:
             s = int(time.monotonic() - self.started)
             line = self.job.last_line()[:90]
-            context.workspace.status_text_set(f"ClappeReal stage 1  {s // 60:02d}:{s % 60:02d}  {line}   (Esc: cancel)")
+            context.workspace.status_text_set(f"ClappeReal stage 1  {s // 60:02d}:{s % 60:02d}  {line}   (Esc or File > ClappeReal > Cancel run)")
             return {"PASS_THROUGH"}
+        release()
         self._end(context)
         result_path = os.path.join(self.out_dir, "result.json")
         result = files.load_result(result_path) if os.path.isfile(result_path) else {}
@@ -146,6 +193,26 @@ class CLAPPEREAL_OT_start_run(bpy.types.Operator):
             show(f"ClappeReal: {e}", folder=self.out_dir, title="ClappeReal: failed")
             return {"CANCELLED"}
         show(text, jpg, self.out_dir)
+        return {"FINISHED"}
+
+
+class CLAPPEREAL_OT_cancel_run(bpy.types.Operator):
+    """Stop stage 1 and delete this run's files"""
+    bl_idname = "clappereal.cancel_run"
+    bl_label = "Cancel run"
+
+    @classmethod
+    def poll(cls, context):
+        return _active["job"] is not None
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_confirm(self, event, title="ClappeReal", confirm_text="Cancel run",
+                                                     message="Stop stage 1 and delete this run's files?")
+
+    def execute(self, context):
+        if not stop_active():
+            return {"CANCELLED"}
+        self.report({"WARNING"}, "ClappeReal: cancelled")
         return {"FINISHED"}
 
 
@@ -233,6 +300,8 @@ class TOPBAR_MT_file_clappereal(bpy.types.Menu):
         layout = self.layout
         layout.operator_context = "INVOKE_DEFAULT"
         layout.operator(CLAPPEREAL_OT_whole_scene.bl_idname)
+        if _active["job"] is not None:
+            layout.operator(CLAPPEREAL_OT_cancel_run.bl_idname)
         layout.separator()
         layout.operator(CLAPPEREAL_OT_setup_stage1.bl_idname)
         layout.operator(CLAPPEREAL_OT_settings.bl_idname)
@@ -242,5 +311,5 @@ def menu_entry(self, context):
     self.layout.menu(TOPBAR_MT_file_clappereal.__name__)
 
 
-classes = (CLAPPEREAL_OT_whole_scene, CLAPPEREAL_OT_start_run, CLAPPEREAL_OT_summary, CLAPPEREAL_OT_setup_stage1,
+classes = (CLAPPEREAL_OT_whole_scene, CLAPPEREAL_OT_start_run, CLAPPEREAL_OT_cancel_run, CLAPPEREAL_OT_summary, CLAPPEREAL_OT_setup_stage1,
            CLAPPEREAL_OT_settings, TOPBAR_MT_file_clappereal)
