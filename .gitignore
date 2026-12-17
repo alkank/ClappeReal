@@ -34,3 +34,4 @@ unity/ClappeRealSample/Assets/ClappeReal.meta
 unity/ClappeRealSample/*.csproj
 unity/ClappeRealSample/*.sln
 unity/ClappeRealSample/*.slnx
+unity/ClappeRealSample/ProjectSettings/PackageManager.policy
