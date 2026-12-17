@@ -1,0 +1,8 @@
+{
+  "name": "ClappeReal.Editor",
+  "rootNamespace": "ClappeReal.Editor",
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": true
+}

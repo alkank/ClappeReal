@@ -1,0 +1,12 @@
+{
+  "name": "com.clappereal.unity",
+  "version": "0.1.0",
+  "displayName": "ClappeReal",
+  "description": "Turn a short film clip into an editable Unity scene: the room as gray boxes, a gray humanoid sized to the performer and moving as they move, and the film camera.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+  },
+  "license": "MIT",
+  "author": { "name": "ClappeReal" }
+}
