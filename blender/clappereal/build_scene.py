@@ -88,6 +88,7 @@ def _set_timing(scene, clip: dict):
     scene.render.fps = max(1, round(fps))
     scene.render.fps_base = scene.render.fps / fps
     shot = clip["shot"]
+    scene["clappereal_shot_start"] = int(shot[0])
     scene.frame_start, scene.frame_end = 1, blender_frame(shot[1], shot[0])
     if clip.get("size") and len(clip["size"]) == 2:
         scene.render.resolution_y, scene.render.resolution_x = int(clip["size"][0]), int(clip["size"][1])
