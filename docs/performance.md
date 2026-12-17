@@ -113,3 +113,5 @@ Takeaways:
 - The whole-card peak includes about 2.3 GB that Windows and open apps hold on this machine.
 - The DINOv3 backbone was not tried: it is a third larger than ViT-H and the card has no room left for it.
 - SAM 3D Body runs the MHR body model from the `mhr_model.pt` in the checkpoint (`MOMENTUM_ENABLED` set), so neither the `mhr` package nor PyMomentum is installed.
+
+In the pipeline (`combined --motion`, seraph_test, 141 frames): person boxes 62 s, poses 52 s, about **2 minutes** for the motion step on top of stage 1's 2.5 minutes. The model's joints land on ViTPose's keypoints within 0.10 of the box height on all 141 frames (median 0.012).

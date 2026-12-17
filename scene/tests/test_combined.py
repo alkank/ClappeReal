@@ -98,5 +98,39 @@ class CombinedRunTests(unittest.TestCase):
             self.assertFalse(json.load(fh)["ok"])
 
 
+class CombinedMotionTests(unittest.TestCase):
+    def setUp(self):
+        self.out = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.out, ignore_errors=True)
+
+    def _run(self, **kw):
+        fakes = _Fakes([_kp(), None])
+        calls = []
+
+        def run_motion(video, out_dir, scene_path, stages=None):
+            calls.append(scene_path)
+            return {"ok": True, "error": None, "motion": os.path.join(out_dir, "motion.json"), "warnings": ["missing"],
+                    "timings_s": {"pose": 3.0}, "total_s": 3.0}
+        r = run("v.mp4", self.out, frames=2, stages={"reconstruct": fakes.reconstruct}, run_scene=fakes.run_scene,
+                run_character=fakes.run_character, run_motion=run_motion, **kw)
+        with open(os.path.join(self.out, "result.json"), encoding="utf-8") as fh:
+            return r, json.load(fh), calls
+
+    def test_combined_motion_flag(self):
+        r, saved, calls = self._run(motion=True)
+        self.assertTrue(r["ok"], r["error"])
+        self.assertEqual(saved["motion"], os.path.join(self.out, "motion.json"))
+        self.assertEqual(calls, [os.path.join(self.out, "scene.json")])
+        self.assertIn("missing", saved["warnings"])
+        self.assertEqual(saved["timings_s"]["motion_pose"], 3.0)
+
+    def test_no_motion_without_flag(self):
+        r, saved, calls = self._run()
+        self.assertNotIn("motion", saved)
+        self.assertEqual(calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()

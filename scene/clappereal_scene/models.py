@@ -135,3 +135,80 @@ class PoseFinder:
         inp = self.processor(image_rgb, boxes=boxes, return_tensors="pt").to(self.device)
         out = self.processor.post_process_pose_estimation(self.model(**inp), boxes=boxes)[0][0]
         return out["keypoints"].cpu().numpy().astype(float), out["scores"].cpu().numpy().astype(float)
+
+
+class PersonDetector:
+    """Person boxes only (Grounding DINO), for following the performer frame by frame."""
+
+    def __init__(self, device: str = "cuda"):
+        from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
+
+        self.device = device
+        self.processor = AutoProcessor.from_pretrained(DINO)
+        self.model = AutoModelForZeroShotObjectDetection.from_pretrained(DINO).to(device).eval()
+
+    @torch.no_grad()
+    def people(self, image_rgb: np.ndarray) -> list[list[float]]:
+        H, W = image_rgb.shape[:2]
+        inp = self.processor(images=image_rgb, text="person.", return_tensors="pt").to(self.device)
+        res = self.processor.post_process_grounded_object_detection(
+            self.model(**inp), inp.input_ids, threshold=0.35, text_threshold=0.3, target_sizes=[(H, W)])[0]
+        return [b.tolist() for b in res["boxes"].cpu().numpy()]
+
+    def close(self) -> None:
+        del self.model, self.processor
+        _free()
+
+
+SAM3D_BODY_REPO = "https://github.com/facebookresearch/sam-3d-body"
+SAM3D_BODY_COMMIT = "b5c765a0d89d789985e186d396315e7590887b94"
+SAM3D_BODY_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor", "sam-3d-body")
+
+
+class BodyModel:
+    """SAM 3D Body (SAM License) on one person box at a time, body decoder only. Its code is not on PyPI: Set up stage 1
+    clones it into scene/vendor/sam-3d-body at SAM3D_BODY_COMMIT. The checkpoint is gated on Hugging Face."""
+
+    def __init__(self, backbone: str = "vith", device: str = "cuda"):
+        self.repo, self.device, self.estimator = f"facebook/sam-3d-body-{backbone}", device, None
+
+    def load(self) -> None:
+        import sys
+        if not os.path.isdir(os.path.join(SAM3D_BODY_DIR, "sam_3d_body")):
+            raise RuntimeError(f"SAM 3D Body's code is missing ({SAM3D_BODY_DIR}): run Set up stage 1 again")
+        os.environ["MOMENTUM_ENABLED"] = "0"  # use the TorchScript MHR model shipped with the checkpoint
+        if SAM3D_BODY_DIR not in sys.path:
+            sys.path.insert(0, SAM3D_BODY_DIR)
+        from sam_3d_body import SAM3DBodyEstimator, load_sam_3d_body_hf
+
+        model, cfg = load_sam_3d_body_hf(self.repo)
+        self.estimator = SAM3DBodyEstimator(sam_3d_body_model=model.to(self.device).eval(), model_cfg=cfg)
+
+    @torch.no_grad()
+    def rest(self) -> tuple[np.ndarray, np.ndarray]:
+        """MHR's rest pose: joint global rotations (127 x 3 x 3) and positions in metres (127 x 3), MHR axes."""
+        mhr = self.estimator.model.head_pose.mhr
+        z = lambda n: torch.zeros(1, n, device=self.device)  # noqa: E731
+        _, state = mhr(z(45), z(204), z(72))
+        state = state[0].cpu().numpy()
+        x, y, zq, w = state[:, 3], state[:, 4], state[:, 5], state[:, 6]
+        rots = np.stack([np.stack([1 - 2 * (y * y + zq * zq), 2 * (x * y - w * zq), 2 * (x * zq + w * y)], -1),
+                         np.stack([2 * (x * y + w * zq), 1 - 2 * (x * x + zq * zq), 2 * (y * zq - w * x)], -1),
+                         np.stack([2 * (x * zq - w * y), 2 * (y * zq + w * x), 1 - 2 * (x * x + y * y)], -1)], 1)
+        return rots, state[:, :3] / 100
+
+    def pose(self, image_rgb: np.ndarray, box, K: np.ndarray) -> dict:
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):  # the estimator prints on every call
+            out = self.estimator.process_one_image(image_rgb, bboxes=np.asarray(box, np.float32),
+                                                   cam_int=torch.from_numpy(np.asarray(K, np.float32))[None],
+                                                   inference_type="body")
+        r = out[0]
+        return {"global_rots": np.asarray(r["pred_global_rots"]),
+                "joints": np.asarray(r["pred_joint_coords"]) + np.asarray(r["pred_cam_t"]),
+                "keypoints_2d": np.asarray(r["pred_keypoints_2d"])}
+
+    def close(self) -> None:
+        self.estimator = None
+        _free()

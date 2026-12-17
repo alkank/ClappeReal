@@ -1,7 +1,8 @@
-"""python -m clappereal_scene.combined <video> <out_dir> [--frames N]
+"""python -m clappereal_scene.combined <video> <out_dir> [--frames N] [--motion]
 
 One stage-1 pass for the combined level: the scene (Sequence 1) and the performer's measurements (Sequence 2) from
-one reconstruction, plus where the performer stands in the scene (performer block in scene.json).
+one reconstruction, plus where the performer stands in the scene (performer block in scene.json). With --motion
+(engines without Unreal), the performer's body motion too: motion.json from SAM 3D Body.
 """
 import argparse
 import json
@@ -33,7 +34,7 @@ def _once(reconstruct):
 
 
 def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None, run_scene=None,
-        run_character=None) -> dict:
+        run_character=None, motion: bool = False, run_motion=None) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     result = {"ok": False, "error": None, "scene": None, "character": None, "performer": None, "warnings": [],
               "flagged": [], "timings_s": {}, "total_s": None}
@@ -68,6 +69,17 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None, 
         result.update(ok=True, scene=scene["scene"], character=character["character"], performer=performer,
                       flagged=scene.get("flagged", []),
                       warnings=character.get("warnings", []) + ([] if performer else ["performer"]))
+        if motion:
+            if run_motion is None:
+                from .motion import run as run_motion
+            moved = run_motion(video, out_dir, scene["scene"])
+            result["timings_s"].update({f"motion_{k}": v for k, v in moved["timings_s"].items()})
+            result["warnings"] += moved.get("warnings", [])
+            if not moved["ok"]:
+                result["ok"] = False
+                raise RuntimeError(moved["error"])
+            result["motion"] = moved["motion"]
+            result["joint_error"] = moved.get("joint_error", {})
     except Exception as e:  # reported in result.json, which run-scene.ps1 reads
         result["error"] = str(e)
         result["traceback"] = traceback.format_exc()
@@ -78,13 +90,15 @@ def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None, 
 
 def main() -> int:
     from .character import WARNINGS as CHARACTER_WARNINGS
+    from .motion import WARNINGS as MOTION_WARNINGS
 
     ap = argparse.ArgumentParser(prog="clappereal_scene.combined", description="Film clip -> scene.json + character.json")
     ap.add_argument("video")
     ap.add_argument("out_dir")
     ap.add_argument("--frames", type=int, default=12)
+    ap.add_argument("--motion", action="store_true", help="also write motion.json (SAM 3D Body), for Unity and Blender")
     args = ap.parse_args()
-    r = run(args.video, args.out_dir, args.frames)
+    r = run(args.video, args.out_dir, args.frames, motion=args.motion)
     if not r["ok"]:
         print(f"ClappeReal: {r['error']}", file=sys.stderr)
         return 1
@@ -92,7 +106,8 @@ def main() -> int:
     for name in r["flagged"]:
         print(f"warning: {name} does not line up with the video", file=sys.stderr)
     for name in r["warnings"]:
-        print(f"warning: {WARNINGS.get(name) or CHARACTER_WARNINGS.get(name, name)}", file=sys.stderr)
+        text = WARNINGS.get(name) or CHARACTER_WARNINGS.get(name) or MOTION_WARNINGS.get(name, name)
+        print(f"warning: {text}", file=sys.stderr)
     return 0
 
 

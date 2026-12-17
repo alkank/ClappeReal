@@ -35,3 +35,4 @@ unity/ClappeRealSample/*.csproj
 unity/ClappeRealSample/*.sln
 unity/ClappeRealSample/*.slnx
 unity/ClappeRealSample/ProjectSettings/PackageManager.policy
+scene/vendor/
