@@ -90,6 +90,12 @@ class CharacterTests(unittest.TestCase):
         _vec(self, arm.matrix_world.to_3x3() @ Vector((0, 1, 0)), (0, -1, 0))  # facing [0, -1, 0]
         self.assertTrue(any(o.parent is arm for o in r.scene.objects))  # gray capsules on the bones
 
+    def test_capsules_are_smooth_shaded(self):
+        s = build_scene.build(FIXTURE, "sample").scene
+        caps = [o for o in s.objects if o.parent is s.objects["Character"]]
+        self.assertEqual(len(caps), 19)  # as Unity: no capsule on the toes
+        self.assertTrue(all(all(p.use_smooth for p in o.data.polygons) for o in caps))
+
     def test_no_performer_stands_in_front_of_camera(self):
         def edit(name, data):
             if name == "scene.json":

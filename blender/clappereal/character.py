@@ -105,6 +105,7 @@ def _capsule_mesh(name: str, radius: float, length: float):
             bm.faces.new((bm.verts[a], bm.verts[b], bm.verts[b + segs], bm.verts[a + segs]))
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)
+    mesh.shade_smooth()
     bm.free()
     return mesh
 

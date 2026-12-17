@@ -69,6 +69,22 @@ What to expect: the motion covers the clip's longest shot. Where the performer i
 
 Tests: open `unity/ClappeRealSample` (Unity 6000.7) and run the EditMode tests in Window ▸ General ▸ Test Runner.
 
+## Blender
+
+The same whole scene in Blender 5: the room's gray boxes in a `Room` collection, `Film_Camera` (the active camera) with the film camera's move, and a gray mannequin armature sized to the performer and keyed with the motion from [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body).
+
+1. Clone this repo. Stage 1 runs from the clone's `scene/` folder.
+2. Build the add-on from the clone: `blender --command extension build --source-dir blender/clappereal --output-dir blender/dist` (make `blender/dist` first). In Blender: Edit ▸ Preferences ▸ Get Extensions ▸ ⌄ ▸ *Install from Disk...* and pick `blender/dist/clappereal-0.1.0.zip`.
+3. File ▸ ClappeReal ▸ *Settings...*: choose your clone, and where stage 1's files go (default `Documents/ClappeReal`).
+4. File ▸ ClappeReal ▸ *Set up stage 1...* once (needs [uv](https://docs.astral.sh/uv/) and git). It installs stage 1 and SAM 3D Body's code in a command window.
+5. SAM 3D Body's checkpoint is gated on Hugging Face: request access at [facebook/sam-3d-body-vith](https://huggingface.co/facebook/sam-3d-body-vith), and once it is granted run `scene\.venv\Scripts\hf.exe auth login` from your clone.
+
+Then pick File ▸ ClappeReal ▸ *Whole scene from video...* and choose a clip. Stage 1 runs beside Blender with its progress in the status bar (Esc cancels; about 5 minutes for a 6-second clip on a 6 GB card), then a new scene `<clip>_<date>` opens with a summary and `cover.jpg` (the film frame next to the same frame through `Film_Camera`, rendered with Workbench). Your other scenes are left as they are. Press Space: the mannequin and the camera follow the clip.
+
+What to expect: the same as in Unity. The poses come straight from the motion file, so wrists and shoulders can differ slightly from Unity's, where a Humanoid clip limits each joint.
+
+Tests: `blender --background --factory-startup --python-exit-code 1 --python blender/tests/run.py` from the clone.
+
 ## How to run
 
 You need: Windows, Unreal Engine 5.9 with the **MetaHuman Body Tracker** plugin from Fab (installed to the engine), and a GPU with 6 GB+ of memory.
