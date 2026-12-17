@@ -7,7 +7,7 @@ How long ClappeReal takes and what it produces, per machine. Add a row whenever 
 Every run writes its step times and the machine it ran on to `Saved/ClappeReal/last_run.json` and appends the same record to `Saved/ClappeReal/runs.jsonl` (`clappereal/stats.py`). Print table rows from the history with:
 
 ```powershell
-cd unreal/ClappeReal/Content/Python && python clappereal/stats.py ../../Saved/ClappeReal/runs.jsonl
+cd unreal/ClappeReal/Plugins/ClappeReal/Content/Python && python clappereal/stats.py ../../../../Saved/ClappeReal/runs.jsonl
 ```
 
 Steps:
@@ -45,6 +45,19 @@ Takeaways:
 
 - Reading the clip once for both the room and the performer costs about as much as Sequence 2's measuring alone; the body solve is still most of the time.
 - `seraph_test`: the ankles are never in frame, so the character was placed under the hips (frame 3); facing from the shoulders, since the hips' depth was about 40 cm off in that frame.
+
+## Stage 1 with the editor open
+
+The plugin can run stage 1 while the editor stays open, if the GPU has room. Measured with the whole-scene stage 1 on `seraph_test.mp4`, sampling `nvidia-smi` every second:
+
+| When | Editor | GPU used before → peak | Free while idle | Result | Machine |
+|------|--------|------------------------|-----------------|--------|---------|
+| 2026-12-17 | closed | 1203 → 5903 MiB | 4792 MiB | finished in 2:33 | 12th Gen Intel(R) Core(TM) i7-12700H, 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB |
+| 2026-12-17 | open, idle | 2173 MiB before | 3822 MiB | 2 of 3 runs crashed while loading the MapAnything weights (access violation); 1 finished in 3:05 | same |
+
+Stage 1 needs about 4.7 GB of GPU memory, so on a 6 GB card it doesn't fit beside the editor: the plugin's Auto mode restarts the editor there. Keep editor open is meant for cards with 8 GB or more.
+
+The crashes are not GPU memory: loading MapAnything's 4.6 GB weights also needs that much RAM plus paging file, and beside the editor Windows reported "the paging file is too small" (os error 1455). With 16 GB of RAM, stage 1 crashed once with the editor closed too, while a browser and other apps held memory; it finished on the next try. Close memory-hungry apps before a run, or give Windows a larger paging file.
 
 ## Sequence 2: video → sized character
 

@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "ClappeReal",
+	"Description": "ClappeReal: a film clip to an editable Unreal scene, a sized character and its animation.",
+	"Category": "Editor",
+	"CreatedBy": "ClappeReal",
+	"DocsURL": "https://github.com/alkank/ClappeReal",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Plugins": [
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "MetaHuman", "Enabled": true },
+		{ "Name": "MetaHumanCharacter", "Enabled": true },
+		{ "Name": "MetaHumanBodyTracker", "Enabled": true },
+		{ "Name": "CaptureManagerEditor", "Enabled": true },
+		{ "Name": "MediaPlate", "Enabled": true }
+	]
+}

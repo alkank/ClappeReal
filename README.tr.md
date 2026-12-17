@@ -30,11 +30,32 @@ ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine s
 
 [Prototipin kapsamı, ilk deneme ve açık teknik kararlar](docs/first-prototype.md) (İngilizce)
 
+## Eklenti olarak kurulum
+
+ClappeReal bir editör eklentisidir (yalnızca Python); kendi Unreal 5.9 projenden çalıştırabilirsin:
+
+1. Bu repoyu klonla. Stage 1 (videoyu okuyan GPU modelleri) klonun `scene/` klasöründen çalışır.
+2. `unreal/ClappeReal/Plugins/ClappeReal` klasörünü projenin `Plugins/` klasörüne kopyala ve Edit ▸ Plugins'ten **ClappeReal**'ı aç. Gereken motor eklentilerini kendisi açar; **MetaHuman Body Tracker** Fab'dan motora kurulu olmalı.
+3. Projen bu repodaki örnek proje değilse ClappeReal klasörünü bir kez ayarla: Tools ▸ ClappeReal ▸ *Settings...* `Saved/Config/ClappeReal.json` dosyasını açar; `folder` alanına klonun yolunu yaz.
+4. Tools ▸ ClappeReal ▸ *Set up stage 1...* komutunu bir kez çalıştır ([uv](https://docs.astral.sh/uv/) gerekir). Modeller (yaklaşık 6 GB) ilk çalıştırmada iner.
+
+Sonra *Whole scene from video...*, *Room from video...*, *Character from video...* ya da *Animation from video...* seçip bir klip seç. Level hazır olunca açılır; ölçülenler ve uyarılar bir özet penceresinde görünür.
+
+Stage 1 yaklaşık 4,7 GB ekran kartı belleği ister. Nerede çalışacağını `mode` ayarı belirler:
+
+- **auto** (varsayılan): kartta yer varsa açık editörün yanında; yoksa editör kaydetmeni ister, kapanır, stage 1'i çalıştırır ve bitmiş level ile yeniden açılır. 6 GB'lık kartta yeniden başlatır.
+- **keep_open**: her zaman editörün yanında, İptal düğmeli bir ilerleme penceresinin arkasında. 8 GB ve üzeri kartlar için.
+- **restart**: stage 1 için editörü her zaman kapatır.
+
+Stage 1'in modelleri yüklenirken yaklaşık 5 GB boş RAM (ve sayfa dosyası) da gerekir. 16 GB RAM'de önce belleği çok kullanan uygulamaları kapat ([performans](docs/performance.md)).
+
+Aşağıdaki komutlar gözetimsiz çalıştırmalar için çalışmaya devam eder.
+
 ## Çalıştırma
 
 Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** eklentisi (motora kurulu), 6 GB+ belleği olan bir ekran kartı.
 
-Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeReal/Content/Python/tests`
+Testler (Unreal gerekmez): `python -m unittest discover -s unreal/ClappeReal/Plugins/ClappeReal/Content/Python/tests`
 
 ### Bütün sahne: videodan oda + karakter
 
