@@ -51,6 +51,24 @@ Loading stage 1's models also needs about 5 GB of free RAM (plus paging file). W
 
 The scripts below still work for unattended runs.
 
+## Unity
+
+The same whole scene, built in Unity 6 without Unreal: the room's gray boxes, `Film_Camera` with the film camera's move, and a gray mannequin sized to the performer that moves like them. The motion comes from [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) and is saved as a Humanoid animation clip, so any humanoid character can play it.
+
+1. Clone this repo. Stage 1 runs from the clone's `scene/` folder.
+2. In your Unity 6 project: Window ▸ Package Manager ▸ + ▸ *Install package from git URL...* and enter `https://github.com/alkank/ClappeReal.git?path=unity/com.clappereal.unity`.
+3. Tools ▸ ClappeReal ▸ *Settings...*: choose your clone. It is saved in `ProjectSettings/ClappeReal.json`.
+4. Tools ▸ ClappeReal ▸ *Set up stage 1...* once (needs [uv](https://docs.astral.sh/uv/) and git). It installs stage 1 and SAM 3D Body's code in a command window.
+5. SAM 3D Body's checkpoint is gated on Hugging Face: request access at [facebook/sam-3d-body-vith](https://huggingface.co/facebook/sam-3d-body-vith), and once it is granted run `scene\.venv\Scripts\hf.exe auth login` from your clone.
+
+Then pick Tools ▸ ClappeReal ▸ *Whole scene from video...* and choose a clip. Stage 1 runs beside the editor behind a progress bar with Cancel (about 5 minutes for a 6-second clip on a 6 GB card), then the scene opens in `Assets/ClappeReal/<clip>_<date>/` with a summary and `cover.jpg` (the film frame next to the same frame through `Film_Camera`). Press Play: the mannequin and the camera follow the clip.
+
+You get plain gray materials in the Built-in render pipeline and URP. HDRP is not supported yet: the scene is built, but materials may look wrong and there is no cover.
+
+What to expect: the motion covers the clip's longest shot. Where the performer is hidden, the mannequin holds its last pose. Where the floor is out of view, the scene camera's height can drift; the camera is then lowered so the feet stay on the floor, and the room's horizontal edges can sit a little off the film.
+
+Tests: open `unity/ClappeRealSample` (Unity 6000.7) and run the EditMode tests in Window ▸ General ▸ Test Runner.
+
 ## How to run
 
 You need: Windows, Unreal Engine 5.9 with the **MetaHuman Body Tracker** plugin from Fab (installed to the engine), and a GPU with 6 GB+ of memory.

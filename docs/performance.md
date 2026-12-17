@@ -96,3 +96,39 @@ Takeaways:
 - Ingest, export and scene building together take about 10 s.
 
 **Machine:** Intel Core i7-12700H (14 cores, 20 threads), 16 GB RAM, NVIDIA GeForce RTX 3060 Laptop GPU 6 GB (driver 621.47), SK hynix NVMe SSD, Windows 11 Pro, Unreal Engine 5.9.0.
+
+## Body motion (SAM 3D Body)
+
+The Unity path gets the performer's motion from [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body) instead of Unreal. Measured on 2026-12-17 on `seraph_test` (shot 3–143, 141 frames, 1280×720), one person box per frame from Grounding DINO, the film camera's focal length from `scene.json`, body decoder only:
+
+| Backbone | Precision | Person boxes | Model load | Pose, per frame | Pose, all frames | GPU peak (PyTorch) | GPU peak (whole card) |
+|---|---|---|---|---|---|---|---|
+| ViT-H (`facebook/sam-3d-body-vith`) | fp32 | 67 s | 10 s | 0.29 s | 43 s | 3.0 GB | 5.6 GB |
+| ViT-H | fp16 | — | — | fails: the MHR body model's sparse matrix product has no half-precision CUDA kernel | | | |
+
+Takeaways:
+
+- ViT-H in fp32 fits on the 6 GB card and does every frame: about **2 minutes for a 6-second clip**, well inside the 10-minute budget, so no frames are skipped.
+- Finding the person box is the slow part (Grounding DINO, about 0.5 s per frame); the pose itself is under 0.3 s.
+- The whole-card peak includes about 2.3 GB that Windows and open apps hold on this machine.
+- The DINOv3 backbone was not tried: it is a third larger than ViT-H and the card has no room left for it.
+- SAM 3D Body runs the MHR body model from the `mhr_model.pt` in the checkpoint (`MOMENTUM_ENABLED` set), so neither the `mhr` package nor PyMomentum is installed.
+
+In the pipeline (`combined --motion`, seraph_test, 141 frames): person boxes 62 s, poses 52 s, about **2 minutes** for the motion step on top of stage 1's 2.5 minutes. The model's joints land on ViTPose's keypoints within 0.10 of the box height on all 141 frames (median 0.012).
+
+## Unity: whole scene from video
+
+Tools ▸ ClappeReal ▸ *Whole scene from video...* (stage 1 with `--motion` beside the editor, then the scene, the cover and the summary), measured on 2026-12-18 on the same machine (6 GB GPU, 16 GB RAM), Unity 6000.7 in batch mode with graphics:
+
+| Clip | Stage 1 total | Motion step (boxes + poses) | Frames in the motion | Missing frames | Joints within 0.10 of the box height | By eye |
+|---|---|---|---|---|---|---|
+| seraph_test (path `My Clips\take[1] ç.mp4`) | 322 s | 64 s + 61 s | 141 | 0 | 141 / 141 | sits on the table, stands and walks like Seraph; at the end of the shot about a chin height low |
+| parasite | 241 s | 38 s + 39 s | 84 | 0 | 84 / 84 | the foreground man, seen from behind, in his place |
+| bane | 290 s | 57 s + 53 s | 121 | 0 | 68 / 103 | follows the largest person: the blurred man filling the left of the frame |
+| dune | 232 s | 33 s + 16 s | 78 | 29 | 1 / 6 | a crowd with no clear performer: the mannequin does not line up with anyone |
+
+Takeaways:
+
+- A run takes 4–5.5 minutes; the motion step adds about 1–2 minutes to stage 1.
+- The performer is the largest person in the first frame of the shot. In crowds and over-the-shoulder shots that is often not the person you mean; there is no way to pick another one yet.
+- The joint check only counts frames where ViTPose found at least five sure keypoints, so a low count (dune: 6) means the person was mostly unseen, not only that the pose was wrong.

@@ -1,0 +1,73 @@
+{
+ "version": 1,
+ "clip": "sample.mp4",
+ "height_m": 1.75,
+ "sized": true,
+ "warnings": [],
+ "segments": {
+  "thigh": {
+   "length_m": null,
+   "frames": 0,
+   "spread": null,
+   "used": false,
+   "reason": null,
+   "asymmetry": null
+  },
+  "shin": {
+   "length_m": null,
+   "frames": 0,
+   "spread": null,
+   "used": false,
+   "reason": null,
+   "asymmetry": null
+  },
+  "upper_arm": {
+   "length_m": 0.3,
+   "frames": 3,
+   "spread": 0.01,
+   "used": true,
+   "reason": null,
+   "asymmetry": null
+  },
+  "forearm": {
+   "length_m": null,
+   "frames": 0,
+   "spread": null,
+   "used": false,
+   "reason": null,
+   "asymmetry": null
+  },
+  "spine": {
+   "length_m": 0.5,
+   "frames": 3,
+   "spread": 0.01,
+   "used": true,
+   "reason": null,
+   "asymmetry": null
+  },
+  "neck_head": {
+   "length_m": null,
+   "frames": 0,
+   "spread": null,
+   "used": false,
+   "reason": null,
+   "asymmetry": null
+  },
+  "shoulder_width": {
+   "length_m": null,
+   "frames": 0,
+   "spread": null,
+   "used": false,
+   "reason": null,
+   "asymmetry": null
+  },
+  "hip_width": {
+   "length_m": null,
+   "frames": 0,
+   "spread": null,
+   "used": false,
+   "reason": null,
+   "asymmetry": null
+  }
+ }
+}

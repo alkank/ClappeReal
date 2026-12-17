@@ -98,5 +98,62 @@ class CombinedRunTests(unittest.TestCase):
             self.assertFalse(json.load(fh)["ok"])
 
 
+class CombinedMotionTests(unittest.TestCase):
+    def setUp(self):
+        self.out = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.out, ignore_errors=True)
+
+    def _run(self, moved=None, check_motion=lambda: None, **kw):
+        fakes = _Fakes([_kp(), None])
+        calls = []
+
+        def run_motion(video, out_dir, scene_path, stages=None):
+            calls.append(scene_path)
+            return moved or {"ok": True, "error": None, "motion": os.path.join(out_dir, "motion.json"),
+                             "warnings": ["missing"], "timings_s": {"pose": 3.0}, "total_s": 3.0}
+
+        def run_scene(*a, **k):
+            calls.append("scene")
+            return fakes.run_scene(*a, **k)
+        r = run("v.mp4", self.out, frames=2, stages={"reconstruct": fakes.reconstruct}, run_scene=run_scene,
+                run_character=fakes.run_character, run_motion=run_motion, check_motion=check_motion, **kw)
+        with open(os.path.join(self.out, "result.json"), encoding="utf-8") as fh:
+            return r, json.load(fh), calls
+
+    def test_combined_motion_flag(self):
+        r, saved, calls = self._run(motion=True)
+        self.assertTrue(r["ok"], r["error"])
+        self.assertEqual(saved["motion"], os.path.join(self.out, "motion.json"))
+        self.assertEqual(calls, ["scene", os.path.join(self.out, "scene.json")])
+        self.assertIn("missing", saved["warnings"])
+        self.assertEqual(saved["timings_s"]["motion_pose"], 3.0)
+
+    def test_no_motion_without_flag(self):
+        def check():
+            raise AssertionError("access is checked only with --motion")
+        r, saved, calls = self._run(check_motion=check)
+        self.assertNotIn("motion", saved)
+        self.assertEqual(calls, ["scene"])
+
+    def test_motion_access_is_checked_before_stage_1(self):
+        def check():
+            raise RuntimeError("SAM 3D Body needs Hugging Face access")
+        r, saved, calls = self._run(motion=True, check_motion=check)
+        self.assertFalse(r["ok"])
+        self.assertIn("Hugging Face access", saved["error"])
+        self.assertEqual(calls, [])
+
+    def test_motion_failure_keeps_the_scene(self):
+        moved = {"ok": False, "error": "CUDA out of memory", "motion": None, "warnings": [], "timings_s": {"detect": 1.0}}
+        r, saved, calls = self._run(motion=True, moved=moved)
+        self.assertTrue(r["ok"], r["error"])
+        self.assertEqual(saved["scene"], os.path.join(self.out, "scene.json"))
+        self.assertNotIn("motion", saved)
+        self.assertIn("motion_failed", saved["warnings"])
+        self.assertEqual(saved["motion_error"], "CUDA out of memory")
+
+
 if __name__ == "__main__":
     unittest.main()

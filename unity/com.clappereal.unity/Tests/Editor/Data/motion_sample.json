@@ -1,0 +1,10 @@
+{"version": 1, "fps": 24.0, "shot": [3, 4], "units": "m", "axes": "x right, y forward, z up",
+ "rest": "T-pose facing +y", "rotation_space": "world delta from rest, [w, x, y, z]",
+ "bones": ["Hips", "Spine", "Chest", "Neck", "Head", "LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand",
+           "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+           "LeftToes", "RightUpperLeg", "RightLowerLeg", "RightFoot", "RightToes"],
+ "frames": [
+  {"frame": 3, "root": [0.0, 2.0, 0.9], "rotations": [[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0]]},
+  {"frame": 4, "root": [0.1, 2.0, 0.9], "rotations": [[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0]]}
+ ],
+ "missing_frames": [], "warnings": []}
