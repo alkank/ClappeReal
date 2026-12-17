@@ -170,6 +170,13 @@ def _report(result: dict, quit_when_done: bool):
         unreal.log_error(f"ClappeReal: {result['error']}")
     if quit_when_done:
         unreal.SystemLibrary.quit_editor()
+        return
+    try:  # the editor stays open (a plugin run): cover, finished level and summary in the editor
+        from . import plugin_finish
+
+        plugin_finish.finish(result)
+    except Exception as exc:  # the run itself is done and saved; never fail it here
+        unreal.log_error(f"ClappeReal: could not show the summary: {exc}")
 
 
 _active = []  # keeps each Runner alive while its tick callback runs

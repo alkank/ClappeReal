@@ -16,25 +16,32 @@ if os.path.isfile(REQUEST):
         _request = json.load(fh)
     os.remove(REQUEST)  # so it doesn't run again on the next startup
 
+    # keep_open: the plugin's "Restart editor" run; the editor stays open with the finished level.
+    _quit = not _request.get("keep_open")
+
     def _start(_delta):
         unreal.unregister_slate_post_tick_callback(_handle)
+        if "error" in _request:  # the script's stage 1 failed while the editor was closed
+            unreal.log_error(_request["error"])
+            unreal.EditorDialog.show_message("ClappeReal", _request["error"], unreal.AppMsgType.OK)
+            return
         if "combined" in _request:  # the combined level: scripts/run-scene.ps1 already ran stage 1
             from clappereal import combined_import
 
-            combined_import.run_request(_request, True)
+            combined_import.run_request(_request, _quit)
             return
         if "character" in _request:  # Sequence 2: scripts/run-sequence2.ps1 already measured the performer
             from clappereal import character_import
 
-            character_import.run_request(_request, True)
+            character_import.run_request(_request, _quit)
             return
         if "scene" in _request:  # Sequence 1: scripts/run-sequence1.ps1 already ran stage 1
             from clappereal import scene_import
 
-            scene_import.run_request(_request, True)
+            scene_import.run_request(_request, _quit)
             return
         from clappereal import pipeline
 
-        pipeline.run(_request["video"], _request.get("target") or pipeline.DEFAULT_TARGET, True)
+        pipeline.run(_request["video"], _request.get("target") or pipeline.DEFAULT_TARGET, _quit)
 
     _handle = unreal.register_slate_post_tick_callback(_start)
