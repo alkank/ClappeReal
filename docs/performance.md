@@ -57,6 +57,8 @@ The plugin can run stage 1 while the editor stays open, if the GPU has room. Mea
 
 Stage 1 needs about 4.7 GB of GPU memory, so on a 6 GB card it doesn't fit beside the editor: the plugin's Auto mode restarts the editor there. Keep editor open is meant for cards with 8 GB or more.
 
+The crashes are not GPU memory: loading MapAnything's 4.6 GB weights also needs that much RAM plus paging file, and beside the editor Windows reported "the paging file is too small" (os error 1455). With 16 GB of RAM, stage 1 crashed once with the editor closed too, while a browser and other apps held memory; it finished on the next try. Close memory-hungry apps before a run, or give Windows a larger paging file.
+
 ## Sequence 2: video → sized character
 
 Stage 1 measures the performer (MapAnything for scale, Grounding DINO + SAM 2 for the person, ViTPose for the joints, 12 frames); stage 2 is Sequence 3's ingest and body solve, plus sizing the mannequin, a second export onto the plain mannequin, a face-only solve and the level. Times are from `runs.jsonl` (`"kind": "character"`); stage 1 loads its models from the local cache, and editor start and shutdown (about 1 minute with `run-sequence2.ps1`) are not counted.

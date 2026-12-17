@@ -30,6 +30,27 @@ For example, if the person in the video takes two steps and looks back, the char
 
 [Prototype scope, first test and open technical decisions](docs/first-prototype.md)
 
+## Install as a plugin
+
+ClappeReal is an editor plugin (Python only), so you can run it from your own Unreal 5.9 project:
+
+1. Clone this repo. Stage 1 (the GPU models that read the video) runs from the clone's `scene/` folder.
+2. Copy `unreal/ClappeReal/Plugins/ClappeReal` into your project's `Plugins/` folder and enable **ClappeReal** in Edit ▸ Plugins. It turns on the engine plugins it needs; **MetaHuman Body Tracker** must be installed to the engine from Fab.
+3. If your project isn't the sample one in this repo, set the ClappeReal folder once: Tools ▸ ClappeReal ▸ *Settings...* opens `Saved/Config/ClappeReal.json`; put your clone's path in `folder`.
+4. Run Tools ▸ ClappeReal ▸ *Set up stage 1...* once (needs [uv](https://docs.astral.sh/uv/)). The models (about 6 GB) download on the first run.
+
+Then pick *Whole scene from video...*, *Room from video...*, *Character from video...* or *Animation from video...* and choose a clip. The level opens when it is built, with a summary of what was measured and any warnings.
+
+Stage 1 needs about 4.7 GB of GPU memory. The `mode` setting decides where it runs:
+
+- **auto** (default): beside the open editor if the GPU has room, otherwise the editor asks you to save, closes, runs stage 1 and opens again with the finished level. On a 6 GB card it restarts.
+- **keep_open**: always beside the editor, behind a progress window with Cancel. Meant for cards with 8 GB or more.
+- **restart**: always close the editor for stage 1.
+
+Loading stage 1's models also needs about 5 GB of free RAM (plus paging file). With 16 GB, close memory-hungry apps first ([performance](docs/performance.md)).
+
+The scripts below still work for unattended runs.
+
 ## How to run
 
 You need: Windows, Unreal Engine 5.9 with the **MetaHuman Body Tracker** plugin from Fab (installed to the engine), and a GPU with 6 GB+ of memory.
