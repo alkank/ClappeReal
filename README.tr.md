@@ -69,6 +69,22 @@ Neler beklenmeli: hareket klibin en uzun çekimini kapsar. Oyuncunun görünmedi
 
 Testler: `unity/ClappeRealSample` projesini açın (Unity 6000.7) ve Window ▸ General ▸ Test Runner'da EditMode testlerini çalıştırın.
 
+## Blender
+
+Aynı bütün sahne Blender 5'te: odanın gri kutuları bir `Room` koleksiyonunda, film kamerasının hareketiyle `Film_Camera` (etkin kamera) ve oyuncunun ölçülerine göre boyutlanmış, [SAM 3D Body](https://github.com/facebookresearch/sam-3d-body)'den gelen hareketle anahtarlanmış gri bir manken iskeleti.
+
+1. Bu repoyu klonlayın. Aşama 1, klonun `scene/` klasöründen çalışır.
+2. Eklentiyi klondan derleyin: `blender --command extension build --source-dir blender/clappereal --output-dir blender/dist` (önce `blender/dist` klasörünü oluşturun). Blender'da: Edit ▸ Preferences ▸ Get Extensions ▸ ⌄ ▸ *Install from Disk...* ve `blender/dist/clappereal-0.1.0.zip` dosyasını seçin.
+3. File ▸ ClappeReal ▸ *Settings...*: klonunuzu ve aşama 1 dosyalarının gideceği yeri seçin (varsayılan `Documents/ClappeReal`).
+4. File ▸ ClappeReal ▸ *Set up stage 1...* bir kez çalıştırın ([uv](https://docs.astral.sh/uv/) ve git gerekir). Aşama 1'i ve SAM 3D Body'nin kodunu bir komut penceresinde kurar.
+5. SAM 3D Body'nin modeli Hugging Face'te erişim izni ister: [facebook/sam-3d-body-vith](https://huggingface.co/facebook/sam-3d-body-vith) sayfasından erişim isteyin; izin gelince klonunuzda `scene\.venv\Scripts\hf.exe auth login` çalıştırın.
+
+Sonra File ▸ ClappeReal ▸ *Whole scene from video...* seçip bir klip seçin. Aşama 1 Blender'ın yanında çalışır, ilerlemesi durum çubuğunda görünür (Esc iptal eder; 6 GB kartta 6 saniyelik klip için yaklaşık 5 dakika). Ardından `<klip>_<tarih>` adlı yeni bir sahne bir özet ve `cover.jpg` ile açılır (film karesi ile `Film_Camera`'dan Workbench ile çizilmiş aynı kare yan yana). Diğer sahneleriniz olduğu gibi kalır. Space'e basın: manken ve kamera klibi izler.
+
+Neler beklenmeli: Unity'dekiyle aynı. Pozlar doğrudan hareket dosyasından gelir; bu yüzden bilekler ve omuzlar, her eklemi sınırlayan Humanoid klibin kullanıldığı Unity'dekinden biraz farklı olabilir.
+
+Testler: klonunuzda `blender --background --factory-startup --python-exit-code 1 --python blender/tests/run.py`.
+
 ## Çalıştırma
 
 Gerekenler: Windows, Unreal Engine 5.9 ve Fab'dan **MetaHuman Body Tracker** eklentisi (motora kurulu), 6 GB+ belleği olan bir ekran kartı.

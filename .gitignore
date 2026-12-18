@@ -36,3 +36,6 @@ unity/ClappeRealSample/*.sln
 unity/ClappeRealSample/*.slnx
 unity/ClappeRealSample/ProjectSettings/PackageManager.policy
 scene/vendor/
+
+# Blender add-on build output
+blender/dist/

@@ -132,3 +132,16 @@ Takeaways:
 - A run takes 4–5.5 minutes; the motion step adds about 1–2 minutes to stage 1.
 - The performer is the largest person in the first frame of the shot. In crowds and over-the-shoulder shots that is often not the person you mean; there is no way to pick another one yet.
 - The joint check only counts frames where ViTPose found at least five sure keypoints, so a low count (dune: 6) means the person was mostly unseen, not only that the pose was wrong.
+
+## Blender: whole scene from video
+
+File ▸ ClappeReal ▸ *Whole scene from video...* (the same stage 1 run, then the new scene, the Workbench cover and the summary), measured on 2026-12-18 on the same machine, Blender 5.3.1 in background mode:
+
+| Clip | Total | Motion step (boxes + poses) | Frames in the motion | Missing frames | Joints within 0.10 of the box height | Cover against Unity's |
+|---|---|---|---|---|---|---|
+| seraph_test (path `seraph [take 1] ğ.mp4`) | 234 s | 59 s + 50 s | 141 | 0 | 141 / 141 | same pose, framing and room |
+| parasite | 200 s | 36 s + 35 s | 84 | 0 | 84 / 84 | same |
+| bane | 235 s | 53 s + 44 s | 121 | 0 | 68 / 103 | same |
+| dune | 168 s | 33 s + 14 s | 78 | 29 | 1 / 6 | same |
+
+The only difference in the covers: Blender's background is black where Unity draws its sky. Building the scene and the cover takes about 2 s; the rest is stage 1. These runs are about a minute faster than the Unity ones, which had the editor's graphics on the same 6 GB card.
