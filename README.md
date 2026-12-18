@@ -16,7 +16,7 @@ English · [Türkçe](README.tr.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=alkank_ClappeReal&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=alkank_ClappeReal)
 
-<a href="https://www.nxgntools.com/tools/clappereal?utm_source=clappereal" target="_blank" rel="noopener" style="display: inline-block; width: auto;">
+<a href="https://www.producthunt.com/products/attach?utm_source=badge-follow&utm_medium=badge&utm_source=badge-attach" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/follow.svg?product_id=110350&theme=dark" alt="Attach - Identify&#0032;your&#0032;most&#0032;engaged&#0032;leads&#0044;&#0032;close&#0032;more&#0032;leads&#0046; | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a><a href="https://www.nxgntools.com/tools/clappereal?utm_source=clappereal" target="_blank" rel="noopener" style="display: inline-block; width: auto;">
     <img src="https://www.nxgntools.com/api/embed/clappereal?type=LAUNCHING_SOON_ON" alt="Launching soon on NxGn Tools" style="height: 48px; width: auto;" />
 </a>
 
