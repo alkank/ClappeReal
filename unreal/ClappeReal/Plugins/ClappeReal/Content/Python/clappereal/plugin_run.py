@@ -168,6 +168,14 @@ def start(kind: str) -> None:
 
 def setup_stage1() -> None:
     folder = plugin_finish.current_settings().folder
+    plugin = plugin_finish.plugin_dir()
+    appdata = os.environ.get("LOCALAPPDATA")
+    if plugin_settings.is_kit(folder, plugin, appdata) and plugin_settings.kit_source(plugin):
+        try:
+            plugin_settings.install_kit(plugin_settings.kit_source(plugin), folder)
+        except OSError as e:
+            _say(f"Couldn't copy stage 1 to {folder} ({e}).")
+            return
     if not folder or not os.path.isdir(os.path.join(folder, "scene")):
         _say(plugin_settings.check_folder(None))
         return
@@ -176,8 +184,8 @@ def setup_stage1() -> None:
         return
     subprocess.Popen(["cmd", "/k", "uv", "sync", "--project", os.path.join(folder, "scene"), "--locked"],
                      creationflags=CREATE_NEW_CONSOLE)
-    _say("Stage 1 is being set up in the console window that opened (a few minutes; the models download on the "
-         "first run).")
+    _say(f"Stage 1 is being set up in {folder}, in the console window that opened (a few minutes; the models "
+         "download on the first run).")
 
 
 def open_settings() -> None:
@@ -185,6 +193,9 @@ def open_settings() -> None:
     settings = plugin_finish.current_settings()
     if not os.path.isfile(path):
         plugin_settings.save(path, settings)
-    _say(f"ClappeReal folder: {settings.folder or '(not set)'}\nStage 1 mode: {settings.mode} "
+    kind = "the installed stage 1" if plugin_settings.is_kit(
+        settings.folder, plugin_finish.plugin_dir(), os.environ.get("LOCALAPPDATA")) else "your clone"
+    where = f"{settings.folder} ({kind})" if settings.folder else "(not set)"
+    _say(f"ClappeReal folder: {where}\nStage 1 mode: {settings.mode} "
          f"({' / '.join(plugin_settings.MODES)})\n\nEdit and save: {path}\n(Windows paths are fine: C:\\clones\\ClappeReal)")
     os.startfile(path)
