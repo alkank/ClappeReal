@@ -242,7 +242,4 @@ The character in Unreal, sitting like the performer in the source video beside i
 
 ![Sequence 3: film frames 10 and 82 next to the animated mannequin in Unreal](assets/screenshots/sequence3-body-animation.jpg)
 
-## Images
 
-- [ClappeReal logo](assets/ClappeReal-logo.png) · Circular clapperboard icon and wordmark
-- [Current cover](assets/ClappeReal-cover.png) · From film frame to 3D scene, 780 × 438 pixels
