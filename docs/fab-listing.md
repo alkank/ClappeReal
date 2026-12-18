@@ -38,7 +38,7 @@ performer leaving the frame lowers the animation quality; the summary says when 
 - NVIDIA GPU with 6 GB or more (stage 1 needs about 4.7 GB), 16 GB RAM (about 5 GB free while the models load).
 - [uv](https://docs.astral.sh/uv/) and git, for *Set up stage 1*.
 - About 6 GB of models and a few GB of Python packages download at setup and on the first run, into
-  `%LOCALAPPDATA%\ClappeReal` and the user's model cache. Nothing is written inside the engine or plugin folders.
+  `%LOCALAPPDATA%\ClappeReal` and the user's model cache. Setup writes nothing inside the engine or plugin folders.
 - Engine plugins it turns on: Python Editor Script Plugin, Editor Scripting Utilities, MetaHuman, MetaHuman Character,
   Capture Manager, Media Plate. **MetaHuman Body Tracker** must be installed from Fab.
 - Code module: `ClappeRealEditor` (Editor, Win64). The menu is Python (`Content/Python`).
@@ -52,14 +52,21 @@ download these from their publishers:
 
 | Software | Use | Licence |
 |---|---|---|
-| MapAnything (Meta, Apache variant) | depth and camera reconstruction | Apache-2.0 |
+| MapAnything code and model (Meta, Apache variant) | depth and camera reconstruction | Apache-2.0 |
 | SAM 2.1 (Meta) | segmentation | Apache-2.0 |
 | Grounding DINO (IDEA Research) | object and person detection | Apache-2.0 |
 | ViTPose (usyd-community) | body keypoints | Apache-2.0 |
 | PyTorch, torchvision | model runtime | BSD-3-Clause |
 | Hugging Face Transformers, timm | model loading | Apache-2.0 |
+| PyTorch Lightning, yacs | model configuration | Apache-2.0 |
+| OmegaConf, RoMa | configuration, rotations | BSD-3-Clause |
+| NumPy | arrays | BSD-3-Clause |
+| einops, braceexpand | tensor and path helpers | MIT |
 | Open3D | geometry | MIT |
 | OpenCV | video and images | Apache-2.0 |
+
+These are stage 1's direct dependencies (`scene/pyproject.toml`); their own dependencies are installed by uv from
+`scene/uv.lock`.
 
 ## Screenshots
 

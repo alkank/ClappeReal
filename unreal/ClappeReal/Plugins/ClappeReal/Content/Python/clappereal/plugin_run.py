@@ -141,7 +141,8 @@ def start(kind: str) -> None:
         return
     settings = plugin_finish.current_settings()
     if kind != "animation":
-        problem = plugin_settings.check_folder(settings.folder)
+        problem = plugin_settings.check_folder(
+            settings.folder, plugin_settings.kit_source(plugin_finish.plugin_dir()) is not None)
         if problem:
             unreadable = plugin_settings.read_error(plugin_finish.settings_path())
             _say(problem + (f"\n\n{unreadable}" if unreadable else ""))
@@ -177,7 +178,7 @@ def setup_stage1() -> None:
             _say(f"Couldn't copy stage 1 to {folder} ({e}).")
             return
     if not folder or not os.path.isdir(os.path.join(folder, "scene")):
-        _say(plugin_settings.check_folder(None))
+        _say(plugin_settings.check_folder(None, plugin_settings.kit_source(plugin) is not None))
         return
     if not shutil.which("uv"):
         _say(f"Setting up stage 1 needs uv. Install it ({UV_INSTALL}), restart the editor and try again.")
@@ -191,8 +192,8 @@ def setup_stage1() -> None:
 def open_settings() -> None:
     path = plugin_finish.settings_path()
     settings = plugin_finish.current_settings()
-    if not os.path.isfile(path):
-        plugin_settings.save(path, settings)
+    if not os.path.isfile(path):  # store only the mode: a derived folder would pin this version's kit
+        plugin_settings.save(path, plugin_settings.Settings(folder=None, mode=settings.mode))
     kind = "the installed stage 1" if plugin_settings.is_kit(
         settings.folder, plugin_finish.plugin_dir(), os.environ.get("LOCALAPPDATA")) else "your clone"
     where = f"{settings.folder} ({kind})" if settings.folder else "(not set)"

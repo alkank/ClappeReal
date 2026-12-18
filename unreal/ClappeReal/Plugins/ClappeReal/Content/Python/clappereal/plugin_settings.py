@@ -91,6 +91,15 @@ def is_kit(folder, plugin_dir: str, local_appdata) -> bool:
     return norm(folder) == norm(kit_dir(local_appdata, plugin_version(plugin_dir)))
 
 
+def _older_kit(folder, local_appdata) -> bool:
+    """Whether folder is a kit some plugin version installed (%LOCALAPPDATA%/ClappeReal/stage1-*)."""
+    if not folder or not local_appdata:
+        return False
+    norm = lambda p: os.path.normcase(os.path.normpath(p))
+    return norm(os.path.dirname(norm(folder))) == norm(os.path.join(local_appdata, "ClappeReal")) and \
+        os.path.basename(norm(folder)).startswith("stage1-")
+
+
 def _installed_kit(plugin_dir: str, local_appdata):
     """The kit folder when it is installed, or when the plugin carries a kit to install there; else None."""
     if not local_appdata:
@@ -109,6 +118,8 @@ def load(path: str, plugin_dir: str, local_appdata=None) -> Settings:
         data = {}
     folder = data.get("folder") if isinstance(data.get("folder"), str) and data.get("folder") else None
     mode = data.get("mode") if data.get("mode") in MODES else "auto"
+    if _older_kit(folder, local_appdata) and kit_source(plugin_dir):  # a Fab update: use this version's kit
+        folder = None
     return Settings(folder=folder or default_folder(plugin_dir) or _installed_kit(plugin_dir, local_appdata), mode=mode)
 
 
@@ -126,9 +137,11 @@ def script(folder: str, kind: str) -> str:
     return os.path.join(folder, "scripts", SCRIPTS[kind])
 
 
-def check_folder(folder):
-    """Why stage 1 can't run from this folder, or None when it can."""
+def check_folder(folder, has_kit: bool = True):
+    """Why stage 1 can't run from this folder, or None when it can. has_kit: the plugin carries a stage-1 kit."""
     if not folder or not os.path.isdir(folder):
+        if not has_kit:
+            return "Set your ClappeReal clone (it holds scene/ and scripts/) in Tools > ClappeReal > Settings."
         return ("Run Tools > ClappeReal > Set up stage 1, or set your ClappeReal clone in "
                 "Tools > ClappeReal > Settings.")
     if not os.path.isfile(os.path.join(folder, "scripts", SCRIPTS["scene"])):

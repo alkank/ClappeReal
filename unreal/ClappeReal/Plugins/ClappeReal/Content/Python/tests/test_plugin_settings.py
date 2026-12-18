@@ -171,6 +171,27 @@ class SettingsTest(unittest.TestCase):
         self.assertFalse(ps.is_kit(None, self.plugin, appdata))
         self.assertFalse(ps.is_kit(self.root, self.plugin, None))
 
+    def test_stored_older_kit_moves_to_the_current_kit(self):
+        appdata = os.path.join(self.root, "appdata")
+        old = ps.kit_dir(appdata, "1.0.0")
+        self._kit(old)
+        self._kit(os.path.join(self.plugin, ps.KIT_SUBDIR))
+        with open(os.path.join(self.plugin, "ClappeReal.uplugin"), "w", encoding="utf-8") as fh:
+            fh.write('{"VersionName": "1.1.0"}')
+        ps.save(self.file, ps.Settings(folder=old, mode="auto"))  # saved by Settings under 1.0.0
+        self.assertEqual(os.path.normpath(ps.load(self.file, self.plugin, appdata).folder),
+                         os.path.normpath(ps.kit_dir(appdata, "1.1.0")))
+
+    def test_stored_older_kit_kept_when_the_plugin_has_no_kit(self):
+        appdata = os.path.join(self.root, "appdata")
+        old = ps.kit_dir(appdata, "1.0.0")
+        ps.save(self.file, ps.Settings(folder=old, mode="auto"))
+        self.assertEqual(os.path.normpath(ps.load(self.file, self.plugin, appdata).folder), os.path.normpath(old))
+
+    def test_no_folder_without_a_kit_names_the_clone_setting(self):
+        self.assertTrue(ps.check_folder(None, has_kit=False).startswith("Set your ClappeReal clone"))
+        self.assertNotIn("Set up stage 1", ps.check_folder(None, has_kit=False))
+
     def test_no_folder_message_names_setup_first(self):
         self.assertTrue(ps.check_folder(None).startswith("Run Tools > ClappeReal > Set up stage 1"))
 
