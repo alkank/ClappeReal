@@ -13,7 +13,7 @@ English · [Türkçe](README.tr.md)
 ![Blender](https://img.shields.io/badge/blender-%23F5792A.svg?style=for-the-badge&logo=blender&logoColor=white)
 ![Python](https://img.shields.io/badge/python-%233670A0.svg?style=for-the-badge&logo=python&logoColor=ffdd54)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=alkank_ClappeReal&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=alkank_ClappeReal)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=alkank_ClappeReal&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=alkank_ClappeReal)
 
 ClappeReal aims to carry the performance in a short video into an editable Unreal Engine scene. The first step transfers the body motion of the person in the video onto a ready-made character automatically.
 
