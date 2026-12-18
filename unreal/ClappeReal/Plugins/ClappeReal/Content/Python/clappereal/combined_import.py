@@ -30,13 +30,13 @@ def animation_at(animation, frame: int, scale: float) -> tuple:
 
 
 def shoulders_at(animation, frame: int, scale: float) -> tuple:
-    """Shoulders (upper arms) midpoint xy in cm of the animation at a frame, with the actor at the origin, yaw 0:
+    """Shoulders (upper arms) midpoint xyz in cm of the animation at a frame, with the actor at the origin, yaw 0:
     the joints stage 1's performer track follows."""
     last = unreal.AnimationLibrary.get_num_frames(animation) - 1
     pose = unreal.AnimPoseExtensions.get_anim_pose_at_frame(animation, max(0, min(frame, last)),
                                                             unreal.AnimPoseEvaluationOptions())
     left, right = _bone(pose, "upperarm_l"), _bone(pose, "upperarm_r")
-    return (left.x + right.x) / 2 * scale, (left.y + right.y) / 2 * scale
+    return (left.x + right.x) / 2 * scale, (left.y + right.y) / 2 * scale, (left.z + right.z) / 2 * scale
 
 
 class CombinedBuild(character_import.CharacterBuild):

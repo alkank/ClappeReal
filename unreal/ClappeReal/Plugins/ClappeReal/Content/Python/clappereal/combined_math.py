@@ -66,13 +66,15 @@ def track_frames(scene: dict) -> list:
 
 
 def track_keys(scene: dict, yaw: float, anim_points: dict) -> list:
-    """(frame, x, y) actor locations in cm that put the animation's shoulders midpoint (sampled with the actor at the
-    origin, yaw 0, keyed by frame) over the performer's track, with the actor turned by yaw."""
+    """(frame, x, y, z) actor locations in cm that put the animation's shoulders midpoint (x, y, z sampled with the
+    actor at the origin, yaw 0, keyed by frame) on the performer's track, with the actor turned by yaw: z lifts a
+    performer who sits on a bench off the floor the body solve put them on."""
     keys = []
     for p in _track(scene):
-        target_xy = to_unreal(p["position"])[:2]
-        x, y, _ = place_actor(target_xy, yaw, anim_points[p["frame"]], 0.0)
-        keys.append((p["frame"], x, y))
+        tx, ty, tz = to_unreal(p["position"])
+        ax, ay, az = anim_points[p["frame"]]
+        x, y, _ = place_actor((tx, ty), yaw, (ax, ay), 0.0)
+        keys.append((p["frame"], x, y, tz - az))
     return keys
 
 

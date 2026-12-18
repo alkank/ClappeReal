@@ -243,7 +243,7 @@ def spawn_character(sized_mesh, scale: float):
 
 
 def add_animation_tracks(seq, body, head, body_anim, face_anim, frames: int, body_keys=None, yaw: float = 0.0) -> None:
-    """body_keys: (frame, x, y) locations in cm that move the body along the performer's track, turned by yaw."""
+    """body_keys: (frame, x, y, z) locations in cm that move the body along the performer's track, turned by yaw."""
     for actor, animation in ((body, body_anim), (head, face_anim)):
         if animation is None:
             continue
@@ -258,9 +258,9 @@ def add_animation_tracks(seq, body, head, body_anim, face_anim, frames: int, bod
             moves = binding.add_track(unreal.MovieScene3DTransformTrack).add_section()
             moves.set_range(0, frames)
             channels = moves.get_all_channels()  # location x y z, rotation roll pitch yaw, scale x y z
-            for frame, x, y in body_keys:
+            for frame, x, y, z in body_keys:
                 at = unreal.FrameNumber(int(frame))
-                for ch, value in zip(channels[:6], (x, y, 0.0, 0.0, 0.0, yaw)):
+                for ch, value in zip(channels[:6], (x, y, z, 0.0, 0.0, yaw)):
                     ch.add_key(at, value)
     unreal.EditorAssetLibrary.save_asset(seq.get_path_name(), only_if_is_dirty=False)
 

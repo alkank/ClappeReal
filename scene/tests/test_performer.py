@@ -84,12 +84,12 @@ class TrackTests(unittest.TestCase):
         frames = [_shoulders(1.0, 3.0), None, _kp(left_shoulder=(1, 2, 1.4)), _shoulders(1.0, 2.0)]
         t = track(frames, [3, 16, 28, 41], I3, ZERO)
         self.assertEqual([p["frame"] for p in t], [3, 41])
-        np.testing.assert_allclose([p["position"] for p in t], [[1.0, 3.0, 0.0], [1.0, 2.0, 0.0]], atol=1e-6)
+        np.testing.assert_allclose([p["position"] for p in t], [[1.0, 3.0, 1.4], [1.0, 2.0, 1.4]], atol=1e-6)
 
     def test_alignment_is_applied(self):
         c, s = math.cos(math.pi / 2), math.sin(math.pi / 2)
         t = track([_shoulders(1.0, 3.0)], [0], [[c, -s, 0], [s, c, 0], [0, 0, 1]], [0, 0, 0.5])
-        np.testing.assert_allclose(t[0]["position"], [-3.0, 1.0, 0.0], atol=1e-6)
+        np.testing.assert_allclose(t[0]["position"], [-3.0, 1.0, 1.9], atol=1e-6)
 
     def test_a_single_wild_frame_is_smoothed_away(self):  # a lifted shoulder can land on the wall behind
         ys = [3.0, 2.8, 5.0, 2.4, 2.2]
@@ -100,6 +100,11 @@ class TrackTests(unittest.TestCase):
         ys = [3.0, 2.6, 2.2, 1.8]
         t = track([_shoulders(1.0, y) for y in ys], [0, 10, 20, 30], I3, ZERO)
         np.testing.assert_allclose([p["position"][1] for p in t], ys, atol=1e-6)
+
+    def test_height_follows_sitting_and_standing(self):  # Seraph sits on a bench, then stands up
+        low = _kp(left_shoulder=(0.8, 3, 1.0), right_shoulder=(1.2, 3, 1.1))
+        t = track([low, _shoulders(1.0, 2.8)], [16, 79], I3, ZERO)
+        np.testing.assert_allclose([p["position"][2] for p in t], [1.05, 1.4], atol=1e-6)
 
     def test_hips_out_of_frame_still_tracked(self):  # Seraph walks up to the camera: waist-up from frame 67 on
         seated = _kp(left_shoulder=(0.9, 3, 1.4), right_shoulder=(1.3, 3, 1.4), left_hip=(1.0, 3, 0.5),
