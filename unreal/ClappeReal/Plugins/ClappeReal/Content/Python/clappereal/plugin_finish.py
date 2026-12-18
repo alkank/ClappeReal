@@ -24,7 +24,7 @@ def current_settings() -> plugin_settings.Settings:
     unreadable = plugin_settings.read_error(settings_path())
     if unreadable:
         unreal.log_warning(f"ClappeReal: {unreadable}")
-    return plugin_settings.load(settings_path(), plugin_dir())
+    return plugin_settings.load(settings_path(), plugin_dir(), os.environ.get("LOCALAPPDATA"))
 
 
 def _compose_cover(result: dict) -> str:
@@ -35,8 +35,9 @@ def _compose_cover(result: dict) -> str:
     folder = current_settings().folder
     out = os.path.join(os.path.dirname(shot), "cover.jpg")
     try:
-        if plugin_settings.check_folder(folder):
-            raise RuntimeError(plugin_settings.check_folder(folder))
+        problem = plugin_settings.check_folder(folder, plugin_settings.kit_source(plugin_dir()) is not None)
+        if problem:
+            raise RuntimeError(problem)
         cmd = jobs.cover_command(plugin_settings.python_exe(folder), result["video"], result["placed"]["frame"], shot, out)
         done = subprocess.run(cmd, capture_output=True, timeout=COVER_TIMEOUT_S, creationflags=CREATE_NO_WINDOW)
         if done.returncode != 0:

@@ -141,7 +141,8 @@ def start(kind: str) -> None:
         return
     settings = plugin_finish.current_settings()
     if kind != "animation":
-        problem = plugin_settings.check_folder(settings.folder)
+        problem = plugin_settings.check_folder(
+            settings.folder, plugin_settings.kit_source(plugin_finish.plugin_dir()) is not None)
         if problem:
             unreadable = plugin_settings.read_error(plugin_finish.settings_path())
             _say(problem + (f"\n\n{unreadable}" if unreadable else ""))
@@ -168,23 +169,34 @@ def start(kind: str) -> None:
 
 def setup_stage1() -> None:
     folder = plugin_finish.current_settings().folder
+    plugin = plugin_finish.plugin_dir()
+    appdata = os.environ.get("LOCALAPPDATA")
+    if plugin_settings.is_kit(folder, plugin, appdata) and plugin_settings.kit_source(plugin):
+        try:
+            plugin_settings.install_kit(plugin_settings.kit_source(plugin), folder)
+        except OSError as e:
+            _say(f"Couldn't copy stage 1 to {folder} ({e}).")
+            return
     if not folder or not os.path.isdir(os.path.join(folder, "scene")):
-        _say(plugin_settings.check_folder(None))
+        _say(plugin_settings.check_folder(None, plugin_settings.kit_source(plugin) is not None))
         return
     if not shutil.which("uv"):
         _say(f"Setting up stage 1 needs uv. Install it ({UV_INSTALL}), restart the editor and try again.")
         return
     subprocess.Popen(["cmd", "/k", "uv", "sync", "--project", os.path.join(folder, "scene"), "--locked"],
                      creationflags=CREATE_NEW_CONSOLE)
-    _say("Stage 1 is being set up in the console window that opened (a few minutes; the models download on the "
-         "first run).")
+    _say(f"Stage 1 is being set up in {folder}, in the console window that opened (a few minutes; the models "
+         "download on the first run).")
 
 
 def open_settings() -> None:
     path = plugin_finish.settings_path()
     settings = plugin_finish.current_settings()
-    if not os.path.isfile(path):
-        plugin_settings.save(path, settings)
-    _say(f"ClappeReal folder: {settings.folder or '(not set)'}\nStage 1 mode: {settings.mode} "
+    if not os.path.isfile(path):  # store only the mode: a derived folder would pin this version's kit
+        plugin_settings.save(path, plugin_settings.Settings(folder=None, mode=settings.mode))
+    kind = "the installed stage 1" if plugin_settings.is_kit(
+        settings.folder, plugin_finish.plugin_dir(), os.environ.get("LOCALAPPDATA")) else "your clone"
+    where = f"{settings.folder} ({kind})" if settings.folder else "(not set)"
+    _say(f"ClappeReal folder: {where}\nStage 1 mode: {settings.mode} "
          f"({' / '.join(plugin_settings.MODES)})\n\nEdit and save: {path}\n(Windows paths are fine: C:\\clones\\ClappeReal)")
     os.startfile(path)

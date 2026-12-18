@@ -145,3 +145,13 @@ File ▸ ClappeReal ▸ *Whole scene from video...* (the same stage 1 run, then 
 | dune | 168 s | 33 s + 14 s | 78 | 29 | 1 / 6 | same |
 
 The only difference in the covers: Blender's background is black where Unity draws its sky. Building the scene and the cover takes about 2 s; the rest is stage 1. These runs are about a minute faster than the Unity ones, which had the editor's graphics on the same 6 GB card.
+
+## Fab build: whole scene in a fresh project
+
+The Fab package (`scripts\build-fab-plugin.ps1`, RunUAT BuildPlugin, 0 warnings) installed into an empty UE 5.9 project outside the repo, stage 1 set up from the plugin's own kit in `%LOCALAPPDATA%\ClappeReal\stage1-1.0.0`, RTX 6 GB:
+
+| Clip | Total | Stage 1 | Body solve | Body frames |
+|---|---|---|---|---|
+| seraph | 559 s | 190 s | 345 s | 143/144 |
+
+The cover matches the repo project's run of the same clip.

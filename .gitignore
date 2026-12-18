@@ -39,3 +39,4 @@ scene/vendor/
 
 # Blender add-on build output
 blender/dist/
+dist/
