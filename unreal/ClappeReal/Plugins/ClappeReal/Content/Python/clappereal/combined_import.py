@@ -7,7 +7,7 @@ from datetime import datetime
 
 import unreal
 
-from . import character_import, combined_math, naming, scene_import
+from . import character_import, combined_math, jobs, naming, scene_import
 
 SETTLE_S = 1.0  # let the scrubbed pose reach the meshes before the capture
 WARN_FALLBACK = "the performer's position was not found; the character is placed in front of the camera"
@@ -29,13 +29,23 @@ def animation_at(animation, frame: int, scale: float) -> tuple:
     return feet, combined_math.facing_yaw((hips.x, hips.y, hips.z))
 
 
+def shoulders_at(animation, frame: int, scale: float) -> tuple:
+    """Shoulders (upper arms) midpoint xyz in cm of the animation at a frame, with the actor at the origin, yaw 0:
+    the joints stage 1's performer track follows."""
+    last = unreal.AnimationLibrary.get_num_frames(animation) - 1
+    pose = unreal.AnimPoseExtensions.get_anim_pose_at_frame(animation, max(0, min(frame, last)),
+                                                            unreal.AnimPoseEvaluationOptions())
+    left, right = _bone(pose, "upperarm_l"), _bone(pose, "upperarm_r")
+    return (left.x + right.x) / 2 * scale, (left.y + right.y) / 2 * scale, (left.z + right.z) / 2 * scale
+
+
 class CombinedBuild(character_import.CharacterBuild):
     def __init__(self, request: dict, quit_when_done: bool):
         with open(request["combined"], encoding="utf-8") as fh:
             stage1 = json.load(fh)
-        request = dict(request, result=request["combined"], character=stage1.get("character") or "")
+        request = jobs.combined_request(request, stage1)
         super().__init__(request, quit_when_done)
-        self.result["kind"] = "combined"
+        self.result.update(kind="combined", video_note=request["video_note"])
         self.saved_dir = os.path.dirname(request["combined"])
         self.scene_path = stage1.get("scene")
         self.cover_handle = None
@@ -62,11 +72,14 @@ class CombinedBuild(character_import.CharacterBuild):
         if not found:
             self.warnings.append(WARN_FALLBACK)
         self.placed = {"found": found, "frame": frame, "x": round(x, 1), "y": round(y, 1), "yaw": round(yaw, 1)}
+        shoulders = {f: shoulders_at(self.body_anim, f, self.scale) for f in combined_math.track_frames(self.scene)}
+        keys = combined_math.track_keys(self.scene, yaw, shoulders) if shoulders else []
+        self.placed["track_keys"] = len(keys)
         self.cover_frame = frame
 
         seq = unreal.load_asset(seq_path)
         frames = int(self.scene["clip"]["frame_count"])
-        character_import.add_animation_tracks(seq, body, head, self.body_anim, face_anim, frames)
+        character_import.add_animation_tracks(seq, body, head, self.body_anim, face_anim, frames, keys, yaw)
         character_import.add_player(seq)
         levels.save_current_level()
         self.sequence_asset = seq

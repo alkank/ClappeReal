@@ -66,6 +66,13 @@ def validate(scene: dict) -> list[str]:
                                       and not isinstance(performer.get("frame"), bool)
                                       and _is_vec3(performer.get("position")) and _is_vec3(performer.get("facing"))):
         errors.append("performer: frame must be a whole number, position and facing 3 numbers")
+    elif performer is not None and "track" in performer:
+        points = performer["track"]
+        ok = isinstance(points, list) and all(isinstance(p, dict) and isinstance(p.get("frame"), int)
+                                              and not isinstance(p.get("frame"), bool) and _is_vec3(p.get("position"))
+                                              for p in points)
+        if not ok or any(b["frame"] <= a["frame"] for a, b in zip(points, points[1:])):
+            errors.append("performer track: increasing whole frames, each with a position of 3 numbers")
     return errors
 
 

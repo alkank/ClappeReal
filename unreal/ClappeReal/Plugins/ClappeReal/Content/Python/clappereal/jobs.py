@@ -45,6 +45,14 @@ def request_for(kind: str, video: str, out_dir: str, time: str, keep_open: bool)
     return r
 
 
+def combined_request(request: dict, stage1: dict) -> dict:
+    """The build request for a combined run. Stage 1 may have cut an AV1 or long video to an H.264 clip of its
+    longest shot (same file name, in the run folder): ingest, naming and the cover all use that clip."""
+    return dict(request, video=stage1.get("video") or request["video"], result=request["combined"],
+                character=stage1.get("character") or "",
+                video_note=(stage1.get("prepared") or {}).get("note") or "")
+
+
 def engine_root(engine_dir: str) -> str:
     """The engine install folder (what the scripts' -Engine takes) from Unreal's .../UE_5.9/Engine/ path."""
     path = engine_dir.replace("\\", "/").rstrip("/")
@@ -64,7 +72,8 @@ def summary_text(result: dict, cover: str = "") -> str:
     """What the scripts print at the end of a run, for the editor's log and message dialog."""
     if not result.get("ok"):
         return f"ClappeReal: {result.get('error') or 'the run failed'}"
-    lines = [f"Warning: {w}" for w in result.get("warnings") or []]
+    lines = [f"Note: {result['video_note']}"] if result.get("video_note") else []
+    lines += [f"Warning: {w}" for w in result.get("warnings") or []]
     if result.get("measurements"):
         lines.append(f"Measured: {result['measurements']}")
     placed = result.get("placed")

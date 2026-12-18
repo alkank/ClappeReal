@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from clappereal.combined_math import cover_view, facing_yaw, place_actor, target  # noqa: E402
+from clappereal.combined_math import cover_view, facing_yaw, place_actor, target, track_frames, track_keys  # noqa: E402
 
 CAMERA = {"frames": [{"frame": 0, "position": [0, 0, 1.8], "forward": [0, 1, 0.1], "up": [0, 0, 1], "focal_mm": 20}]}
 
@@ -70,6 +70,39 @@ class CoverViewTests(unittest.TestCase):
     def test_image_has_the_sensors_shape(self):
         _, width, height = cover_view(self.CAMERA, 0)
         self.assertEqual((width, height), (1280, 720))
+
+
+TRACK = {"frame": 3, "position": [1, 3, 0], "facing": [0, -1, 0],
+         "track": [{"frame": 3, "position": [1, 3, 1.05]}, {"frame": 40, "position": [1, 2, 1.45]}]}
+
+
+class TrackTests(unittest.TestCase):
+    def test_track_frames(self):
+        self.assertEqual(track_frames({"performer": TRACK}), [3, 40])
+
+    def test_no_track_without_two_points(self):
+        one = dict(TRACK, track=TRACK["track"][:1])
+        self.assertEqual(track_frames({"performer": one}), [])
+        self.assertEqual(track_frames({"performer": {k: v for k, v in TRACK.items() if k != "track"}}), [])
+        self.assertEqual(track_frames({}), [])
+
+    def test_keys_put_the_animation_shoulders_on_the_track(self):
+        shoulders = {3: (10.0, 0.0, 60.0), 40: (30.0, 5.0, 140.0)}  # actor at the origin, yaw 0; seated, then up
+        keys = track_keys({"performer": TRACK}, 90.0, shoulders)
+        self.assertEqual([k[0] for k in keys], [3, 40])
+        for (frame, x, y, z), point in zip(keys, TRACK["track"]):
+            hx, hy = _rotate(shoulders[frame][:2], 90.0)
+            ux, uy = point["position"][1] * 100, point["position"][0] * 100  # scene (x, y) -> Unreal (y, x)
+            self.assertAlmostEqual(x + hx, ux, places=4)
+            self.assertAlmostEqual(y + hy, uy, places=4)
+            self.assertAlmostEqual(z + shoulders[frame][2], point["position"][2] * 100, places=4)
+
+    def test_keys_agree_with_place_actor(self):
+        x, y, _ = place_actor((300.0, 100.0), 0.0, (12.0, -4.0), 0.0)
+        keys = track_keys({"performer": TRACK}, 0.0, {3: (12.0, -4.0, 105.0), 40: (0.0, 0.0, 145.0)})
+        self.assertAlmostEqual(keys[0][1], x, places=4)
+        self.assertAlmostEqual(keys[0][2], y, places=4)
+        self.assertAlmostEqual(keys[0][3], 0.0, places=4)
 
 
 if __name__ == "__main__":

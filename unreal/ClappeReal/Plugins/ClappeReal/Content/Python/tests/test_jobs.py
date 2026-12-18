@@ -58,6 +58,26 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(jobs.cover_command("p", VIDEO, 3, "u.png", "c.jpg"),
                          ["p", "-m", "clappereal_scene.cover", VIDEO, "3", "u.png", "c.jpg"])
 
+    def test_combined_request_uses_the_clip_stage1_made(self):
+        stage1 = {"ok": True, "character": "C:/s/character/character.json", "video": "C:/s/take[1] ç.mp4",
+                  "prepared": {"note": "take[1] ç.mp4 (AV01, 1:46.6) was cut to its longest shot"}}
+        r = jobs.combined_request({"video": VIDEO, "combined": "C:/s/result.json", "time": TIME}, stage1)
+        self.assertEqual(r["video"], "C:/s/take[1] ç.mp4")
+        self.assertEqual(r["result"], "C:/s/result.json")
+        self.assertEqual(r["character"], "C:/s/character/character.json")
+        self.assertEqual(r["video_note"], "take[1] ç.mp4 (AV01, 1:46.6) was cut to its longest shot")
+        self.assertEqual(jobs.stem(r["video"]), jobs.stem(VIDEO))
+
+    def test_combined_request_keeps_the_picked_video_from_an_older_stage1(self):
+        r = jobs.combined_request({"video": VIDEO, "combined": "C:/s/result.json"}, {"ok": True})
+        self.assertEqual(r["video"], VIDEO)
+        self.assertEqual(r["character"], "")
+        self.assertEqual(r["video_note"], "")
+
+    def test_summary_text_shows_the_video_note_first(self):
+        r = {"ok": True, "video_note": "the clip was cut", "warnings": ["w"], "total_s": 1, "timings_s": {}}
+        self.assertTrue(jobs.summary_text(r).startswith("Note: the clip was cut\nWarning: w"))
+
     def test_summary_text(self):
         r = {"ok": True, "kind": "combined", "measurements": {"height_cm": 178}, "warnings": ["w one", "w two"],
              "placed": {"found": True, "frame": 3}, "timings_s": {"ingest": 8.0, "solve": 300.0}, "total_s": 524.0,

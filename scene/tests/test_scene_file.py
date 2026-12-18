@@ -82,6 +82,20 @@ class ValidateTests(unittest.TestCase):
         s = _scene()
         s["performer"] = {"frame": True, "position": [1, 2, 0], "facing": [0, 1, 0]}
         self.assertEqual(len(validate(s)), 1)
+    def test_performer_track_is_valid(self):
+        s = _scene()
+        s["performer"] = {"frame": 0, "position": [1, 2, 0], "facing": [0, 1, 0],
+                          "track": [{"frame": 0, "position": [1, 2, 0]}, {"frame": 9, "position": [1, 1.5, 0]}]}
+        self.assertEqual(validate(s), [])
+
+    def test_bad_performer_track_is_rejected(self):
+        s = _scene()
+        s["performer"] = {"frame": 0, "position": [1, 2, 0], "facing": [0, 1, 0],
+                          "track": [{"frame": 9, "position": [1, 2, 0]}, {"frame": 3, "position": [1, 2]}]}
+        errors = validate(s)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("track", errors[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -69,7 +69,7 @@ def finish_run(folder: str, video: str, out_dir: str, name: str):
     """After stage 1 succeeded: the scene, the cover and the summary text."""
     result = files.load_result(os.path.join(out_dir, "result.json"))
     built = build_scene.build(out_dir, name)
-    jpg = cover.make(folder, video, built.scene, built.cover_frame, out_dir, built.warnings)
+    jpg = cover.make(folder, jobs.clip_for(result, video), built.scene, built.cover_frame, out_dir, built.warnings)
     person = files.load_character(os.path.join(out_dir, "character", "character.json"))
     return jobs.summary_text(result, built.scene.name, jpg, person, built.warnings), jpg, built.scene
 

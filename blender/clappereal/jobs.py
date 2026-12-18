@@ -60,11 +60,19 @@ def _num(v) -> str:
     return f"{float(v):.3f}".rstrip("0").rstrip(".")
 
 
+def clip_for(result: dict, video: str) -> str:
+    """The clip stage 1 worked on: an AV1 or long video is cut to an H.264 clip of its longest shot in the run
+    folder, and the cover must read that clip's frames."""
+    return (result or {}).get("video") or video
+
+
 def summary_text(result: dict, scene_name: str | None, cover: str | None, character: dict | None,
                  warnings: list[str]) -> str:
     if not result or not result.get("ok"):
         return f"ClappeReal: {(result or {}).get('error') or 'the run failed'}"
     lines, seen = [], set()
+    if (result.get("prepared") or {}).get("note"):
+        lines.append("Note: " + result["prepared"]["note"])
     for w in list(result.get("warnings") or []) + list(warnings or []):
         if w not in seen:
             seen.add(w)
