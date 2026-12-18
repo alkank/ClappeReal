@@ -6,6 +6,48 @@
 
 English · [Türkçe](README.tr.md)
 
+## Install with an AI agent
+
+Paste this into a coding agent (Claude Code, Codex, Cursor...) on your Windows PC. It checks which of Unreal Engine, Unity and Blender you have and installs ClappeReal into each one.
+
+```text
+Install ClappeReal (https://github.com/alkank/ClappeReal) on this Windows PC. Ask me before installing any program.
+
+1. Check: Windows 64-bit, an NVIDIA GPU with 6 GB or more (nvidia-smi), git and uv (https://docs.astral.sh/uv/).
+   Offer to install git or uv with winget if missing. If there is no NVIDIA GPU, stop and tell me why.
+2. Clone the repo to a folder I choose (default %USERPROFILE%\ClappeReal), then set up stage 1 once in it:
+   cd <clone>\scene
+   uv sync --locked
+   git clone https://github.com/facebookresearch/sam-3d-body vendor\sam-3d-body
+   git -C vendor\sam-3d-body checkout -q b5c765a0d89d789985e186d396315e7590887b94
+3. Find which engines are installed and tell me:
+   - Unreal Engine 5.9: Engine\Binaries\Win64\UnrealEditor.exe under %USERPROFILE%\Epic Games\UE_5.9 or
+     C:\Program Files\Epic Games\UE_5.9 (if not found, ask me where it is)
+   - Unity 6: C:\Program Files\Unity\Hub\Editor\6000.*
+   - Blender 5: C:\Program Files\Blender Foundation\Blender 5.*\blender.exe
+   For a missing engine, ask me. Blender can be installed with "winget install BlenderFoundation.Blender" if I agree.
+   Unreal (Epic Games Launcher) and Unity (Unity Hub) need my own account: tell me how to install them and skip them.
+4. Install ClappeReal into every engine that is installed:
+   - Unreal: ask which project. Download the latest release's ClappeReal-*-UE5.9-Win64.zip
+     (gh release download -R alkank/ClappeReal -p "*UE5.9-Win64.zip", or the Releases page) and unzip it so that
+     <project>\Plugins\ClappeReal\ClappeReal.uplugin exists. Add {"Name": "ClappeReal", "Enabled": true} to the
+     .uproject "Plugins" list. Write <project>\Saved\Config\ClappeReal.json as {"folder": "<clone>", "mode": "auto"}.
+     I install MetaHuman Body Tracker from Fab myself.
+   - Unity: ask which Unity 6 project. Add
+     "com.clappereal.unity": "https://github.com/alkank/ClappeReal.git?path=unity/com.clappereal.unity"
+     to "dependencies" in Packages\manifest.json, and write ProjectSettings\ClappeReal.json as {"folder": "<clone>"}
+     with forward slashes.
+   - Blender: create <clone>\blender\dist, then run
+     blender --command extension build --source-dir <clone>\blender\clappereal --output-dir <clone>\blender\dist
+     blender --command extension install-file -r user_default -e <clone>\blender\dist\clappereal-<version>.zip
+     blender --background --python-expr "import bpy; p = bpy.context.preferences.addons['bl_ext.user_default.clappereal'].preferences; p.folder = r'<clone>'; bpy.ops.wm.save_userpref()"
+5. Unity and Blender use SAM 3D Body, whose checkpoint is gated. Tell me to request access at
+   https://huggingface.co/facebook/sam-3d-body-vith and then run <clone>\scene\.venv\Scripts\hf.exe auth login myself.
+   Never ask for or handle my Hugging Face token.
+6. Finish with a summary: what you installed and where, what I still have to do, and how to start
+   (Unreal and Unity: Tools > ClappeReal > Whole scene from video...; Blender: File > ClappeReal > Whole scene from video...).
+```
+
 ![ClappeReal concept: a film frame on the left, the same scene as a gray 3D model on the right.](assets/ClappeReal-cover.png)
 
 ![Unreal Engine](https://img.shields.io/badge/unrealengine-%23313131.svg?style=for-the-badge&logo=unrealengine&logoColor=white)
