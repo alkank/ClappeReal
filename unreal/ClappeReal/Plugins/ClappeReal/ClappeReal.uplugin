@@ -1,22 +1,49 @@
 {
 	"FileVersion": 3,
-	"Version": 1,
-	"VersionName": "0.1.0",
+	"Version": 2,
+	"VersionName": "1.0.0",
+	"EngineVersion": "5.9.0",
 	"FriendlyName": "ClappeReal",
 	"Description": "ClappeReal: a film clip to an editable Unreal scene, a sized character and its animation.",
 	"Category": "Editor",
-	"CreatedBy": "ClappeReal",
+	"CreatedBy": "alkank",
+	"CreatedByURL": "https://github.com/alkank",
 	"DocsURL": "https://github.com/alkank/ClappeReal",
+	"SupportURL": "https://github.com/alkank/ClappeReal/issues",
 	"CanContainContent": true,
 	"IsBetaVersion": true,
 	"Installed": false,
+	"SupportedTargetPlatforms": [
+		"Win64"
+	],
 	"Plugins": [
-		{ "Name": "PythonScriptPlugin", "Enabled": true },
-		{ "Name": "EditorScriptingUtilities", "Enabled": true },
-		{ "Name": "MetaHuman", "Enabled": true },
-		{ "Name": "MetaHumanCharacter", "Enabled": true },
-		{ "Name": "MetaHumanBodyTracker", "Enabled": true },
-		{ "Name": "CaptureManagerEditor", "Enabled": true },
-		{ "Name": "MediaPlate", "Enabled": true }
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		},
+		{
+			"Name": "MetaHuman",
+			"Enabled": true
+		},
+		{
+			"Name": "MetaHumanCharacter",
+			"Enabled": true
+		},
+		{
+			"Name": "MetaHumanBodyTracker",
+			"Enabled": true
+		},
+		{
+			"Name": "CaptureManagerEditor",
+			"Enabled": true
+		},
+		{
+			"Name": "MediaPlate",
+			"Enabled": true
+		}
 	]
 }

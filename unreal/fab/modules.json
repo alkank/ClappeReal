@@ -1,0 +1,12 @@
+{
+	"Modules": [
+		{
+			"Name": "ClappeRealEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default",
+			"PlatformAllowList": [
+				"Win64"
+			]
+		}
+	]
+}
