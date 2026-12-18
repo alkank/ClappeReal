@@ -6,6 +6,31 @@
 
 English · [Türkçe](README.tr.md)
 
+
+![ClappeReal concept: a film frame on the left, the same scene as a gray 3D model on the right.](assets/ClappeReal-cover.png)
+
+![Unreal Engine](https://img.shields.io/badge/unrealengine-%23313131.svg?style=for-the-badge&logo=unrealengine&logoColor=white)
+**![Unity](https://img.shields.io/badge/unity-%23000000.svg?style=for-the-badge&logo=unity&logoColor=white)**
+![Blender](https://img.shields.io/badge/blender-%23F5792A.svg?style=for-the-badge&logo=blender&logoColor=white)
+![Python](https://img.shields.io/badge/python-%233670A0.svg?style=for-the-badge&logo=python&logoColor=ffdd54)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=alkank_ClappeReal&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=alkank_ClappeReal)
+
+ClappeReal aims to carry the performance in a short video into an editable Unreal Engine scene. The first step transfers the body motion of the person in the video onto a ready-made character automatically.
+
+**Status.** Three commands, one per sequence. **Sequence 1, first version:** an interior clip becomes an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move; on the test clip the benches, the table and the window line up with the film, and the back wall is flagged because the reconstructed wall is noisy, so check the warnings. **Sequence 2, first version:** the gray mannequin is sized to the performer and gets their face animation on a gray head; on the test clip only the arms and spine could be measured, so the mannequin keeps its own proportions there, and sizing from real footage still needs a clean full-body clip. **Sequence 3 works:** a 3–5 second clip becomes a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. All three also ran on three film clips they weren't tuned on; see [film tests](docs/film-tests.md). The cover above is a concept image of the target transformation.
+
+## First prototype
+
+1. The user provides a 3–5 second video.
+2. ClappeReal extracts the body motion of the person in it.
+3. The motion is transferred automatically onto a character in Unreal Engine.
+4. The user plays the animation in Unreal Engine and compares it with the source video.
+
+For example, if the person in the video takes two steps and looks back, the character should take the steps and turn in the same order and with the same timing.
+
+[Prototype scope, first test and open technical decisions](docs/first-prototype.md)
+
 ## Install with an AI agent
 
 Paste this into a coding agent (Claude Code, Codex, Cursor...) on your Windows PC. It checks which of Unreal Engine, Unity and Blender you have and installs ClappeReal into each one.
@@ -47,30 +72,6 @@ Install ClappeReal (https://github.com/alkank/ClappeReal) on this Windows PC. As
 6. Finish with a summary: what you installed and where, what I still have to do, and how to start
    (Unreal and Unity: Tools > ClappeReal > Whole scene from video...; Blender: File > ClappeReal > Whole scene from video...).
 ```
-
-![ClappeReal concept: a film frame on the left, the same scene as a gray 3D model on the right.](assets/ClappeReal-cover.png)
-
-![Unreal Engine](https://img.shields.io/badge/unrealengine-%23313131.svg?style=for-the-badge&logo=unrealengine&logoColor=white)
-**![Unity](https://img.shields.io/badge/unity-%23000000.svg?style=for-the-badge&logo=unity&logoColor=white)**
-![Blender](https://img.shields.io/badge/blender-%23F5792A.svg?style=for-the-badge&logo=blender&logoColor=white)
-![Python](https://img.shields.io/badge/python-%233670A0.svg?style=for-the-badge&logo=python&logoColor=ffdd54)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=alkank_ClappeReal&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=alkank_ClappeReal)
-
-ClappeReal aims to carry the performance in a short video into an editable Unreal Engine scene. The first step transfers the body motion of the person in the video onto a ready-made character automatically.
-
-**Status.** Three commands, one per sequence. **Sequence 1, first version:** an interior clip becomes an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move; on the test clip the benches, the table and the window line up with the film, and the back wall is flagged because the reconstructed wall is noisy, so check the warnings. **Sequence 2, first version:** the gray mannequin is sized to the performer and gets their face animation on a gray head; on the test clip only the arms and spine could be measured, so the mannequin keeps its own proportions there, and sizing from real footage still needs a clean full-body clip. **Sequence 3 works:** a 3–5 second clip becomes a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. All three also ran on three film clips they weren't tuned on; see [film tests](docs/film-tests.md). The cover above is a concept image of the target transformation.
-
-## First prototype
-
-1. The user provides a 3–5 second video.
-2. ClappeReal extracts the body motion of the person in it.
-3. The motion is transferred automatically onto a character in Unreal Engine.
-4. The user plays the animation in Unreal Engine and compares it with the source video.
-
-For example, if the person in the video takes two steps and looks back, the character should take the steps and turn in the same order and with the same timing.
-
-[Prototype scope, first test and open technical decisions](docs/first-prototype.md)
 
 ## Install as a plugin
 
