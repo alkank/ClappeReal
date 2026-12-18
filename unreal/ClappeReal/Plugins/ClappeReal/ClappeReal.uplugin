@@ -11,7 +11,7 @@
 	"DocsURL": "https://github.com/alkank/ClappeReal",
 	"SupportURL": "https://github.com/alkank/ClappeReal/issues",
 	"CanContainContent": true,
-	"IsBetaVersion": true,
+	"IsBetaVersion": false,
 	"Installed": false,
 	"SupportedTargetPlatforms": [
 		"Win64"

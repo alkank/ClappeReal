@@ -32,7 +32,11 @@ For example, if the person in the video takes two steps and looks back, the char
 
 ## Install as a plugin
 
-ClappeReal is an editor plugin (Python only), so you can run it from your own Unreal 5.9 project:
+ClappeReal is an editor plugin, so you can run it from your own Unreal 5.9 project.
+
+**From Fab** (no clone needed): add ClappeReal to your engine from Fab, enable it in Edit ▸ Plugins, then run Tools ▸ ClappeReal ▸ *Set up stage 1...* once (needs [uv](https://docs.astral.sh/uv/) and git). It copies stage 1 to `%LOCALAPPDATA%\ClappeReal\stage1-<version>` and installs its Python environment there. **MetaHuman Body Tracker** must also be installed from Fab. The Fab upload is built with `scripts\build-fab-plugin.ps1` ([listing text](docs/fab-listing.md)).
+
+**From a clone** (Python only, no compiler needed):
 
 1. Clone this repo. Stage 1 (the GPU models that read the video) runs from the clone's `scene/` folder.
 2. Copy `unreal/ClappeReal/Plugins/ClappeReal` into your project's `Plugins/` folder and enable **ClappeReal** in Edit ▸ Plugins. It turns on the engine plugins it needs; **MetaHuman Body Tracker** must be installed to the engine from Fab.
