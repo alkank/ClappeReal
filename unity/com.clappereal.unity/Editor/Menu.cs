@@ -62,7 +62,7 @@ namespace ClappeReal.Editor
                 build = SceneBuilder.Build(outDir, Jobs.Stem(video));
                 EditorSceneManager.OpenScene(build.ScenePath, OpenSceneMode.Single);
                 SceneFile scene = SceneFile.Load(Path.Combine(outDir, "scene.json"));
-                string cover = Cover.Make(folder, video, scene, build.CoverFrame, outDir, build.Warnings);
+                string cover = Cover.Make(folder, Jobs.ClipFor(result, video), scene, build.CoverFrame, outDir, build.Warnings);
                 string characterPath = Path.Combine(outDir, "character", "character.json");
                 CharacterFile character = File.Exists(characterPath) ? CharacterFile.Load(characterPath) : null;
                 string text = Jobs.SummaryText(result, build, cover, character);

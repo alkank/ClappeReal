@@ -8,11 +8,20 @@ using System.Text.RegularExpressions;
 
 namespace ClappeReal.Editor
 {
+    /// <summary>What stage 1 did to an AV1 or long video: cut it to its longest shot as H.264.</summary>
+    public class Stage1Prepared
+    {
+        public string source;
+        public string note;
+    }
+
     /// <summary>result.json of a stage-1 combined run.</summary>
     public class Stage1Result
     {
         public bool ok;
         public string error;
+        public string video;
+        public Stage1Prepared prepared;
         public string scene;
         public string character;
         public string motion;
@@ -81,10 +90,15 @@ namespace ClappeReal.Editor
 
         static string Num(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
 
+        /// <summary>The clip stage 1 worked on (a converted copy in the run folder, or the picked video): the cover reads its frames.</summary>
+        public static string ClipFor(Stage1Result result, string video) =>
+            string.IsNullOrEmpty(result?.video) ? video : result.video;
+
         public static string SummaryText(Stage1Result result, BuildResult build, string coverPath, CharacterFile character)
         {
             if (result == null || !result.ok) return $"ClappeReal: {result?.error ?? "the run failed"}";
             var lines = new List<string>();
+            if (!string.IsNullOrEmpty(result.prepared?.note)) lines.Add("Note: " + result.prepared.note);
             foreach (string w in (result.warnings ?? Array.Empty<string>()).Concat(build?.Warnings ?? new List<string>()).Distinct())
                 lines.Add("Warning: " + (WarningText.TryGetValue(w, out string text) ? text : w));
             if (!string.IsNullOrEmpty(result.motion_error)) lines.Add("Motion error: " + result.motion_error);

@@ -12,6 +12,7 @@ import time
 import traceback
 
 from .performer import locate
+from .prepare import note
 from .scene_file import write_scene
 
 WARNINGS = {"performer": "the performer's position was not found; the character is placed in front of the camera",
@@ -35,12 +36,18 @@ def _once(reconstruct):
 
 
 def run(video: str, out_dir: str, frames: int = 12, stages: dict | None = None, run_scene=None,
-        run_character=None, motion: bool = False, run_motion=None, check_motion=None) -> dict:
+        run_character=None, motion: bool = False, run_motion=None, check_motion=None, prepare_video=None) -> dict:
     os.makedirs(out_dir, exist_ok=True)
-    result = {"ok": False, "error": None, "scene": None, "character": None, "performer": None, "warnings": [],
-              "flagged": [], "timings_s": {}, "total_s": None}
+    result = {"ok": False, "error": None, "video": video, "prepared": None, "scene": None, "character": None,
+              "performer": None, "warnings": [], "flagged": [], "timings_s": {}, "total_s": None}
     start = time.monotonic()
     try:
+        if prepare_video is None:
+            from .prepare import prepare as prepare_video
+        ready = prepare_video(video, out_dir)  # AV1 or long videos: the longest shot as H.264, used from here on
+        video = result["video"] = ready["video"]
+        if ready["prepared"]:
+            result["prepared"] = dict(ready["prepared"], note=note(ready["prepared"]))
         if motion:  # a missing Hugging Face grant fails now, not after minutes of stage 1
             if check_motion is None:
                 from .motion import check_access as check_motion
@@ -109,6 +116,8 @@ def main() -> int:
         print(f"ClappeReal: {r['error']}", file=sys.stderr)
         return 1
     print(f"ok {r['scene']} in {r['total_s']} s")
+    if r["prepared"]:
+        print(f"note: {r['prepared']['note']}", file=sys.stderr)
     for name in r["flagged"]:
         print(f"warning: {name} does not line up with the video", file=sys.stderr)
     for name in r["warnings"]:

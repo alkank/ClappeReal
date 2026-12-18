@@ -57,6 +57,11 @@ if ($code -ne 0) {
     Write-Error "ClappeReal: $message"; exit 1
 }
 
+# An AV1 or long video was cut to its longest shot as H.264: Unreal ingests that clip, and the cover reads it.
+$s1 = Get-Content -LiteralPath $stage1 -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($s1.video) { $videoPath = ([string]$s1.video).Replace("\", "/") }
+if ($s1.prepared) { Write-Host "ClappeReal: $($s1.prepared.note)" }
+
 Remove-Item $result -ErrorAction SilentlyContinue
 # If the editor was killed last time, a "Restore Packages" dialog would block the unattended run; skip it.
 if (-not $KeepOpen) {  # never touch the recovery data of a user's own editor session

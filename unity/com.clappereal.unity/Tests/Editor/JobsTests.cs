@@ -76,6 +76,22 @@ namespace ClappeReal.Editor.Tests
             StringAssert.Contains("Motion error: CUDA out of memory", text);
         }
 
+        [Test]
+        public void SummaryText_NotesAConvertedVideoFirst()
+        {
+            var result = new Stage1Result { ok = true, warnings = new[] { "missing" },
+                                            prepared = new Stage1Prepared { note = "the clip was cut" } };
+            string text = Jobs.SummaryText(result, null, null, null);
+            StringAssert.StartsWith("Note: the clip was cut\nWarning: ", text);
+        }
+
+        [Test]
+        public void ClipFor_IsTheClipStage1Used()
+        {
+            Assert.AreEqual(@"C:\out\seraph.mp4", Jobs.ClipFor(new Stage1Result { video = @"C:\out\seraph.mp4" }, @"D:\v\seraph.mp4"));
+            Assert.AreEqual(@"D:\v\seraph.mp4", Jobs.ClipFor(new Stage1Result(), @"D:\v\seraph.mp4"));
+        }
+
         /// <summary>Pressing Play reloads the editor's scripts: unserialized window fields would come back empty.</summary>
         [TestCase(typeof(SummaryWindow), "text", "cover", "outDir")]
         [TestCase(typeof(SettingsWindow), "dir", "folder")]

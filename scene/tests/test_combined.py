@@ -53,6 +53,10 @@ class _Fakes:
                 "timings_s": {"pose": 2.0}, "total_s": 2.0, "frames_used": [0, 11], "keypoints_3d": self.keypoints}
 
 
+def _as_is(video, out_dir):
+    return {"video": video, "prepared": None}
+
+
 class CombinedRunTests(unittest.TestCase):
     def setUp(self):
         self.out = tempfile.mkdtemp()
@@ -62,7 +66,7 @@ class CombinedRunTests(unittest.TestCase):
 
     def _run(self, fakes):
         return run("v.mp4", self.out, frames=2, stages={"reconstruct": fakes.reconstruct},
-                   run_scene=fakes.run_scene, run_character=fakes.run_character)
+                   run_scene=fakes.run_scene, run_character=fakes.run_character, prepare_video=_as_is)
 
     def _scene(self):
         with open(os.path.join(self.out, "scene.json"), encoding="utf-8") as fh:
@@ -98,6 +102,55 @@ class CombinedRunTests(unittest.TestCase):
             self.assertFalse(json.load(fh)["ok"])
 
 
+class CombinedPrepareTests(unittest.TestCase):
+    def setUp(self):
+        self.out = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.out, ignore_errors=True)
+
+    def _run(self, prepare_video):
+        fakes = _Fakes([_kp(), None])
+        seen = []
+
+        def run_scene(video, *a, **k):
+            seen.append(video)
+            return fakes.run_scene(video, *a, **k)
+
+        def run_character(video, *a, **k):
+            seen.append(video)
+            return fakes.run_character(video, *a, **k)
+        r = run("C:/clips/long.mp4", self.out, frames=2, stages={"reconstruct": fakes.reconstruct},
+                run_scene=run_scene, run_character=run_character, prepare_video=prepare_video)
+        with open(os.path.join(self.out, "result.json"), encoding="utf-8") as fh:
+            return r, json.load(fh), seen
+
+    def test_video_used_as_it_is_is_written(self):
+        r, saved, seen = self._run(_as_is)
+        self.assertEqual(saved["video"], "C:/clips/long.mp4")
+        self.assertIsNone(saved["prepared"])
+        self.assertEqual(seen, ["C:/clips/long.mp4"] * 2)
+
+    def test_prepared_clip_is_used_by_every_step(self):
+        clip = os.path.join(self.out, "long.mp4")
+        info = {"source": "C:/clips/long.mp4", "codec": "av01", "seconds": 106.6, "start_frame": 600,
+                "end_frame": 743, "start_s": 25.0, "end_s": 31.0}
+        r, saved, seen = self._run(lambda v, o: {"video": clip, "prepared": dict(info)})
+        self.assertTrue(r["ok"], r.get("error"))
+        self.assertEqual(seen, [clip, clip])
+        self.assertEqual(saved["video"], clip)
+        self.assertEqual(saved["prepared"]["codec"], "av01")
+        self.assertIn("0:25.0-0:31.0", saved["prepared"]["note"])
+
+    def test_unreadable_video_fails_the_run(self):
+        def broken(v, o):
+            raise ValueError("Could not open video: C:/clips/long.mp4")
+        r, saved, seen = self._run(broken)
+        self.assertFalse(saved["ok"])
+        self.assertIn("Could not open video", saved["error"])
+        self.assertEqual(seen, [])
+
+
 class CombinedMotionTests(unittest.TestCase):
     def setUp(self):
         self.out = tempfile.mkdtemp()
@@ -118,7 +171,8 @@ class CombinedMotionTests(unittest.TestCase):
             calls.append("scene")
             return fakes.run_scene(*a, **k)
         r = run("v.mp4", self.out, frames=2, stages={"reconstruct": fakes.reconstruct}, run_scene=run_scene,
-                run_character=fakes.run_character, run_motion=run_motion, check_motion=check_motion, **kw)
+                run_character=fakes.run_character, run_motion=run_motion, check_motion=check_motion,
+                prepare_video=kw.pop("prepare_video", _as_is), **kw)
         with open(os.path.join(self.out, "result.json"), encoding="utf-8") as fh:
             return r, json.load(fh), calls
 

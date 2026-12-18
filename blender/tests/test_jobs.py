@@ -34,6 +34,15 @@ class JobsTests(unittest.TestCase):
         self.assertEqual(text.count("the performer was not found"), 1)
         self.assertNotIn("not used for sizing", text)
 
+    def test_summary_notes_a_converted_video_first(self):
+        text = jobs.summary_text({"ok": True, "prepared": {"note": "the clip was cut"}, "warnings": ["missing"]},
+                                 "a", None, None, [])
+        self.assertTrue(text.startswith("Note: the clip was cut\nWarning: "))
+
+    def test_clip_for_is_the_clip_stage1_used(self):
+        self.assertEqual(jobs.clip_for({"video": r"C:\out\seraph.mp4"}, r"D:\v\seraph.mp4"), r"C:\out\seraph.mp4")
+        self.assertEqual(jobs.clip_for({}, r"D:\v\seraph.mp4"), r"D:\v\seraph.mp4")
+
     def test_summary_failure(self):
         self.assertEqual(jobs.summary_text({"ok": False, "error": "No person found in the shot"}, None, None, None, []),
                          "ClappeReal: No person found in the shot")

@@ -7,7 +7,7 @@ from datetime import datetime
 
 import unreal
 
-from . import character_import, combined_math, naming, scene_import
+from . import character_import, combined_math, jobs, naming, scene_import
 
 SETTLE_S = 1.0  # let the scrubbed pose reach the meshes before the capture
 WARN_FALLBACK = "the performer's position was not found; the character is placed in front of the camera"
@@ -33,9 +33,9 @@ class CombinedBuild(character_import.CharacterBuild):
     def __init__(self, request: dict, quit_when_done: bool):
         with open(request["combined"], encoding="utf-8") as fh:
             stage1 = json.load(fh)
-        request = dict(request, result=request["combined"], character=stage1.get("character") or "")
+        request = jobs.combined_request(request, stage1)
         super().__init__(request, quit_when_done)
-        self.result["kind"] = "combined"
+        self.result.update(kind="combined", video_note=request["video_note"])
         self.saved_dir = os.path.dirname(request["combined"])
         self.scene_path = stage1.get("scene")
         self.cover_handle = None
