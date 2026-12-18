@@ -50,6 +50,32 @@ def place_actor(target_xy: tuple, target_yaw: float, anim_feet_xy: tuple, anim_y
     return target_xy[0] - (ax * c - ay * s), target_xy[1] - (ax * s + ay * c), yaw
 
 
+def _track(scene: dict) -> list:
+    performer = scene.get("performer")
+    points = performer.get("track") if _valid_performer(performer) else None
+    if not isinstance(points, list) or len(points) < 2:
+        return []
+    if not all(isinstance(p, dict) and isinstance(p.get("frame"), int) and _vec3(p.get("position")) for p in points):
+        return []
+    return points
+
+
+def track_frames(scene: dict) -> list:
+    """Frames of the performer's floor track, when it has two points or more; else empty (one placement only)."""
+    return [p["frame"] for p in _track(scene)]
+
+
+def track_keys(scene: dict, yaw: float, anim_hips: dict) -> list:
+    """(frame, x, y) actor locations in cm that put the animation's hips midpoint (sampled with the actor at the
+    origin, yaw 0, keyed by frame) over the performer's track, with the actor turned by yaw."""
+    keys = []
+    for p in _track(scene):
+        target_xy = to_unreal(p["position"])[:2]
+        x, y, _ = place_actor(target_xy, yaw, anim_hips[p["frame"]], 0.0)
+        keys.append((p["frame"], x, y))
+    return keys
+
+
 COVER_WIDTH = 1280
 
 

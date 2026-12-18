@@ -242,16 +242,26 @@ def spawn_character(sized_mesh, scale: float):
     return body, head
 
 
-def add_animation_tracks(seq, body, head, body_anim, face_anim, frames: int) -> None:
+def add_animation_tracks(seq, body, head, body_anim, face_anim, frames: int, body_keys=None, yaw: float = 0.0) -> None:
+    """body_keys: (frame, x, y) locations in cm that move the body along the performer's track, turned by yaw."""
     for actor, animation in ((body, body_anim), (head, face_anim)):
         if animation is None:
             continue
-        track = seq.add_possessable(actor).add_track(unreal.MovieSceneSkeletalAnimationTrack)
+        binding = seq.add_possessable(actor)
+        track = binding.add_track(unreal.MovieSceneSkeletalAnimationTrack)
         section = track.add_section()
         section.set_range(0, frames)
         params = section.get_editor_property("params")
         params.set_editor_property("animation", animation)
         section.set_editor_property("params", params)
+        if actor is body and body_keys:
+            moves = binding.add_track(unreal.MovieScene3DTransformTrack).add_section()
+            moves.set_range(0, frames)
+            channels = moves.get_all_channels()  # location x y z, rotation roll pitch yaw, scale x y z
+            for frame, x, y in body_keys:
+                at = unreal.FrameNumber(int(frame))
+                for ch, value in zip(channels[:6], (x, y, 0.0, 0.0, 0.0, yaw)):
+                    ch.add_key(at, value)
     unreal.EditorAssetLibrary.save_asset(seq.get_path_name(), only_if_is_dirty=False)
 
 

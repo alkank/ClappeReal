@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from clappereal_scene.character import KEYPOINTS
-from clappereal_scene.performer import locate
+from clappereal_scene.performer import locate, track
 
 I3, ZERO = np.eye(3).tolist(), [0.0, 0.0, 0.0]
 
@@ -73,6 +73,37 @@ class LocateTests(unittest.TestCase):
 
     def test_none_when_never_found(self):
         self.assertIsNone(locate([None, _kp(left_hip=(1, 3, 1), left_ankle=(1, 3, 0))], [0, 11], I3, ZERO))
+
+
+def _hips(x, y):
+    return _kp(left_hip=(x - 0.1, y, 0.9), right_hip=(x + 0.1, y, 0.9))
+
+
+class TrackTests(unittest.TestCase):
+    def test_one_floor_point_per_frame_with_both_hips(self):
+        frames = [_hips(1.0, 3.0), None, _kp(left_hip=(1, 2, 0.9)), _hips(1.0, 2.0)]
+        t = track(frames, [3, 16, 28, 41], I3, ZERO)
+        self.assertEqual([p["frame"] for p in t], [3, 41])
+        np.testing.assert_allclose([p["position"] for p in t], [[1.0, 3.0, 0.0], [1.0, 2.0, 0.0]], atol=1e-6)
+
+    def test_alignment_is_applied(self):
+        c, s = math.cos(math.pi / 2), math.sin(math.pi / 2)
+        t = track([_hips(1.0, 3.0)], [0], [[c, -s, 0], [s, c, 0], [0, 0, 1]], [0, 0, 0.5])
+        np.testing.assert_allclose(t[0]["position"], [-3.0, 1.0, 0.0], atol=1e-6)
+
+    def test_a_single_wild_frame_is_smoothed_away(self):  # a lifted hip can land on the wall behind
+        ys = [3.0, 2.8, 5.0, 2.4, 2.2]
+        t = track([_hips(1.0, y) for y in ys], [0, 10, 20, 30, 40], I3, ZERO)
+        np.testing.assert_allclose([p["position"][1] for p in t], [3.0, 2.8, 2.6, 2.4, 2.2], atol=1e-6)
+
+    def test_walking_toward_the_camera_is_kept(self):
+        ys = [3.0, 2.6, 2.2, 1.8]
+        t = track([_hips(1.0, y) for y in ys], [0, 10, 20, 30], I3, ZERO)
+        np.testing.assert_allclose([p["position"][1] for p in t], ys, atol=1e-6)
+
+    def test_locate_carries_the_track(self):
+        p = locate([_standing((1.0, 3, 0.9), (1.2, 3, 0.9)), _hips(1.1, 2.0)], [0, 11], I3, ZERO)
+        self.assertEqual([q["frame"] for q in p["track"]], [0, 11])
 
 
 if __name__ == "__main__":
