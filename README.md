@@ -16,6 +16,10 @@ English · [Türkçe](README.tr.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=alkank_ClappeReal&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=alkank_ClappeReal)
 
+<a href="https://www.nxgntools.com/tools/clappereal?utm_source=clappereal" target="_blank" rel="noopener" style="display: inline-block; width: auto;">
+    <img src="https://www.nxgntools.com/api/embed/clappereal?type=LAUNCHING_SOON_ON" alt="Launching soon on NxGn Tools" style="height: 48px; width: auto;" />
+</a>
+
 ClappeReal aims to carry the performance in a short video into an editable Unreal Engine scene. The first step transfers the body motion of the person in the video onto a ready-made character automatically.
 
 **Status.** Three commands, one per sequence. **Sequence 1, first version:** an interior clip becomes an editable blockout of the room (floor, walls, windows, furniture) with the film camera's move; on the test clip the benches, the table and the window line up with the film, and the back wall is flagged because the reconstructed wall is noisy, so check the warnings. **Sequence 2, first version:** the gray mannequin is sized to the performer and gets their face animation on a gray head; on the test clip only the arms and spine could be measured, so the mannequin keeps its own proportions there, and sizing from real footage still needs a clean full-body clip. **Sequence 3 works:** a 3–5 second clip becomes a body animation on the standard UE mannequin skeleton, plus a scene that plays it next to the source video. All three also ran on three film clips they weren't tuned on; see [film tests](docs/film-tests.md). The cover above is a concept image of the target transformation.
