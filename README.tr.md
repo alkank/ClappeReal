@@ -34,7 +34,7 @@ ClappeReal, kısa bir videodaki performansı düzenlenebilir bir Unreal Engine s
 
 ClappeReal bir editör eklentisidir; kendi Unreal 5.9 projenden çalıştırabilirsin.
 
-**Fab'dan** (klon gerekmez): ClappeReal'ı Fab'dan motoruna ekle, Edit ▸ Plugins'ten aç, sonra Tools ▸ ClappeReal ▸ *Set up stage 1...* komutunu bir kez çalıştır ([uv](https://docs.astral.sh/uv/) ve git gerekir). Stage 1'i `%LOCALAPPDATA%\ClappeReal\stage1-<sürüm>` klasörüne kopyalar ve Python ortamını oraya kurar. **MetaHuman Body Tracker** da Fab'dan kurulu olmalı. Fab paketi `scripts\build-fab-plugin.ps1` ile hazırlanır ([listeleme metni](docs/fab-listing.md)).
+**İndirerek** (klon ve derleyici gerekmez): [son release](https://github.com/alkank/ClappeReal/releases/latest) sayfasından `ClappeReal-1.0.0-UE5.9-Win64.zip` dosyasını indir ve projenin `Plugins/` klasörüne aç. Edit ▸ Plugins'ten **ClappeReal**'ı etkinleştir, sonra Tools ▸ ClappeReal ▸ *Set up stage 1...* komutunu bir kez çalıştır ([uv](https://docs.astral.sh/uv/) ve git gerekir). Stage 1'i `%LOCALAPPDATA%\ClappeReal\stage1-<sürüm>` klasörüne kopyalar ve Python ortamını oraya kurar. **MetaHuman Body Tracker** Fab'dan motora kurulu olmalı. Paket `scripts\build-fab-plugin.ps1` ile hazırlanır.
 
 **Klondan** (yalnızca Python, derleyici gerekmez):
 
