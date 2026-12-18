@@ -65,13 +65,13 @@ def track_frames(scene: dict) -> list:
     return [p["frame"] for p in _track(scene)]
 
 
-def track_keys(scene: dict, yaw: float, anim_hips: dict) -> list:
-    """(frame, x, y) actor locations in cm that put the animation's hips midpoint (sampled with the actor at the
+def track_keys(scene: dict, yaw: float, anim_points: dict) -> list:
+    """(frame, x, y) actor locations in cm that put the animation's shoulders midpoint (sampled with the actor at the
     origin, yaw 0, keyed by frame) over the performer's track, with the actor turned by yaw."""
     keys = []
     for p in _track(scene):
         target_xy = to_unreal(p["position"])[:2]
-        x, y, _ = place_actor(target_xy, yaw, anim_hips[p["frame"]], 0.0)
+        x, y, _ = place_actor(target_xy, yaw, anim_points[p["frame"]], 0.0)
         keys.append((p["frame"], x, y))
     return keys
 

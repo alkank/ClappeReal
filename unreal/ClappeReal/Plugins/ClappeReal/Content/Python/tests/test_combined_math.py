@@ -86,7 +86,7 @@ class TrackTests(unittest.TestCase):
         self.assertEqual(track_frames({"performer": {k: v for k, v in TRACK.items() if k != "track"}}), [])
         self.assertEqual(track_frames({}), [])
 
-    def test_keys_put_the_animation_hips_on_the_track(self):
+    def test_keys_put_the_animation_shoulders_on_the_track(self):
         hips = {3: (10.0, 0.0), 40: (30.0, 5.0)}  # the animation's own drift, actor at the origin, yaw 0
         keys = track_keys({"performer": TRACK}, 90.0, hips)
         self.assertEqual([k[0] for k in keys], [3, 40])

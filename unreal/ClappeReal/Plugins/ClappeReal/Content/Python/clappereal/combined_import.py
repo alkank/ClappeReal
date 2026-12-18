@@ -29,12 +29,13 @@ def animation_at(animation, frame: int, scale: float) -> tuple:
     return feet, combined_math.facing_yaw((hips.x, hips.y, hips.z))
 
 
-def hips_at(animation, frame: int, scale: float) -> tuple:
-    """Hips (thighs) midpoint xy in cm of the animation at a frame, with the actor at the origin, yaw 0."""
+def shoulders_at(animation, frame: int, scale: float) -> tuple:
+    """Shoulders (upper arms) midpoint xy in cm of the animation at a frame, with the actor at the origin, yaw 0:
+    the joints stage 1's performer track follows."""
     last = unreal.AnimationLibrary.get_num_frames(animation) - 1
     pose = unreal.AnimPoseExtensions.get_anim_pose_at_frame(animation, max(0, min(frame, last)),
                                                             unreal.AnimPoseEvaluationOptions())
-    left, right = _bone(pose, "thigh_l"), _bone(pose, "thigh_r")
+    left, right = _bone(pose, "upperarm_l"), _bone(pose, "upperarm_r")
     return (left.x + right.x) / 2 * scale, (left.y + right.y) / 2 * scale
 
 
@@ -71,8 +72,8 @@ class CombinedBuild(character_import.CharacterBuild):
         if not found:
             self.warnings.append(WARN_FALLBACK)
         self.placed = {"found": found, "frame": frame, "x": round(x, 1), "y": round(y, 1), "yaw": round(yaw, 1)}
-        hips = {f: hips_at(self.body_anim, f, self.scale) for f in combined_math.track_frames(self.scene)}
-        keys = combined_math.track_keys(self.scene, yaw, hips) if hips else []
+        shoulders = {f: shoulders_at(self.body_anim, f, self.scale) for f in combined_math.track_frames(self.scene)}
+        keys = combined_math.track_keys(self.scene, yaw, shoulders) if shoulders else []
         self.placed["track_keys"] = len(keys)
         self.cover_frame = frame
 

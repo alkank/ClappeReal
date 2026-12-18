@@ -44,16 +44,17 @@ JUMP_M = 0.75  # farther than a walk covers between two analysed frames (about h
 
 
 def track(keypoints_3d: list, frames_used: list[int], R, t) -> list[dict]:
-    """The floor point under the hips' midpoint in every analysed frame that shows both hips, in the world.
+    """The floor point under the shoulders' midpoint in every analysed frame that shows both shoulders, in the world.
 
-    The hips, not the ankles: they stay in frame when the performer walks up to the camera, so the track does not
-    switch joints halfway. A point farther than JUMP_M from both neighbours, which sit closer to each other, is a
-    lifted hip that landed on something behind the performer: it is replaced by the neighbours' midpoint.
+    The shoulders, not the ankles or hips: they stay in frame when the performer walks up to the camera (Seraph is
+    waist-up from frame 67 on), so the track does not switch joints halfway. A point farther than JUMP_M from both
+    neighbours, which sit closer to each other, is a lifted shoulder that landed on something behind the performer:
+    it is replaced by the neighbours' midpoint.
     """
     R, t = np.asarray(R, float), np.asarray(t, float)
     frames, points = [], []
     for kp, frame in zip(keypoints_3d, frames_used):
-        j = _joints(kp, ("left_hip", "right_hip"), R, t)
+        j = _joints(kp, ("left_shoulder", "right_shoulder"), R, t)
         if j is not None:
             frames.append(int(frame))
             points.append(((j[0] + j[1]) / 2)[:2])
