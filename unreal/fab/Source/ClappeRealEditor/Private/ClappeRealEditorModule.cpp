@@ -9,12 +9,12 @@ DEFINE_LOG_CATEGORY(LogClappeReal);
 void FClappeRealEditorModule::StartupModule()
 {
 	// Every plugin module is loaded once the engine has started, so check then.
-	PostEngineInitHandle = FCoreDelegates::OnPostEngineInit.AddRaw(this, &FClappeRealEditorModule::CheckPython);
+	PostEngineInitHandle = FCoreDelegates::GetOnPostEngineInit().AddRaw(this, &FClappeRealEditorModule::CheckPython);
 }
 
 void FClappeRealEditorModule::ShutdownModule()
 {
-	FCoreDelegates::OnPostEngineInit.Remove(PostEngineInitHandle);
+	FCoreDelegates::GetOnPostEngineInit().Remove(PostEngineInitHandle);
 }
 
 void FClappeRealEditorModule::CheckPython()
