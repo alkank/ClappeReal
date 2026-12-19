@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
-	"Version": 3,
-	"VersionName": "1.1.0",
+	"Version": 4,
+	"VersionName": "1.1.1",
 	"EngineVersion": "5.9.0",
 	"FriendlyName": "ClappeReal",
 	"Description": "ClappeReal: a film clip to an editable Unreal scene, a sized character and its animation.",
