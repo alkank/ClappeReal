@@ -2,9 +2,10 @@
 
 Engines' video importers (Unreal's Capture Manager among them) can't read AV1, which is what most downloads are now,
 and stage 1 is made for one short shot. A short H.264 clip is used as it is; anything else is cut and rewritten into
-the run folder under the same file name. The user's file is never changed.
+the run folder under a short, plain file name. The user's file is never changed.
 """
 import os
+import re
 import shutil
 import tempfile
 
@@ -13,7 +14,14 @@ import cv2
 from .shots import _capture, _openable, find_cuts, frame_differences, longest_shot, video_info
 
 MAX_SECONDS = 10.0
+MAX_STEM = 32  # Capture Manager builds asset names from it; long ones passed Windows' 260-character path limit
 READY = {"h264", "avc1"}
+
+
+def safe_stem(video: str) -> str:
+    """The file name to ingest under: letters, digits and underscores, at most MAX_STEM characters."""
+    stem = re.sub(r"[^A-Za-z0-9]+", "_", os.path.splitext(os.path.basename(video))[0]).strip("_")
+    return stem[:MAX_STEM].rstrip("_") or "video"
 
 
 def codec_of(video: str) -> str:
@@ -28,7 +36,7 @@ def codec_of(video: str) -> str:
 def needs_clip(codec: str, total: int, fps: float, max_seconds: float = MAX_SECONDS) -> bool:
     if codec not in READY or fps <= 0:
         return True
-    return total / fps > max_seconds + 1e-6
+    return total > int(round(max_seconds * fps))  # in frames, as clip_range keeps them
 
 
 def clip_range(cuts: list[int], total: int, fps: float, max_seconds: float = MAX_SECONDS) -> tuple[int, int]:
@@ -81,12 +89,18 @@ def prepare(video: str, out_dir: str, max_seconds: float = MAX_SECONDS) -> dict:
     """{"video": the clip to use, "prepared": None, or what was done (source, codec, frames, seconds)}."""
     fps, total, size_hw = video_info(video)
     codec = codec_of(video)
+    stem = safe_stem(video)
     if not needs_clip(codec, total, fps, max_seconds):
-        return {"video": video, "prepared": None}
+        name = stem + os.path.splitext(video)[1]
+        if os.path.basename(video) == name:
+            return {"video": video, "prepared": None}
+        os.makedirs(out_dir, exist_ok=True)
+        dest = os.path.join(out_dir, name)
+        shutil.copyfile(video, dest)  # same clip under a name Capture Manager can build short asset names from
+        return {"video": dest, "prepared": None}
     if fps <= 0:
         raise ValueError(f"Could not read the frame rate of {video}")
     start, end = clip_range(find_cuts(frame_differences(video)), total, fps, max_seconds)
-    stem = os.path.splitext(os.path.basename(video))[0]
     dest = os.path.join(out_dir, stem + ".mp4")
     written = _write_h264(video, start, end, fps, size_hw, dest)
     end = start + written - 1
